@@ -1,4 +1,4 @@
-# Python 3.11 (PySpark 3.5 chưa hỗ trợ Python mới hơn ổn định)
+# Python 3.11 (PySpark 3.5 is not reliable on newer Python versions)
 pyspark==3.5.3
 kafka-python==2.3.3
 cassandra-driver==3.29.2

@@ -1,8 +1,8 @@
-# Môi trường dev cho khung Spark + Cassandra (TV2).
-#   docker compose -f docker-compose.dev.yml up -d                     # Kafka, Cassandra, tạo topic và bảng
-#   docker compose -f docker-compose.dev.yml run --rm spark <job>      # chạy spark/jobs/<job>.py
-# Từ máy host: Kafka ở 127.0.0.1:9092, Cassandra ở localhost:9042.
-# Trong mạng compose: Kafka ở kafka:29092, Cassandra ở cassandra:9042.
+# Dev environment for the Spark + Cassandra framework (TV2).
+#   docker compose -f docker-compose.dev.yml up -d                     # Kafka, Cassandra, topics and tables
+#   docker compose -f docker-compose.dev.yml run --rm spark <job>      # runs spark/jobs/<job>.py
+# From the host: Kafka at 127.0.0.1:9092, Cassandra at localhost:9042.
+# Inside the compose network: Kafka at kafka:29092, Cassandra at cassandra:9042.
 
 services:
   kafka:
@@ -68,7 +68,7 @@ services:
     entrypoint: ["bash", "/cql/init.sh", "cassandra"]
     restart: "no"
 
-  # Chạy job theo yêu cầu, không tự khởi động cùng `up`.
+  # Runs a job on demand; not started by `up`.
   spark:
     image: spark:3.5.3-python3
     profiles: ["jobs"]

@@ -4,9 +4,9 @@ from common.config import CFG
 
 
 def get_spark(app_name: str) -> SparkSession:
-    """SparkSession đã cấu hình Cassandra và múi giờ nhà máy.
+    """SparkSession configured for Cassandra and the plant time zone.
 
-    Gói Kafka và Cassandra connector được nạp qua spark/submit.sh (--packages).
+    The Kafka and Cassandra connector packages are loaded by spark/submit.sh (--packages).
     """
     spark = (
         SparkSession.builder.appName(f"{app_name}[{CFG.keyspace}/{CFG.run_mode}]")

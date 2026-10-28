@@ -1,7 +1,7 @@
-"""Ghi dữ liệu thô của cả năm topic ra Parquet theo giờ.
+"""Writes raw data of all five topics to hourly Parquet.
 
-Dùng cho giải pháp B và tính lại KPI offline (pandas) khi kiểm tra correctness.
-Đường dẫn: <PARQUET_ROOT>/<topic>/dt=yyyy-MM-dd/hour=HH/part-*.parquet
+Used by solution B and for offline KPI recomputation (pandas) in correctness checks.
+Path: <PARQUET_ROOT>/<topic>/dt=yyyy-MM-dd/hour=HH/part-*.parquet
 """
 from pyspark.sql import functions as F
 

@@ -1,12 +1,12 @@
-"""Job mẫu: copy file này để viết job cho BR của mình.
+"""Template job: copy this file to write the job for your BR.
 
-sensor-readings -> cửa sổ 1 phút theo máy -> bảng sensor_minute.
-Đây cũng là mốc tuần 1: dữ liệu đi qua Kafka, Spark vào Cassandra và hiện được một biểu đồ.
+sensor-readings -> 1-minute window per machine -> table sensor_minute.
+This is also the week 1 milestone: data flows through Kafka and Spark into Cassandra and shows on a chart.
 
-Các bước khi copy:
-  1. Đổi JOB, TABLE và tạo bảng tương ứng trong cassandra/tables.cql.
-  2. Viết transform(): chỉ select đúng các cột của bảng (write_ts do sink tự thêm).
-  3. Chạy: bash spark/submit.sh <tên_file_không_đuôi_py>
+After copying:
+  1. Change JOB and TABLE, and add the table to cassandra/tables.cql.
+  2. Write transform(): select exactly the table columns (the sink adds write_ts).
+  3. Run: bash spark/submit.sh <file_name_without_.py>
 """
 from pyspark.sql import DataFrame
 from pyspark.sql import functions as F
@@ -27,8 +27,8 @@ def transform(sensor: DataFrame) -> DataFrame:
         .agg(
             F.count(F.lit(1)).cast("int").alias("samples"),
             F.sum(F.when(F.col("state") == "RUN", 1).otherwise(0)).cast("int").alias("run_seconds"),
-            # bottle_count là bộ đếm cộng dồn; max - min bỏ sót phần tăng giữa hai phút liền kề,
-            # BR1 cần chính xác hơn thì dùng chênh lệch so với bản ghi trước của cùng máy.
+            # bottle_count is cumulative; max - min misses the increment between adjacent minutes.
+            # BR1 needs exact counts, so use the delta from the previous record of the same machine.
             (F.max("bottle_count") - F.min("bottle_count")).alias("bottles"),
             F.avg("vibration").alias("vibration_avg"),
             F.avg("temp").alias("temp_avg"),

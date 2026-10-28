@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Tạo keyspace và toàn bộ bảng (chạy lại an toàn).
+# Creates keyspaces and all tables (safe to re-run).
 # Usage: bash cassandra/init.sh [host]
 set -euo pipefail
 

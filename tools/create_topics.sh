@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Tạo năm topic contract (chạy lại an toàn).
-# Usage: bash tools/create_topics.sh [bootstrap]      mặc định localhost:9092
-# Trong docker compose service kafka-init gọi script này với kafka:29092.
+# Creates the five contract topics (safe to re-run).
+# Usage: bash tools/create_topics.sh [bootstrap]      default localhost:9092
+# In docker compose, the kafka-init service calls this with kafka:29092.
 set -euo pipefail
 
 BOOTSTRAP="${1:-localhost:9092}"
@@ -12,7 +12,7 @@ create() {
     --topic "$1" --partitions "$2" --replication-factor 1
 }
 
-# sensor-readings key = machine_id: 12 partition cho 12 máy, thứ tự giữ trong từng máy.
+# sensor-readings is keyed by machine_id: 12 partitions for 12 machines, ordered per machine.
 create sensor-readings 12
 create qc-results 3
 create mes-batches 3

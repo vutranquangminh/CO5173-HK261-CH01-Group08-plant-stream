@@ -1,7 +1,7 @@
-"""Cấu hình đọc từ biến môi trường, cùng một code chạy cho giải pháp A và B.
+"""Configuration from environment variables; the same code runs solutions A and B.
 
-Giải pháp A: KEYSPACE=plant   RUN_MODE=stream  (trigger processingTime, chạy liên tục)
-Giải pháp B: KEYSPACE=plant_b RUN_MODE=batch   (trigger availableNow, chạy theo lịch rồi dừng)
+Solution A: KEYSPACE=plant   RUN_MODE=stream  (processingTime trigger, runs continuously)
+Solution B: KEYSPACE=plant_b RUN_MODE=batch   (availableNow trigger, run on a schedule, then exits)
 """
 import os
 from dataclasses import dataclass
@@ -27,7 +27,7 @@ class Config:
         return self.run_mode == "batch"
 
     def checkpoint_dir(self, job: str, sink: str) -> str:
-        # Tách theo keyspace để A và B không dùng chung offset.
+        # Split by keyspace so A and B never share offsets.
         return f"{self.checkpoint_root}/{self.keyspace}/{job}/{sink}"
 
 

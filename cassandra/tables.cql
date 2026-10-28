@@ -1,13 +1,13 @@
--- Bảng cho 8 BR. Không ghi tên keyspace: init.sh chạy file này cho cả plant và plant_b.
+-- Tables for the 8 BRs. No keyspace prefix: init.sh runs this file for both plant and plant_b.
 --
--- Quy ước (chi tiết trong docs/cassandra-conventions.md):
---   * Chuỗi thời gian: PRIMARY KEY ((entity_id, day), ts) với ts giảm dần, để đọc "N dòng mới nhất"
---     của một entity trong một ngày bằng một partition. day = ngày theo giờ nhà máy (PLANT_TZ).
---   * Mọi bảng có last_event_ts (event time mới nhất góp vào dòng) và write_ts (lúc Spark ghi)
---     để đo độ trễ end-to-end = write_ts - last_event_ts.
---   * Spark ghi kiểu upsert theo khóa chính, nên chạy lại một micro-batch không sinh dòng trùng.
+-- Conventions (details in docs/cassandra-conventions.md):
+--   * Time series: PRIMARY KEY ((entity_id, day), ts) with ts descending, so "latest N rows" of an
+--     entity for a day is a single-partition read. day = date in the plant time zone (PLANT_TZ).
+--   * Every table has last_event_ts (latest event time in the row) and write_ts (when Spark wrote it)
+--     to measure end-to-end latency = write_ts - last_event_ts.
+--   * Spark upserts by primary key, so replaying a micro-batch never creates duplicate rows.
 
--- Khung mẫu (spark/jobs/template_job.py): trung bình cảm biến theo phút cho từng máy
+-- Template (spark/jobs/template_job.py): per-minute sensor averages per machine
 CREATE TABLE IF NOT EXISTS sensor_minute (
   machine_id    text,
   day           date,
@@ -25,7 +25,7 @@ CREATE TABLE IF NOT EXISTS sensor_minute (
   PRIMARY KEY ((machine_id, day), minute_ts)
 ) WITH CLUSTERING ORDER BY (minute_ts DESC);
 
--- BR1 Live OEE theo line (TV1)
+-- BR1 Live OEE per line (TV1)
 CREATE TABLE IF NOT EXISTS oee_by_line (
   line          text,
   day           date,
@@ -42,11 +42,11 @@ CREATE TABLE IF NOT EXISTS oee_by_line (
   PRIMARY KEY ((line, day), minute_ts)
 ) WITH CLUSTERING ORDER BY (minute_ts DESC);
 
--- Cảnh báo dùng chung (BR2, BR5, BR7). target = line, machine_id hoặc material.
+-- Shared alerts (BR2, BR5, BR7). target = line, machine_id or material.
 CREATE TABLE IF NOT EXISTS alerts (
   target    text,
   day       date,
-  ts        timestamp,   -- event time gây ra cảnh báo
+  ts        timestamp,   -- event time that triggered the alert
   kind      text,        -- MACHINE_STOP, DEFECT_RATE_HIGH, MATERIAL_SHORTAGE, ...
   br        text,
   severity  text,        -- INFO, WARN, CRITICAL
@@ -57,11 +57,11 @@ CREATE TABLE IF NOT EXISTS alerts (
   PRIMARY KEY ((target, day), ts, kind)
 ) WITH CLUSTERING ORDER BY (ts DESC, kind ASC);
 
--- BR3 Health score theo máy (TV2)
+-- BR3 Machine health score (TV2)
 CREATE TABLE IF NOT EXISTS machine_health (
   machine_id    text,
   day           date,
-  ts            timestamp,  -- đầu cửa sổ 1 phút
+  ts            timestamp,  -- start of the 1-minute window
   line          text,
   health        double,     -- 0..100
   z_vibration   double,
@@ -73,7 +73,7 @@ CREATE TABLE IF NOT EXISTS machine_health (
   PRIMARY KEY ((machine_id, day), ts)
 ) WITH CLUSTERING ORDER BY (ts DESC);
 
--- Baseline cho BR3, tính một lần từ seed (Azure PdM)
+-- BR3 baseline, computed once from the seed (Azure PdM)
 CREATE TABLE IF NOT EXISTS machine_baseline (
   machine_id     text PRIMARY KEY,
   line           text,
@@ -86,7 +86,7 @@ CREATE TABLE IF NOT EXISTS machine_baseline (
   source         text
 );
 
--- Lịch sử bảo trì cho BR4 (nạp từ PdM_maint của seed)
+-- Maintenance history for BR4 (loaded from the seed's PdM_maint)
 CREATE TABLE IF NOT EXISTS maintenance_log (
   machine_id text,
   maint_ts   timestamp,
@@ -95,7 +95,7 @@ CREATE TABLE IF NOT EXISTS maintenance_log (
   PRIMARY KEY ((machine_id), maint_ts)
 ) WITH CLUSTERING ORDER BY (maint_ts DESC);
 
--- BR4 Kế hoạch sửa theo rủi ro (TV2). Đọc kế hoạch mới nhất trong ngày: WHERE day = ? LIMIT 12
+-- BR4 Risk-based repair plan (TV2). Latest plan of the day: WHERE day = ? LIMIT 12
 CREATE TABLE IF NOT EXISTS repair_plan (
   day              date,
   plan_ts          timestamp,
@@ -104,15 +104,15 @@ CREATE TABLE IF NOT EXISTS repair_plan (
   line             text,
   risk             double,
   health_now       double,
-  health_slope_24h double,     -- điểm health thay đổi mỗi giờ
+  health_slope_24h double,     -- health points per hour
   days_since_maint double,
-  next_stop_ts     timestamp,  -- lần dừng kế hoạch đề xuất
+  next_stop_ts     timestamp,  -- suggested next planned stop
   reason           text,
   write_ts         timestamp,
   PRIMARY KEY ((day), plan_ts, rank)
 ) WITH CLUSTERING ORDER BY (plan_ts DESC, rank ASC);
 
--- BR5 Tỷ lệ chai lỗi theo line (TV3)
+-- BR5 Defect rate per line (TV3)
 CREATE TABLE IF NOT EXISTS defect_rate (
   line            text,
   day             date,
@@ -126,7 +126,7 @@ CREATE TABLE IF NOT EXISTS defect_rate (
   PRIMARY KEY ((line, day), minute_ts)
 ) WITH CLUSTERING ORDER BY (minute_ts DESC);
 
--- BR5 Danh sách chai lỗi (TV3)
+-- BR5 Defective bottles (TV3)
 CREATE TABLE IF NOT EXISTS defective_bottles (
   line      text,
   day       date,
@@ -139,7 +139,7 @@ CREATE TABLE IF NOT EXISTS defective_bottles (
   PRIMARY KEY ((line, day), ts, bottle_id)
 ) WITH CLUSTERING ORDER BY (ts DESC, bottle_id ASC);
 
--- BR6 Truy vết lô (TV3): tra theo batch_id
+-- BR6 Batch traceability (TV3): lookup by batch_id
 CREATE TABLE IF NOT EXISTS batch_trace (
   batch_id      text PRIMARY KEY,
   line          text,
@@ -158,7 +158,7 @@ CREATE TABLE IF NOT EXISTS batch_trace (
   write_ts      timestamp
 );
 
--- BR7 Tồn kho hiện tại theo nguyên liệu (TV4)
+-- BR7 Current inventory per material (TV4)
 CREATE TABLE IF NOT EXISTS inventory_now (
   material         text PRIMARY KEY,
   qty_on_hand      double,
@@ -171,7 +171,7 @@ CREATE TABLE IF NOT EXISTS inventory_now (
   write_ts         timestamp
 );
 
--- BR8 Dự báo tiêu thụ (TV4)
+-- BR8 Consumption forecast (TV4)
 CREATE TABLE IF NOT EXISTS material_forecast (
   material       text,
   forecast_date  date,

@@ -1,6 +1,6 @@
--- plant   : giải pháp A (Structured Streaming liên tục)
--- plant_b : giải pháp B (cùng code, trigger availableNow chạy theo lịch)
--- Dev chạy một node nên dùng SimpleStrategy, RF 1.
+-- plant   : solution A (continuous Structured Streaming)
+-- plant_b : solution B (same code, availableNow trigger run on a schedule)
+-- Dev runs a single node, hence SimpleStrategy with RF 1.
 CREATE KEYSPACE IF NOT EXISTS plant
   WITH replication = {'class': 'SimpleStrategy', 'replication_factor': 1};
 

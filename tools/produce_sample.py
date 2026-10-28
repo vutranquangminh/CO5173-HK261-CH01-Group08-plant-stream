@@ -1,6 +1,6 @@
-"""Phát sensor-readings giả cho 12 máy, mỗi máy một bản ghi mỗi giây.
+"""Publishes fake sensor-readings for 12 machines, one record per machine per second.
 
-Chỉ để thử khung Spark trước khi simulator thật của TV1 xong; không thay thế simulator.
+Only for testing the Spark framework until the TV1 simulator is ready; not a replacement for it.
 Usage: python tools/produce_sample.py [--bootstrap 127.0.0.1:9092] [--seconds 0] [--stop-prob 0.002]
 """
 import argparse
@@ -18,9 +18,9 @@ RATED_BOTTLES_PER_SEC = 4
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--bootstrap", default="127.0.0.1:9092")  # localhost có thể ra ::1, kafka-python lỗi
-    parser.add_argument("--seconds", type=int, default=0, help="0 = chạy đến khi Ctrl+C")
-    parser.add_argument("--stop-prob", type=float, default=0.002, help="xác suất RUN -> STOP mỗi giây")
+    parser.add_argument("--bootstrap", default="127.0.0.1:9092")  # localhost may resolve to ::1, which kafka-python fails on
+    parser.add_argument("--seconds", type=int, default=0, help="0 = run until Ctrl+C")
+    parser.add_argument("--stop-prob", type=float, default=0.002, help="probability of RUN -> STOP per second")
     args = parser.parse_args()
 
     producer = KafkaProducer(

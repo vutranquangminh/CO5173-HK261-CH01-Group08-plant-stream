@@ -1,4 +1,4 @@
-# Dữ liệu sinh ra khi chạy, không bao giờ commit
+# Runtime output, never commit
 checkpoints/
 data/
 .venv/

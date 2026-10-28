@@ -1,1 +1,1 @@
-"""Khung dùng chung cho mọi job Spark của plant-stream."""
+"""Shared framework for all plant-stream Spark jobs."""

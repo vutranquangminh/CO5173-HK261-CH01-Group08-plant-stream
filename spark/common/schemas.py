@@ -1,8 +1,8 @@
-"""Schema JSON của năm topic Kafka, phải khớp contract do TV1 giữ.
+"""JSON schemas of the five Kafka topics; must match the contract owned by TV1.
 
-ts là event time dạng ISO-8601 có múi giờ, ví dụ "2026-10-28T09:15:02.123+07:00".
-Mọi bản ghi có seq_no tăng dần theo từng producer để đo mất và trùng.
-Đổi contract thì sửa file này trong cùng PR.
+ts is the event time as ISO-8601 with an offset, e.g. "2026-10-28T09:15:02.123+07:00".
+Every record carries a seq_no that increases per producer, used to measure loss and duplicates.
+When the contract changes, update this file in the same PR.
 """
 from pyspark.sql.types import (
     ArrayType,
@@ -27,7 +27,7 @@ SENSOR_SCHEMA = StructType([
     StructField("machine_id", StringType()),
     StructField("seq_no", LongType()),
     StructField("state", StringType()),          # RUN | STOP
-    StructField("bottle_count", LongType()),     # bộ đếm cộng dồn của máy
+    StructField("bottle_count", LongType()),     # cumulative counter per machine
     StructField("vibration", DoubleType()),
     StructField("temp", DoubleType()),
     StructField("pressure", DoubleType()),
@@ -40,7 +40,7 @@ QC_SCHEMA = StructType([
     StructField("seq_no", LongType()),
     StructField("bottle_id", StringType()),
     StructField("batch_id", StringType()),
-    StructField("result", StringType()),         # OK hoặc mã lỗi
+    StructField("result", StringType()),         # OK or a defect code
     StructField("score", DoubleType()),
 ])
 
@@ -51,7 +51,7 @@ MES_SCHEMA = StructType([
     StructField("line", StringType()),
     StructField("product", StringType()),
     StructField("start_ts", TimestampType()),
-    StructField("end_ts", TimestampType()),      # null khi lô chưa kết thúc
+    StructField("end_ts", TimestampType()),      # null while the batch is running
     StructField("lots", ArrayType(StructType([
         StructField("material", StringType()),
         StructField("lot_id", StringType()),

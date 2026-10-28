@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Chạy một job trong spark/jobs.
-# Usage: bash spark/submit.sh <job> [args...]      ví dụ: bash spark/submit.sh template_job
-# Giải pháp B: KEYSPACE=plant_b RUN_MODE=batch bash spark/submit.sh <job>
+# Runs a job from spark/jobs.
+# Usage: bash spark/submit.sh <job> [args...]      e.g. bash spark/submit.sh template_job
+# Solution B: KEYSPACE=plant_b RUN_MODE=batch bash spark/submit.sh <job>
 set -euo pipefail
 
 JOB="${1:?usage: submit.sh <job> [args...]}"

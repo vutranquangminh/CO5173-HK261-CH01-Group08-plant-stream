@@ -1,4 +1,4 @@
-"""Đọc Kafka, ghi Cassandra và Parquet, chọn trigger theo giải pháp A hoặc B."""
+"""Kafka source, Cassandra and Parquet sinks, trigger chosen by solution A or B."""
 from typing import Callable, Iterable, Optional
 
 from pyspark.sql import DataFrame, SparkSession
@@ -10,10 +10,10 @@ from common.schemas import TOPIC_SCHEMAS
 
 
 def read_topic(spark: SparkSession, topic: str) -> DataFrame:
-    """Stream một topic đã parse theo contract, kèm metadata Kafka.
+    """Streams one topic parsed with its contract schema, plus Kafka metadata.
 
-    Cột trả về: các trường của schema + kafka_ts, partition, offset.
-    Bản ghi không parse được hoặc thiếu ts bị bỏ (from_json trả struct toàn null chứ không trả null).
+    Columns: the schema fields + kafka_ts, partition, offset.
+    Records that fail to parse or lack ts are dropped (from_json returns an all-null struct, not null).
     """
     raw = (
         spark.readStream.format("kafka")
@@ -35,14 +35,14 @@ def read_topic(spark: SparkSession, topic: str) -> DataFrame:
 
 
 def day_of(ts_col: str) -> F.Column:
-    """Cột day cho khóa phân vùng, theo múi giờ nhà máy (spark.sql.session.timeZone)."""
+    """The day column for partition keys, in the plant time zone (spark.sql.session.timeZone)."""
     return F.to_date(F.col(ts_col))
 
 
 def cassandra_writer(table: str, keyspace: Optional[str] = None) -> Callable[[DataFrame, int], None]:
-    """Hàm cho foreachBatch: thêm write_ts rồi upsert vào bảng Cassandra.
+    """foreachBatch function: adds write_ts, then upserts into the Cassandra table.
 
-    DataFrame chỉ được chứa các cột có trong bảng (connector báo lỗi nếu thừa cột).
+    The DataFrame may only contain columns of the table (the connector rejects extra columns).
     """
     ks = keyspace or CFG.keyspace
 
@@ -65,10 +65,10 @@ def with_trigger(writer: DataStreamWriter) -> DataStreamWriter:
 
 
 def start_cassandra(df: DataFrame, job: str, table: str, output_mode: str = "update") -> StreamingQuery:
-    """Chạy query ghi df vào bảng Cassandra, checkpoint tại checkpoints/<keyspace>/<job>/<table>.
+    """Starts a query writing df to a Cassandra table, checkpointed at checkpoints/<keyspace>/<job>/<table>.
 
-    output_mode "update" hợp với aggregate theo cửa sổ: mỗi micro-batch upsert lại các cửa sổ
-    vừa thay đổi, Cassandra giữ giá trị mới nhất theo khóa chính.
+    output_mode "update" suits windowed aggregates: each micro-batch upserts the windows that
+    changed, and Cassandra keeps the latest value per primary key.
     """
     writer = (
         df.writeStream.queryName(f"{job}:{table}")
@@ -80,7 +80,7 @@ def start_cassandra(df: DataFrame, job: str, table: str, output_mode: str = "upd
 
 
 def start_parquet(df: DataFrame, job: str, name: str, partition_by: Iterable[str]) -> StreamingQuery:
-    """Ghi append ra Parquet tại <PARQUET_ROOT>/<name>/, phân vùng theo partition_by."""
+    """Appends to Parquet at <PARQUET_ROOT>/<name>/, partitioned by partition_by."""
     writer = (
         df.writeStream.queryName(f"{job}:{name}")
         .format("parquet")
@@ -90,13 +90,13 @@ def start_parquet(df: DataFrame, job: str, name: str, partition_by: Iterable[str
         .partitionBy(*partition_by)
     )
     if not CFG.is_batch:
-        # File Parquet nhỏ quá nhiều nếu ghi mỗi 5 giây, nên dữ liệu thô gom mỗi phút.
+        # Writing every 5 seconds creates too many small files, so raw data is flushed every minute.
         return writer.trigger(processingTime="60 seconds").start()
     return writer.trigger(availableNow=True).start()
 
 
 def await_all(spark: SparkSession, queries: Iterable[StreamingQuery]) -> None:
-    """Stream: chạy đến khi có query lỗi hoặc bị dừng. Batch: chờ mọi query xử lý hết rồi thoát."""
+    """Stream: run until a query fails or is stopped. Batch: wait for every query to drain, then exit."""
     queries = list(queries)
     if CFG.is_batch:
         for q in queries:

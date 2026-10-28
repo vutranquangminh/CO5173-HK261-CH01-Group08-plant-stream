@@ -1,13 +1,15 @@
-## Thay đổi gì
+## What changed
 
-<!-- BR nào, job/bảng/trang nào; gắn label tvX và brX -->
+<!-- Which BR, job, table or page. Add the tvX / brX labels. -->
 
-## Kiểm tra
+Closes #
 
-- [ ] Chạy được với `docker compose -f docker-compose.dev.yml up -d`
-- [ ] Job Spark ghi đúng bảng Cassandra (`python tools/check_cassandra.py <bảng>`)
-- [ ] Đổi schema topic hoặc bảng dùng chung: đã gắn label `contract` và báo cả nhóm
-- [ ] Không commit `checkpoints/`, `data/`, `.venv/`
+## How it was tested
 
-## Ảnh màn hình hoặc kết quả
+- [ ] Runs with `docker compose -f docker-compose.dev.yml up -d`
+- [ ] The Spark job writes the expected Cassandra table (`python tools/check_cassandra.py <table>`)
+- [ ] Shared topic schemas or tables changed: labelled `contract` and announced to the team
+- [ ] No `checkpoints/`, `data/` or `.venv/` committed
+
+## Screenshots or output
 

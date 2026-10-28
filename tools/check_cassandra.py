@@ -1,8 +1,8 @@
-"""Xem nhanh dữ liệu trong Cassandra.
+"""Quick look at Cassandra data.
 
 Usage:
-  python tools/check_cassandra.py                 # đếm số dòng từng bảng
-  python tools/check_cassandra.py sensor_minute   # 10 dòng mới nhất của bảng
+  python tools/check_cassandra.py                 # row count per table
+  python tools/check_cassandra.py sensor_minute   # first 10 rows of a table
   python tools/check_cassandra.py sensor_minute --keyspace plant_b --limit 20
 """
 import argparse
@@ -30,7 +30,7 @@ def main() -> None:
                 count = session.execute(f"SELECT COUNT(*) FROM {row.table_name}").one()[0]
                 print(f"{row.table_name:<20} {count}")
         else:
-            # Không có ORDER BY toàn bảng trong Cassandra: dòng trả về theo từng partition.
+            # Cassandra has no table-wide ORDER BY: rows come back partition by partition.
             for row in session.execute(f"SELECT * FROM {args.table} LIMIT {args.limit}"):
                 print(row._asdict())
     finally:
