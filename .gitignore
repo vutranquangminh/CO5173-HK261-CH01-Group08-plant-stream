@@ -1,0 +1,21 @@
+# Dữ liệu sinh ra khi chạy, không bao giờ commit
+checkpoints/
+data/
+.venv/
+
+# Python
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+
+# Spark local
+spark-warehouse/
+metastore_db/
+derby.log
+
+# Editor / OS / secrets
+.idea/
+.vscode/
+.DS_Store
+.env
+*.log

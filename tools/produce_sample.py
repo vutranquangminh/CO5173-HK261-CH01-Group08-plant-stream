@@ -1,0 +1,78 @@
+"""Phát sensor-readings giả cho 12 máy, mỗi máy một bản ghi mỗi giây.
+
+Chỉ để thử khung Spark trước khi simulator thật của TV1 xong; không thay thế simulator.
+Usage: python tools/produce_sample.py [--bootstrap 127.0.0.1:9092] [--seconds 0] [--stop-prob 0.002]
+"""
+import argparse
+import json
+import random
+import time
+from datetime import datetime, timezone
+
+from kafka import KafkaProducer
+
+LINES = ["L1", "L2", "L3"]
+MACHINES = ["MIXER", "FILLER", "CAPPER", "LABELER"]
+RATED_BOTTLES_PER_SEC = 4
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--bootstrap", default="127.0.0.1:9092")  # localhost có thể ra ::1, kafka-python lỗi
+    parser.add_argument("--seconds", type=int, default=0, help="0 = chạy đến khi Ctrl+C")
+    parser.add_argument("--stop-prob", type=float, default=0.002, help="xác suất RUN -> STOP mỗi giây")
+    args = parser.parse_args()
+
+    producer = KafkaProducer(
+        bootstrap_servers=args.bootstrap,
+        key_serializer=str.encode,
+        value_serializer=lambda v: json.dumps(v).encode(),
+        acks="all",
+    )
+    machines = {
+        f"{line}-{m}": {"line": line, "seq": 0, "count": 0, "state": "RUN", "stop_left": 0}
+        for line in LINES
+        for m in MACHINES
+    }
+
+    started = time.time()
+    tick = 0
+    try:
+        while args.seconds == 0 or tick < args.seconds:
+            now = datetime.now(timezone.utc)
+            for machine_id, st in machines.items():
+                if st["state"] == "RUN" and random.random() < args.stop_prob:
+                    st["state"], st["stop_left"] = "STOP", random.randint(15, 90)
+                elif st["state"] == "STOP":
+                    st["stop_left"] -= 1
+                    if st["stop_left"] <= 0:
+                        st["state"] = "RUN"
+                running = st["state"] == "RUN"
+                if running:
+                    st["count"] += random.choice([RATED_BOTTLES_PER_SEC - 1, RATED_BOTTLES_PER_SEC])
+                st["seq"] += 1
+                producer.send("sensor-readings", key=machine_id, value={
+                    "ts": now.isoformat(timespec="milliseconds"),
+                    "line": st["line"],
+                    "machine_id": machine_id,
+                    "seq_no": st["seq"],
+                    "state": st["state"],
+                    "bottle_count": st["count"],
+                    "vibration": round(random.gauss(0.45 if running else 0.05, 0.03), 4),
+                    "temp": round(random.gauss(55 if running else 35, 1.5), 2),
+                    "pressure": round(random.gauss(3.2 if running else 0.0, 0.1), 3),
+                    "current": round(random.gauss(12 if running else 0.5, 0.6), 2),
+                })
+            tick += 1
+            if tick % 10 == 0:
+                print(f"{tick}s: sent {tick * len(machines)} records")
+            time.sleep(max(0.0, started + tick - time.time()))
+    except KeyboardInterrupt:
+        pass
+    finally:
+        producer.flush()
+        producer.close()
+
+
+if __name__ == "__main__":
+    main()
