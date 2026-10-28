@@ -48,7 +48,15 @@ Raw data is also written to hourly Parquet files for offline recomputation and f
 | TV3 | QA staff (BR5, BR6) | Solution B (batch), performance benchmark, A vs B experiments | `feature/tv3-batch-eval` |
 | TV4 | Supply planner (BR7, BR8) | Streamlit app, UI design, report and video assembly | `feature/tv4-app` |
 
-Tasks are tracked as GitHub issues, labelled `tv1`–`tv4` and `br1`–`br8`, grouped by weekly milestones.
+Tasks are tracked as GitHub issues, labelled `tv1`–`tv4` and `br1`–`br8`, grouped into milestones:
+
+| Milestone | Due | Exit criterion |
+|---|---|---|
+| M1 Foundations | Sun 1 Nov | sensor-readings flows through Spark into Cassandra and shows on a chart |
+| M2 Business requirements | Fri 6 Nov | all 8 BRs run individually (generators by Tue 3 Nov) |
+| M3 Integration and solution B | Sun 8 Nov | internal demo of all 8 BRs in one app |
+| M4 Evaluation and report | Wed 11 Nov | evaluation results table, report sections drafted |
+| M5 Submission | **Fri 13 Nov 2026** | report, slides, 20–30 min video, runnable app (timetable week 11) |
 
 ## Workflow
 
