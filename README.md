@@ -6,9 +6,9 @@ Domain: Manufacturing
 | Member | Student ID | Role | GitHub |
 |---|---|---|---|
 | Vũ Trần Quang Minh | 2670329 | TV2 | [@vutranquangminh](https://github.com/vutranquangminh) |
-| Trịnh Hoàng Anh | 2670250 | TBD | TBD |
-| Đàm Đức Huy | 2670293 | TBD | TBD |
-| Ngô Nhật Thiên | 2670374 | TBD | TBD |
+| Trịnh Hoàng Anh | 2670250 | TV1 | TBD |
+| Đàm Đức Huy | 2670293 | TV4 | [@banhca02](https://github.com/banhca02) |
+| Ngô Nhật Thiên | 2670374 | TV3 | [@thien-nhat](https://github.com/thien-nhat) |
 
 Mini project for **CO5173 Data Engineering** (Semester 1, 2026–2027): a streaming data platform for a
 beverage bottling plant. A simulator publishes machine telemetry, quality checks, production batches,

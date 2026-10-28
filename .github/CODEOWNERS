@@ -1,8 +1,8 @@
-# Reviewers requested automatically on every PR. Add teammates once their GitHub accounts and roles
-# are confirmed, e.g.:
-#   /contracts/ /simulator/   @<tv1>
-#   /eval/                    @<tv3>
-#   /app/                     @<tv4>
+# Reviewers requested automatically on every PR; the last matching pattern wins.
+# TV1 (Trịnh Hoàng Anh): add /contracts/ and /simulator/ once the GitHub account is known.
 *             @vutranquangminh
 /spark/       @vutranquangminh
 /cassandra/   @vutranquangminh
+/eval/        @thien-nhat @vutranquangminh
+/app/         @banhca02 @vutranquangminh
+/report/      @banhca02 @vutranquangminh
