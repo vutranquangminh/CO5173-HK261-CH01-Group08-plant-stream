@@ -1,0 +1,8 @@
+# Reviewers requested automatically on every PR. Add teammates once their GitHub accounts and roles
+# are confirmed, e.g.:
+#   /contracts/ /simulator/   @<tv1>
+#   /eval/                    @<tv3>
+#   /app/                     @<tv4>
+*             @vutranquangminh
+/spark/       @vutranquangminh
+/cassandra/   @vutranquangminh

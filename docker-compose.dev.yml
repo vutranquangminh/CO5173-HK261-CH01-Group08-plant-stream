@@ -68,6 +68,23 @@ services:
     entrypoint: ["bash", "/cql/init.sh", "cassandra"]
     restart: "no"
 
+  # Fake sensor-readings until the TV1 simulator lands. Run on demand: `make sample`.
+  producer:
+    image: python:3.11-slim
+    profiles: ["jobs"]
+    working_dir: /opt/app
+    depends_on:
+      kafka:
+        condition: service_healthy
+    volumes:
+      - .:/opt/app:ro
+      - pip-cache:/root/.cache/pip
+    entrypoint:
+      - sh
+      - -c
+      - pip install -q --root-user-action=ignore --disable-pip-version-check kafka-python==2.3.3 && exec python tools/produce_sample.py --bootstrap kafka:29092 "$$@"
+      - producer
+
   # Runs a job on demand; not started by `up`.
   spark:
     image: spark:3.5.3-python3
@@ -96,3 +113,4 @@ services:
 volumes:
   cassandra-data:
   ivy-cache:
+  pip-cache:

@@ -1,5 +1,15 @@
 # plant-stream
 
+**Data Engineering (CO5173)** · Assoc. Prof. Dr. Võ Thị Ngọc Châu · SDH HK261 · Class CH01 · **Group 8** ·
+Domain: Manufacturing
+
+| Member | Student ID | Role | GitHub |
+|---|---|---|---|
+| Vũ Trần Quang Minh | 2670329 | TV2 | [@vutranquangminh](https://github.com/vutranquangminh) |
+| Trịnh Hoàng Anh | 2670250 | TBD | TBD |
+| Đàm Đức Huy | 2670293 | TBD | TBD |
+| Ngô Nhật Thiên | 2670374 | TBD | TBD |
+
 Mini project for **CO5173 Data Engineering** (Semester 1, 2026–2027): a streaming data platform for a
 beverage bottling plant. A simulator publishes machine telemetry, quality checks, production batches,
 inventory and production plans to Kafka; Spark Structured Streaming computes 8 business requirements
@@ -72,27 +82,49 @@ Tasks are tracked as GitHub issues, labelled `tv1`–`tv4` and `br1`–`br8`, gr
   Your branch keeps its old commits, but the next PR only shows changes made after the merge.
 - Never commit `checkpoints/`, `data/` or `.venv/` (already in `.gitignore`).
 
-## Repository layout (once the PRs are merged)
+## Repository layout
 
 ```
-cassandra/   keyspaces and CQL tables for the 8 BRs
-spark/       Spark job framework (common/) and jobs (jobs/)
-tools/       topic creation, sample producer, Cassandra checks
-docs/        Spark job guide, Cassandra conventions
+contracts/   JSON schemas and sample files of the five topics (TV1)
 simulator/   simulator and topic generators (TV1, TV3, TV4)
-app/         Streamlit app (TV4)
+spark/       Spark job framework (common/) and BR jobs (jobs/) (TV2, everyone)
+cassandra/   keyspaces and CQL tables for the 8 BRs (TV2)
+app/         Streamlit app, one page per user group (TV4, everyone)
+eval/        correctness, performance and A vs B experiments (TV1, TV3)
+report/      report sections, slides and submission files (everyone)
+tools/       topic creation, sample producer
+docs/        Spark job guide, Cassandra conventions, AI usage, course materials
 ```
 
-## Running the dev stack
+## Running the demo
 
-Requires Docker Desktop and Python 3.11.
+Only Docker Desktop is needed.
 
 ```bash
-docker compose -f docker-compose.dev.yml up -d          # Kafka, Cassandra, topics and tables
-python3.11 -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt
-python tools/produce_sample.py                           # fake sensor-readings for 12 machines
-docker compose -f docker-compose.dev.yml run --rm spark template_job
-python tools/check_cassandra.py sensor_minute
+make demo        # Kafka + Cassandra, 90 s of sample data, template Spark job, row counts
+make down        # stop containers, keep data
+make clean       # stop containers, delete data, checkpoints and Parquet
+make help        # every target
 ```
 
+Other targets: `make up`, `make sample DURATION=300`, `make job JOB=template_job RUN_MODE=stream`,
+`make check`, `make cqlsh`. `make demo` grows with the project: each BR job and the Streamlit app are
+added to it as they land (issue #1).
+
+For local Python work (Python 3.11): `python3.11 -m venv .venv && .venv/bin/pip install -r requirements.txt`.
 See `docs/spark-job-guide.md` and `docs/cassandra-conventions.md` for details.
+
+## Submission
+
+Due **Friday 13 Nov 2026** (timetable week 11). Every submitted file is named with the class and group ID:
+
+| Deliverable | File name |
+|---|---|
+| Technical report (4–7 sections) | `CH01_Group08_Report.pdf` |
+| Slides | `CH01_Group08_Slides.pdf` |
+| Video, presentation + demo, 20–30 min | `CH01_Group08_Video.mp4` |
+
+On submission day `main` is tagged `v1.0` and a GitHub Release is created with the report and slide PDFs
+attached and a link to the video (videos stay out of git: GitHub rejects files over 100 MB).
+
+AI assistance is recorded in `docs/ai-usage.md`, as the syllabus academic integrity policy requires.
