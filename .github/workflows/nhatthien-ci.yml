@@ -23,6 +23,7 @@ jobs:
       backend: ${{ steps.components.outputs.backend }}
       frontend: ${{ steps.components.outputs.frontend }}
       generator: ${{ steps.components.outputs.generator }}
+      supply: ${{ steps.components.outputs.supply }}
     steps:
       - name: Validate source
         env:
@@ -46,22 +47,89 @@ jobs:
           backend=false
           frontend=false
           generator=false
+          supply=false
           if test -f app/backend/pom.xml; then backend=true; fi
           if test -f app/frontend/package.json; then frontend=true; fi
           if test -f simulator/supply.py && test -f simulator/test_supply_kafka.py; then generator=true; fi
+          if test -f spark/jobs/material_shortage.py && test -f spark/common/test_supply_state.py; then supply=true; fi
           case "$HEAD_REF" in
             plant-stream/nhatthien/dev/22-*) test "$backend" = true ;;
             plant-stream/nhatthien/dev/23-*) test "$frontend" = true ;;
             plant-stream/nhatthien/dev/24-*) test "$generator" = true ;;
+            plant-stream/nhatthien/dev/25-*) test "$supply" = true ;;
           esac
           echo "backend=$backend" >> "$GITHUB_OUTPUT"
           echo "frontend=$frontend" >> "$GITHUB_OUTPUT"
           echo "generator=$generator" >> "$GITHUB_OUTPUT"
+          echo "supply=$supply" >> "$GITHUB_OUTPUT"
           if git ls-files thien/ | grep -q .; then
             echo 'Local thien notes must not be committed'
             exit 1
           fi
-          echo "Available source: backend=$backend, frontend=$frontend, generator=$generator. Spark BR jobs are not covered yet." >> "$GITHUB_STEP_SUMMARY"
+          echo "Available source: backend=$backend, frontend=$frontend, generator=$generator, supply=$supply. Coverage is limited to jobs explicitly exercised below." >> "$GITHUB_STEP_SUMMARY"
+
+  supply-quality:
+    name: BR7 - calculation state and real A-B pipeline
+    needs: branch-guard
+    if: needs.branch-guard.outputs.supply == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: actions/checkout@v4
+        with:
+          ref: plant-stream/nhatthien/dev/24-erp-plan-generators
+          path: generator-dependency
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Calculation and durable journal tests
+        run: PYTHONPATH=spark python -m unittest common.test_supply_model common.test_supply_state -v
+      - name: Initialize test infrastructure and fixture
+        run: |
+          pip install kafka-python==2.3.3
+          mkdir -p results
+          git -C generator-dependency rev-parse HEAD > results/generator-sha.txt
+          cp generator-dependency/simulator/bom.json simulator/bom.json
+          docker compose -f docker-compose.dev.yml up -d --wait kafka cassandra
+          docker compose -f docker-compose.dev.yml run --rm kafka-init
+          docker compose -f docker-compose.dev.yml run --rm cassandra-init
+          PYTHONPATH=generator-dependency python -m simulator.supply_fixture --bootstrap 127.0.0.1:9092
+      - name: Run A, restart with replay, and run B
+        shell: bash
+        run: |
+          RUN_MODE=batch KEYSPACE=plant docker compose -f docker-compose.dev.yml run --rm -e SPARK_MASTER='local[2]' spark material_shortage 2>&1 | tee results/br7-a.log
+          PYTHONPATH=generator-dependency python -m simulator.supply_fixture --bootstrap 127.0.0.1:9092
+          RUN_MODE=batch KEYSPACE=plant docker compose -f docker-compose.dev.yml run --rm -e SPARK_MASTER='local[2]' spark material_shortage 2>&1 | tee results/br7-restart.log
+          grep -q 'new=0 replay=25' results/br7-restart.log
+          RUN_MODE=batch KEYSPACE=plant_b docker compose -f docker-compose.dev.yml run --rm -e SPARK_MASTER='local[2]' spark material_shortage 2>&1 | tee results/br7-b.log
+      - name: Assert real Cassandra outputs
+        run: |
+          python - <<'PY'
+          import json, subprocess
+          for ks in ('plant','plant_b'):
+              def rows(query):
+                  output = subprocess.check_output(['docker','exec','ps-cassandra','cqlsh','-e',query], text=True)
+                  return [json.loads(line.strip()) for line in output.splitlines() if line.strip().startswith('{')]
+              inventory = rows(f'SELECT JSON * FROM {ks}.inventory_now;')
+              assert len(inventory) == 3
+              assert all(r['qty_on_hand']==10000 and r['demand_next_8h']==12000 for r in inventory)
+              alerts = rows(f"SELECT JSON * FROM {ks}.alerts WHERE target='CAP' AND day='2026-10-30';")
+              assert len(alerts)==1 and alerts[0]['value']==2000
+              print(ks, 'stock=10000 demand=12000 shortage=2000; replay alert count=1')
+          PY
+      - name: Upload pipeline logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nhatthien-supply-pipeline
+          path: results/
+      - name: Stop test services
+        if: always()
+        run: docker compose -f docker-compose.dev.yml down
 
   generator-quality:
     name: Supply generator - unit and Kafka round trip
@@ -203,7 +271,7 @@ jobs:
 
   quality-gate:
     name: Personal App Quality Gate
-    needs: [branch-guard, backend-unit, cassandra-integration, angular-quality, generator-quality, repository-checks]
+    needs: [branch-guard, backend-unit, cassandra-integration, angular-quality, generator-quality, supply-quality, repository-checks]
     if: ${{ always() }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -217,6 +285,8 @@ jobs:
           ANGULAR: ${{ needs.angular-quality.result }}
           GENERATOR: ${{ needs.generator-quality.result }}
           EXPECT_GENERATOR: ${{ needs.branch-guard.outputs.generator }}
+          SUPPLY: ${{ needs.supply-quality.result }}
+          EXPECT_SUPPLY: ${{ needs.branch-guard.outputs.supply }}
           EXPECT_BACKEND: ${{ needs.branch-guard.outputs.backend }}
           EXPECT_FRONTEND: ${{ needs.branch-guard.outputs.frontend }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
@@ -225,6 +295,12 @@ jobs:
           echo "Guard: $GUARD; Unit/API: $UNIT; Cassandra: $CASSANDRA; Angular: $ANGULAR; Repository: $REPOSITORY" >> "$GITHUB_STEP_SUMMARY"
           test "$GUARD" = success
           test "$REPOSITORY" = success
+          if test "$EXPECT_SUPPLY" = true; then
+            test "$SUPPLY" = success
+          else
+            test "$SUPPLY" = skipped
+          fi
+          echo "BR7 unit/state/A-B/replay: $SUPPLY" >> "$GITHUB_STEP_SUMMARY"
           if test "$EXPECT_GENERATOR" = true; then
             test "$GENERATOR" = success
           else
