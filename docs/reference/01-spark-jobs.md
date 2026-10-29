@@ -1,6 +1,6 @@
 # Spark Jobs
 
-**Document version:** 1.0
+**Document version:** 1.1
 
 **Last updated:** 2026-10-29
 
@@ -98,4 +98,25 @@ plus `kafka_ts`, `partition` and `offset`:
 ```python
 import pandas as pd
 df = pd.read_parquet("data/raw/sensor-readings", filters=[("dt", "=", "2026-10-28")])
+```
+
+## 8. Job Catalog
+
+| Job                  | Mode            | Reads                                 | Writes             | Notes                                                    |
+| -------------------- | --------------- | ------------------------------------- | ------------------ | -------------------------------------------------------- |
+| `template_job`       | stream or batch | `sensor-readings`                     | `sensor_minute`    | Template to copy                                         |
+| `raw_to_parquet`     | stream or batch | the five topics                       | `data/raw/<topic>` | Bronze layer                                             |
+| `br3_baseline`       | batch only      | `SEED_PATH` or `data/raw/sensor-readings` | `machine_baseline` | Run once per keyspace before `br3_machine_health`        |
+| `br3_machine_health` | stream or batch | `sensor-readings`, `machine_baseline` | `machine_health`   | `HEALTH_K` (default 10); restart after a new baseline    |
+
+BR3 from scratch, with a degrading machine to see the health fall:
+
+```bash
+make up
+make sample DURATION=120                                  # normal behavior
+make job JOB=raw_to_parquet
+make job JOB=br3_baseline                                 # or SEED_PATH=<seed.parquet> once the seed exists
+make sample DURATION=150 SAMPLE_ARGS="--degrade L1-CAPPER"
+make job JOB=br3_machine_health
+make check TABLE=machine_health
 ```
