@@ -24,6 +24,7 @@ jobs:
       frontend: ${{ steps.components.outputs.frontend }}
       generator: ${{ steps.components.outputs.generator }}
       supply: ${{ steps.components.outputs.supply }}
+      forecast: ${{ steps.components.outputs.forecast }}
     steps:
       - name: Validate source
         env:
@@ -48,20 +49,24 @@ jobs:
           frontend=false
           generator=false
           supply=false
+          forecast=false
           if test -f app/backend/pom.xml; then backend=true; fi
           if test -f app/frontend/package.json; then frontend=true; fi
           if test -f simulator/supply.py && test -f simulator/test_supply_kafka.py; then generator=true; fi
           if test -f spark/jobs/material_shortage.py && test -f spark/common/test_supply_state.py; then supply=true; fi
+          if test -f spark/jobs/material_forecast.py && test -f tools/supply_schedule.py; then forecast=true; fi
           case "$HEAD_REF" in
             plant-stream/nhatthien/dev/22-*) test "$backend" = true ;;
             plant-stream/nhatthien/dev/23-*) test "$frontend" = true ;;
             plant-stream/nhatthien/dev/24-*) test "$generator" = true ;;
             plant-stream/nhatthien/dev/25-*) test "$supply" = true ;;
+            plant-stream/nhatthien/dev/26-*) test "$forecast" = true; test "$supply" = true ;;
           esac
           echo "backend=$backend" >> "$GITHUB_OUTPUT"
           echo "frontend=$frontend" >> "$GITHUB_OUTPUT"
           echo "generator=$generator" >> "$GITHUB_OUTPUT"
           echo "supply=$supply" >> "$GITHUB_OUTPUT"
+          echo "forecast=$forecast" >> "$GITHUB_OUTPUT"
           if git ls-files thien/ | grep -q .; then
             echo 'Local thien notes must not be committed'
             exit 1
@@ -126,6 +131,66 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: nhatthien-supply-pipeline
+          path: results/
+      - name: Stop test services
+        if: always()
+        run: docker compose -f docker-compose.dev.yml down
+
+  forecast-quality:
+    name: BR8 - forecast and repeated A-B scheduler
+    needs: branch-guard
+    if: needs.branch-guard.outputs.forecast == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: actions/checkout@v4
+        with:
+          ref: plant-stream/nhatthien/dev/24-erp-plan-generators
+          path: generator-dependency
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Forecast and scheduler tests
+        run: PYTHONPATH=spark python -m unittest common.test_material_forecast tools.test_supply_schedule -v
+      - name: Initialize test inputs
+        run: |
+          pip install kafka-python==2.3.3
+          mkdir -p results
+          git -C generator-dependency rev-parse HEAD > results/generator-sha.txt
+          cp generator-dependency/simulator/bom.json simulator/bom.json
+          docker compose -f docker-compose.dev.yml up -d --wait kafka cassandra
+          docker compose -f docker-compose.dev.yml run --rm kafka-init
+          docker compose -f docker-compose.dev.yml run --rm cassandra-init
+          PYTHONPATH=generator-dependency python -m simulator.supply_fixture --bootstrap 127.0.0.1:9092
+      - name: Exercise two real scheduled passes with replay
+        shell: bash
+        run: |
+          python tools/supply_schedule.py --once 2>&1 | tee results/schedule-first.log
+          PYTHONPATH=generator-dependency python -m simulator.supply_fixture --bootstrap 127.0.0.1:9092
+          python tools/supply_schedule.py --once 2>&1 | tee results/schedule-replay.log
+          test "$(grep -c 'new=0 replay=25' results/schedule-replay.log)" = 2
+      - name: Assert three real forecasts per keyspace
+        run: |
+          python - <<'PY'
+          import json, subprocess
+          for ks in ('plant','plant_b'):
+              output = subprocess.check_output(['docker','exec','ps-cassandra','cqlsh','-e',
+                  f"SELECT JSON * FROM {ks}.material_forecast WHERE material='CAP';"], text=True)
+              rows = [json.loads(line.strip()) for line in output.splitlines() if line.strip().startswith('{')]
+              assert len(rows)==3
+              assert [r['forecast_date'] for r in rows]==['2026-10-31','2026-11-01','2026-11-02']
+              assert all(r['ma7_daily']==1100 and r['forecast_qty']==1100 and r['reorder_date']=='2026-11-04' for r in rows)
+              print(ks, '3 rows, MA7=1100, reorder=2026-11-04; repeated passes remain idempotent')
+          PY
+      - name: Upload forecast logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nhatthien-forecast-pipeline
           path: results/
       - name: Stop test services
         if: always()
@@ -271,7 +336,7 @@ jobs:
 
   quality-gate:
     name: Personal App Quality Gate
-    needs: [branch-guard, backend-unit, cassandra-integration, angular-quality, generator-quality, supply-quality, repository-checks]
+    needs: [branch-guard, backend-unit, cassandra-integration, angular-quality, generator-quality, supply-quality, forecast-quality, repository-checks]
     if: ${{ always() }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -287,6 +352,8 @@ jobs:
           EXPECT_GENERATOR: ${{ needs.branch-guard.outputs.generator }}
           SUPPLY: ${{ needs.supply-quality.result }}
           EXPECT_SUPPLY: ${{ needs.branch-guard.outputs.supply }}
+          FORECAST: ${{ needs.forecast-quality.result }}
+          EXPECT_FORECAST: ${{ needs.branch-guard.outputs.forecast }}
           EXPECT_BACKEND: ${{ needs.branch-guard.outputs.backend }}
           EXPECT_FRONTEND: ${{ needs.branch-guard.outputs.frontend }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
@@ -295,6 +362,12 @@ jobs:
           echo "Guard: $GUARD; Unit/API: $UNIT; Cassandra: $CASSANDRA; Angular: $ANGULAR; Repository: $REPOSITORY" >> "$GITHUB_STEP_SUMMARY"
           test "$GUARD" = success
           test "$REPOSITORY" = success
+          if test "$EXPECT_FORECAST" = true; then
+            test "$FORECAST" = success
+          else
+            test "$FORECAST" = skipped
+          fi
+          echo "BR8 unit/scheduler/A-B/replay: $FORECAST" >> "$GITHUB_STEP_SUMMARY"
           if test "$EXPECT_SUPPLY" = true; then
             test "$SUPPLY" = success
           else
