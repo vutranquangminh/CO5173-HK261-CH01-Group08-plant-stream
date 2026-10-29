@@ -1,6 +1,6 @@
 # Spark Jobs
 
-**Document version:** 1.1
+**Document version:** 1.2
 
 **Last updated:** 2026-10-29
 
@@ -108,6 +108,8 @@ df = pd.read_parquet("data/raw/sensor-readings", filters=[("dt", "=", "2026-10-2
 | `raw_to_parquet`     | stream or batch | the five topics                       | `data/raw/<topic>` | Bronze layer                                             |
 | `br3_baseline`       | batch only      | `SEED_PATH` or `data/raw/sensor-readings` | `machine_baseline` | Run once per keyspace before `br3_machine_health`        |
 | `br3_machine_health` | stream or batch | `sensor-readings`, `machine_baseline` | `machine_health`   | `HEALTH_K` (default 10); restart after a new baseline    |
+| `br4_maintenance_log` | batch only     | `MAINT_PATH` (CSV or Parquet)         | `maintenance_log`  | Seed maintenance history (#2)                            |
+| `br4_repair_plan`    | batch, hourly   | `machine_health` (24 h), `maintenance_log` | `repair_plan` | `SLOPE_FULL`, `MAINT_FULL_DAYS`, `RISK_STOP`              |
 
 BR3 from scratch, with a degrading machine to see the health fall:
 
@@ -120,3 +122,15 @@ make sample DURATION=150 SAMPLE_ARGS="--degrade L1-CAPPER"
 make job JOB=br3_machine_health
 make check TABLE=machine_health
 ```
+
+BR4 on top of BR3 data:
+
+```bash
+make job JOB=br4_maintenance_log MAINT_PATH=data/seed/maintenance.csv   # machine_id,maint_ts,component,note
+make job JOB=br4_repair_plan                                             # schedule hourly in the demo stack (#1)
+make check TABLE=repair_plan
+```
+
+`risk = 0.5 x (100 - health_now) / 100 + 0.3 x min(1, max(0, -slope) / SLOPE_FULL) + 0.2 x min(1, days_since_maint /
+MAINT_FULL_DAYS)`, with the maintenance term at 0.5 when a machine has no record. Machines with `risk >= RISK_STOP`
+(default 0.4) get the next shift change (06:00, 14:00, 22:00 plant time) as `next_stop_ts`.
