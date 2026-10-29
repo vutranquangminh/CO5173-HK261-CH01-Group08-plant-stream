@@ -39,21 +39,25 @@ def day_of(ts_col: str) -> F.Column:
     return F.to_date(F.col(ts_col))
 
 
-def cassandra_writer(table: str, keyspace: Optional[str] = None) -> Callable[[DataFrame, int], None]:
-    """foreachBatch function: adds write_ts, then upserts into the Cassandra table.
+def write_cassandra(df: DataFrame, table: str, keyspace: Optional[str] = None) -> None:
+    """Adds write_ts, then upserts a (batch) DataFrame into the Cassandra table.
 
     The DataFrame may only contain columns of the table (the connector rejects extra columns).
     """
-    ks = keyspace or CFG.keyspace
+    (
+        df.withColumn("write_ts", F.current_timestamp())
+        .write.format("org.apache.spark.sql.cassandra")
+        .mode("append")
+        .options(keyspace=keyspace or CFG.keyspace, table=table)
+        .save()
+    )
+
+
+def cassandra_writer(table: str, keyspace: Optional[str] = None) -> Callable[[DataFrame, int], None]:
+    """foreachBatch function: write_cassandra() for every micro-batch."""
 
     def _write(batch_df: DataFrame, batch_id: int) -> None:
-        (
-            batch_df.withColumn("write_ts", F.current_timestamp())
-            .write.format("org.apache.spark.sql.cassandra")
-            .mode("append")
-            .options(keyspace=ks, table=table)
-            .save()
-        )
+        write_cassandra(batch_df, table, keyspace)
 
     return _write
 
