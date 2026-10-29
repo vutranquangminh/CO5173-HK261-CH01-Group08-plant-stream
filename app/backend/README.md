@@ -9,7 +9,7 @@
 ## 1. Scope
 
 Read-only API for BR1–BR8: Spring Boot 3.5.14, Java 21, Maven, MVC, Actuator and springdoc 2.8.17.
-Four controller/service groups expose the eleven routes in [api-contract.md](../../docs/api-contract.md).
+Four controller/service groups expose eleven routes for BR1–BR8; explore their schemas through Swagger UI.
 The Cassandra repository uses the Apache Java driver with prepared queries and fixed table/keyspace names.
 It does not compute BR metrics, write data or create tables. Schema initialization remains owned by
 the existing repository scripts. `/actuator/health` reports application status, not pipeline readiness.
