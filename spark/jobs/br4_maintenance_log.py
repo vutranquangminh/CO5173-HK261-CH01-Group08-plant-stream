@@ -2,6 +2,7 @@
 
 Batch job. MAINT_PATH points to a CSV (with header) or Parquet file from the seed (issue #2) with columns
 machine_id, maint_ts and optionally component and note. Re-running upserts the same rows.
+maint_ts without an offset is read in PLANT_TZ (spark.sql.session.timeZone).
 """
 import os
 
