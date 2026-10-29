@@ -45,7 +45,8 @@ days of representative `L1-LABELER` counters (MA7 = 1100 bottles/day), three
 12,000-bottle shift plan. CAP shortage is
 2,000 pieces before production starts. `receipt` adds a 5,000-piece receipt
 included in a new 15,000 snapshot; `reset` adds a counter reset; `late` delivers
-an older snapshot last. No inventory receipt is inferred from sensor history.
+an older snapshot last; `plan-change` replaces the 12,000 target with 15,000.
+No inventory receipt is inferred from sensor history.
 These fixtures are generated data, unrelated to Azure PdM.
 
 Replay uses identical timestamps and sequence IDs deliberately. Each topic/key

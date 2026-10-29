@@ -56,6 +56,7 @@ class SupplyPluginTest(unittest.TestCase):
         self.assertEqual(sum(actual)/7, 1100)
 
     def test_scenarios(self):
+        self.assertEqual(fixture(self.now, "plan-change")[-1]["value"]["target_bottles"], 15000)
         receipt = fixture(self.now, "receipt")[-1]["value"]
         self.assertEqual((receipt["qty_on_hand"], receipt["qty_received"]), (15000, 5000))
         self.assertEqual([r["value"]["bottle_count"] for r in fixture(self.now, "reset")[-4:]],

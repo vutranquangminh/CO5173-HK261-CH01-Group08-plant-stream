@@ -20,7 +20,7 @@ def fixture(anchor: datetime, scenario: str = "shortage", seq_start: int = 1) ->
         raise ValueError("anchor must include an offset")
     if anchor.astimezone(PLANT_TZ).time().isoformat() != "00:00:00":
         raise ValueError("fixture anchor must be midnight in Asia/Ho_Chi_Minh")
-    if scenario not in {"shortage", "receipt", "reset", "late"}:
+    if scenario not in {"shortage", "receipt", "reset", "late", "plan-change"}:
         raise ValueError("unknown scenario")
     records = []
     seq = seq_start
@@ -47,6 +47,9 @@ def fixture(anchor: datetime, scenario: str = "shortage", seq_start: int = 1) ->
     add(plan_event(anchor, seq, anchor.astimezone(PLANT_TZ).date(), "A", "L1", "WATER_500ML", 12000))
     if scenario == "receipt":
         add(inventory_event(anchor+timedelta(minutes=1), seq, "CAP", qty_on_hand=15000, qty_received=5000))
+    if scenario == "plan-change":
+        add(plan_event(anchor+timedelta(minutes=1), seq, anchor.astimezone(PLANT_TZ).date(),
+                       "A", "L1", "WATER_500ML", 15000))
     if scenario == "reset":
         for seconds, count in [(0, counter), (30, counter+100), (40, 0), (60, 50)]:
             add(("sensor-readings", "L1-LABELER", {
@@ -63,7 +66,7 @@ def fixture(anchor: datetime, scenario: str = "shortage", seq_start: int = 1) ->
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--anchor", default="2026-10-30T00:00:00+07:00")
-    parser.add_argument("--scenario", choices=["shortage", "receipt", "reset", "late"], default="shortage")
+    parser.add_argument("--scenario", choices=["shortage", "receipt", "reset", "late", "plan-change"], default="shortage")
     parser.add_argument("--seq-start", type=int, default=1)
     parser.add_argument("--output", type=Path, help="write replay envelopes as JSONL")
     parser.add_argument("--bootstrap", help="publish to Kafka; omit for JSONL stdout/export")
