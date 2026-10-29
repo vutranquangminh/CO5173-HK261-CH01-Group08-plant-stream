@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: "\U0001F4D6 Delivery workflow"
+    about: 'Read the delivery workflow before opening an issue or a PR.'
+    url: 'https://github.com/vutranquangminh/CO5173-HK261-CH01-Group08-plant-stream/blob/main/docs/onboarding/01-reviewable-delivery.md'
+  - name: "\U0001F4DA Documentation"
+    about: 'Browse the plant-stream documentation index.'
+    url: 'https://github.com/vutranquangminh/CO5173-HK261-CH01-Group08-plant-stream/blob/main/docs/00-index.md'

@@ -1,0 +1,84 @@
+name: '✨ Feature'
+description: 'New BR, job, table, page or capability.'
+title: '[plant-stream] '
+labels: ['plant-stream', 'type: feature', 'status: backlog']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Follow docs/onboarding/01-reviewable-delivery.md. Add priority, scope and area labels, an assignee and a milestone.
+
+  - type: dropdown
+    id: scope
+    attributes:
+      label: Scope area
+      description: Main surface of the change.
+      multiple: true
+      options:
+        - 'Simulator (simulator/)'
+        - 'Contracts (contracts/)'
+        - 'Spark jobs (spark/)'
+        - 'Cassandra (cassandra/)'
+        - 'App (app/)'
+        - 'Evaluation (eval/)'
+        - 'Report, slides, video (report/)'
+        - 'Infra (.github/, Makefile, compose)'
+        - 'Docs (docs/)'
+    validations:
+      required: true
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: 'Problem'
+      description: 'Missing capability or user need. Name the BR and user group when relevant.'
+    validations:
+      required: true
+
+  - type: textarea
+    id: why
+    attributes:
+      label: 'Why now'
+      description: 'User, grading, deadline or team impact that justifies the work.'
+    validations:
+      required: false
+
+  - type: textarea
+    id: scope-detail
+    attributes:
+      label: 'Scope'
+      description: 'Owner, surfaces, files and tables to touch.'
+    validations:
+      required: true
+
+  - type: textarea
+    id: exclusions
+    attributes:
+      label: 'Exclusions'
+      description: 'Out-of-scope items and future work.'
+    validations:
+      required: false
+
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: 'Acceptance criteria'
+      description: 'Observable, verifiable outcomes, numbered.'
+    validations:
+      required: true
+
+  - type: textarea
+    id: risks
+    attributes:
+      label: 'Risks / dependencies'
+      description: 'Blocking issues, contract changes, merge order.'
+    validations:
+      required: false
+
+  - type: textarea
+    id: validation
+    attributes:
+      label: 'Validation expectations'
+      description: 'Commands and evidence expected, e.g. make job JOB=<job>.'
+    validations:
+      required: true
