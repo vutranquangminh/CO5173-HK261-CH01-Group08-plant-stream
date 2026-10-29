@@ -7,6 +7,7 @@ import vn.edu.hcmut.plantstream.spark.jobs.Br3Baseline;
 import vn.edu.hcmut.plantstream.spark.jobs.Br3MachineHealth;
 import vn.edu.hcmut.plantstream.spark.jobs.Br4MaintenanceLog;
 import vn.edu.hcmut.plantstream.spark.jobs.Br4RepairPlan;
+import vn.edu.hcmut.plantstream.spark.jobs.GoldDaily;
 import vn.edu.hcmut.plantstream.spark.jobs.RawToParquet;
 import vn.edu.hcmut.plantstream.spark.jobs.TemplateJob;
 
@@ -19,7 +20,8 @@ public final class Main {
       Map.entry(Br3Baseline.NAME, Br3Baseline::new),
       Map.entry(Br3MachineHealth.NAME, Br3MachineHealth::new),
       Map.entry(Br4MaintenanceLog.NAME, Br4MaintenanceLog::new),
-      Map.entry(Br4RepairPlan.NAME, Br4RepairPlan::new));
+      Map.entry(Br4RepairPlan.NAME, Br4RepairPlan::new),
+      Map.entry(GoldDaily.NAME, GoldDaily::new));
 
   private Main() {}
 
