@@ -8,6 +8,7 @@ RUN_MODE ?= batch
 KEYSPACE ?= plant
 TABLE    ?= sensor_minute
 DURATION ?= 90
+SAMPLE_ARGS ?=
 
 .PHONY: help up down clean sample job demo check cqlsh
 
@@ -19,8 +20,8 @@ up: ## Start Kafka and Cassandra, create topics and tables
 	$(COMPOSE) run --rm kafka-init
 	$(COMPOSE) run --rm cassandra-init
 
-sample: ## Publish DURATION seconds of fake sensor-readings
-	$(COMPOSE) run --rm producer --seconds $(DURATION)
+sample: ## Publish DURATION seconds of fake sensor-readings (SAMPLE_ARGS="--degrade L1-CAPPER")
+	$(COMPOSE) run --rm producer --seconds $(DURATION) $(SAMPLE_ARGS)
 
 job: ## Run spark/jobs/$(JOB).py (RUN_MODE=batch drains and exits, stream runs until Ctrl+C)
 	RUN_MODE=$(RUN_MODE) KEYSPACE=$(KEYSPACE) $(COMPOSE) run --rm spark $(JOB)
