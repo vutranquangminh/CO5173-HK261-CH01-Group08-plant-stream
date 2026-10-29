@@ -1,6 +1,6 @@
 # Spark Jobs
 
-**Document version:** 2.0
+**Document version:** 2.1
 
 **Last updated:** 2026-10-29
 
@@ -114,3 +114,27 @@ plus `kafka_ts`, `partition` and `offset`. Read it back in any Spark job:
 ```java
 Dataset<Row> day = spark.read().parquet(Config.PARQUET_ROOT + "/sensor-readings").where("dt = '2026-10-28'");
 ```
+
+## 8. Job Catalog
+
+| Job (`make job JOB=`) | Class                | Mode            | Reads                                     | Writes             |
+| --------------------- | -------------------- | --------------- | ----------------------------------------- | ------------------ |
+| `template_job`        | `TemplateJob`        | stream or batch | `sensor-readings`                         | `sensor_minute`    |
+| `raw_to_parquet`      | `RawToParquet`       | stream or batch | the five topics                           | `data/raw/<topic>` |
+| `br3_baseline`        | `Br3Baseline`        | batch only      | `SEED_PATH` or `data/raw/sensor-readings` | `machine_baseline` |
+| `br3_machine_health`  | `Br3MachineHealth`   | stream or batch | `sensor-readings`, `machine_baseline`     | `machine_health`   |
+
+BR3 from scratch, with a degrading machine to see the health fall:
+
+```bash
+make up
+make sample DURATION=120                                   # normal behavior
+make job JOB=raw_to_parquet
+make job JOB=br3_baseline                                  # or add SEED_PATH=data/seed/seed.parquet once the seed exists
+make sample DURATION=150 SAMPLE_ARGS="--degrade L1-CAPPER"
+make job JOB=br3_machine_health                            # HEALTH_K=<k> changes the slope of the score (default 10)
+make check TABLE=machine_health
+```
+
+`br3_baseline` runs once per keyspace (add `KEYSPACE=plant_b` for solution B). `br3_machine_health` reads the
+baseline at start; restart it after rebuilding the baseline.
