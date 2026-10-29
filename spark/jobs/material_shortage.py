@@ -20,13 +20,14 @@ ALERT_SCHEMA = """target string, day date, ts timestamp, kind string, br string,
     severity string, message string, value double, threshold double"""
 
 
-def main():
+def run(include_forecast=False):
     if CFG.keyspace not in {"plant", "plant_b"}:
         raise ValueError("supply keyspace must be plant or plant_b")
     bom_file = Path(os.getenv("SUPPLY_BOM", str(Path(__file__).resolve().parents[2]/"simulator"/"bom.json")))
     bom = validate_bom(json.loads(bom_file.read_text(encoding="utf-8")))
-    spark = get_spark(JOB)
-    root = Path(CFG.checkpoint_dir(JOB, "events"))
+    job = "material_forecast" if include_forecast else JOB
+    spark = get_spark(job)
+    root = Path(CFG.checkpoint_dir(job, "events"))
     journal = EventJournal(root/"journal.sqlite")
     max_batch = int(os.getenv("SUPPLY_MAX_BATCH", "100000"))
 
@@ -43,12 +44,19 @@ def main():
         plans = [v for t, v in stored if t == "production-plan"]
         sensors = [v for t, v in stored if t == "sensor-readings"]
         rows, alerts = inventory_rows(inventory, plans, sensors, bom, as_of)
-        if rows:
+        if rows and not include_forecast:
             cassandra_writer("inventory_now")(spark.createDataFrame(rows, INVENTORY_SCHEMA), batch_id)
-        if alerts:
+        if alerts and not include_forecast:
             cassandra_writer("alerts")(spark.createDataFrame(alerts, ALERT_SCHEMA), batch_id)
+        if include_forecast:
+            from common.material_forecast import forecast_rows
+            forecast = forecast_rows(rows, sensors, plans, bom, as_of)
+            schema = """material string, forecast_date date, forecast_qty double, ma7_daily double,
+                qty_on_hand double, reorder_date date, lead_time_days int, generated_ts timestamp"""
+            if forecast:
+                cassandra_writer("material_forecast")(spark.createDataFrame(forecast, schema), batch_id)
         journal.prune(as_of)
-        print(f"BR7 batch={batch_id} new={inserted} replay={duplicates} inventory={len(rows)} alerts={len(alerts)}")
+        print(f"{job} batch={batch_id} new={inserted} replay={duplicates} inventory={len(rows)} alerts={len(alerts)}")
 
     try:
         raw = (spark.readStream.format("kafka")
@@ -57,7 +65,7 @@ def main():
                .option("startingOffsets", CFG.starting_offsets)
                .option("maxOffsetsPerTrigger", max_batch).load()
                .selectExpr("topic", "CAST(key AS STRING) AS key", "CAST(value AS STRING) AS value"))
-        query = with_trigger(raw.writeStream.queryName(JOB).foreachBatch(process)
+        query = with_trigger(raw.writeStream.queryName(job).foreachBatch(process)
                              .option("checkpointLocation", str(root/"offsets"))).start()
         query.awaitTermination()
     finally:
@@ -66,4 +74,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    run()

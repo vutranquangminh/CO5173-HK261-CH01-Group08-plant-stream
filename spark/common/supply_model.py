@@ -86,13 +86,13 @@ def counter_segments(sensors):
     return segments
 
 
-def consumption(segments, plans, bom, start, end):
+def consumption(segments, plans, bom, start, end, knowledge_as_of=None):
     """Unknown if an observed increment straddles a required boundary/product change.
 
     Missing/ambiguous product attribution is unknown until a plan arrives.
     """
     amounts = defaultdict(float)
-    versions = plan_versions(plans, end)
+    versions = plan_versions(plans, knowledge_as_of or end)
     if end > start:
         active_lines = set()
         for plan in versions.values():
