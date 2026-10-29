@@ -1,6 +1,6 @@
 # Spark Jobs
 
-**Document version:** 2.1
+**Document version:** 2.2
 
 **Last updated:** 2026-10-29
 
@@ -123,6 +123,8 @@ Dataset<Row> day = spark.read().parquet(Config.PARQUET_ROOT + "/sensor-readings"
 | `raw_to_parquet`      | `RawToParquet`       | stream or batch | the five topics                           | `data/raw/<topic>` |
 | `br3_baseline`        | `Br3Baseline`        | batch only      | `SEED_PATH` or `data/raw/sensor-readings` | `machine_baseline` |
 | `br3_machine_health`  | `Br3MachineHealth`   | stream or batch | `sensor-readings`, `machine_baseline`     | `machine_health`   |
+| `br4_maintenance_log` | `Br4MaintenanceLog`  | batch only      | `MAINT_PATH` (CSV or Parquet)             | `maintenance_log`  |
+| `br4_repair_plan`     | `Br4RepairPlan`      | batch, hourly   | `machine_health` (24 h), `maintenance_log` | `repair_plan`     |
 
 BR3 from scratch, with a degrading machine to see the health fall:
 
@@ -138,3 +140,19 @@ make check TABLE=machine_health
 
 `br3_baseline` runs once per keyspace (add `KEYSPACE=plant_b` for solution B). `br3_machine_health` reads the
 baseline at start; restart it after rebuilding the baseline.
+
+BR4 on top of BR3 data:
+
+```bash
+make job JOB=br4_maintenance_log MAINT_PATH=data/seed/maintenance.csv   # machine_id,maint_ts,component,note
+make job JOB=br4_repair_plan                                             # hourly in the demo stack (#1)
+make check TABLE=repair_plan
+```
+
+`risk = 0.5 x (100 - health_now) / 100 + 0.3 x min(1, max(0, -slope) / SLOPE_FULL) + 0.2 x min(1, days_since_maint /
+MAINT_FULL_DAYS)`, with the maintenance term at 0.5 when a machine has no record. Machines with `risk >= RISK_STOP`
+get the next shift change (06:00, 14:00, 22:00 plant time) as `next_stop_ts`. Defaults: `SLOPE_FULL=10` points per
+hour, `MAINT_FULL_DAYS=90`, `RISK_STOP=0.4`.
+
+The slope is meant for 24 hours of history. With only minutes of data, sampling noise gives slopes of 10-20 points
+per hour and pushes normal machines over the threshold; for short demos run with `SLOPE_FULL=50`.

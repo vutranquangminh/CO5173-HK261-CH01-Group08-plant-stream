@@ -1,6 +1,6 @@
 # AI Usage
 
-**Document version:** 1.3
+**Document version:** 1.4
 
 **Last updated:** 2026-10-29
 
@@ -20,6 +20,7 @@ Add a row whenever an AI tool produces something that ends up in the repo, the r
 | 2026-10-29 | @vutranquangminh | Claude Code (Anthropic, Claude Opus 5.5) | Delivery workflow, issue forms, PR template, label taxonomy, documentation restructure, folder guides                          | Conventions taken from an existing team repository                           |
 | 2026-10-29 | @vutranquangminh | Claude Code (Anthropic, Claude Opus 5.5) | Python to Java migration: Maven build, Java Spark framework, `TemplateJob`, `RawToParquet`, unit test, Java sample producer, CI and docs | Language decision by the team; validated with `make test` and `make demo`     |
 | 2026-10-29 | @vutranquangminh | Claude Code (Anthropic, Claude Opus 5.5) | BR3 in Java: `Br3Baseline`, `Br3MachineHealth`, unit tests, degrading-machine option of the sample producer | Same logic as the reviewed Python version; validated with unit tests and a Docker run |
+| 2026-10-29 | @vutranquangminh | Claude Code (Anthropic, Claude Opus 5.5) | BR4 in Java: `Br4MaintenanceLog`, `Br4RepairPlan`, unit tests | Same logic as the reviewed Python version; validated with unit tests and a Docker run |
 
 ## 2. Citing It in the Report
 
