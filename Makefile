@@ -15,8 +15,9 @@ help: ## List targets
 	@grep -E '^[a-z]+:.*## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*## "} {printf "  %-8s %s\n", $$1, $$2}'
 
 up: ## Start Kafka and Cassandra, create topics and tables
-	$(COMPOSE) up -d
-	$(COMPOSE) wait kafka-init cassandra-init
+	$(COMPOSE) up -d --wait kafka cassandra
+	$(COMPOSE) run --rm kafka-init
+	$(COMPOSE) run --rm cassandra-init
 
 sample: ## Publish DURATION seconds of fake sensor-readings
 	$(COMPOSE) run --rm producer --seconds $(DURATION)
