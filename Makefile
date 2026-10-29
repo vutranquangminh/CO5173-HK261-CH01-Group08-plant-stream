@@ -1,0 +1,43 @@
+# One-command entry points. Only Docker is required.
+#   make demo                                   end-to-end check of the pipeline
+#   make job JOB=br3_machine_health RUN_MODE=stream KEYSPACE=plant
+
+COMPOSE  := docker compose -f docker-compose.dev.yml
+JOB      ?= template_job
+RUN_MODE ?= batch
+KEYSPACE ?= plant
+TABLE    ?= sensor_minute
+DURATION ?= 90
+
+.PHONY: help up down clean sample job demo check cqlsh
+
+help: ## List targets
+	@grep -E '^[a-z]+:.*## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*## "} {printf "  %-8s %s\n", $$1, $$2}'
+
+up: ## Start Kafka and Cassandra, create topics and tables
+	$(COMPOSE) up -d
+	$(COMPOSE) wait kafka-init cassandra-init
+
+sample: ## Publish DURATION seconds of fake sensor-readings
+	$(COMPOSE) run --rm producer --seconds $(DURATION)
+
+job: ## Run spark/jobs/$(JOB).py (RUN_MODE=batch drains and exits, stream runs until Ctrl+C)
+	RUN_MODE=$(RUN_MODE) KEYSPACE=$(KEYSPACE) $(COMPOSE) run --rm spark $(JOB)
+
+check: ## Row count and first rows of KEYSPACE.TABLE
+	$(COMPOSE) exec -T cassandra cqlsh -e "SELECT COUNT(*) FROM $(KEYSPACE).$(TABLE); SELECT * FROM $(KEYSPACE).$(TABLE) LIMIT 5;"
+
+cqlsh: ## Interactive cqlsh
+	$(COMPOSE) exec cassandra cqlsh
+
+demo: up ## Stack + sample data + template job + check
+	$(MAKE) sample
+	$(MAKE) job JOB=template_job RUN_MODE=batch
+	$(MAKE) check TABLE=sensor_minute
+
+down: ## Stop containers, keep data
+	$(COMPOSE) --profile jobs down
+
+clean: ## Stop containers, delete volumes, checkpoints and Parquet
+	$(COMPOSE) run --rm --no-deps --entrypoint rm spark -rf checkpoints data
+	$(COMPOSE) --profile jobs down -v
