@@ -18,6 +18,7 @@ Add a row whenever an AI tool produces something that ends up in the repo, the r
 | 2026-10-28 | TV2    | Claude Code (Anthropic, Claude Opus 5.5) | Starter kit: `spark/`, `cassandra/`, `tools/`, `docker-compose.dev.yml`, `Makefile`, CI workflow                               | Requirements and scope from the team plan; end-to-end run checked with Docker |
 | 2026-10-28 | TV2    | Claude Code (Anthropic, Claude Opus 5.5) | Repository setup, issues, milestones, PR descriptions                                                                          | Task breakdown from the team plan; cross-checked against the course documents |
 | 2026-10-29 | TV2    | Claude Code (Anthropic, Claude Opus 5.5) | Delivery workflow, issue forms, PR template, label taxonomy, documentation restructure, folder guides                          | Conventions taken from an existing team repository                           |
+| 2026-10-29 | Ngô Nhật Thiên | OpenAI Codex | Review-gate corrections in `thien/`; proposed API contract for BR1–BR8 in `docs/api-contract.md` (APP-01) | Issue mapping confirmed by owner; contract checked against local CQL; APP-01 awaits human review, no API implemented |
 
 ## 2. Citing It in the Report
 
