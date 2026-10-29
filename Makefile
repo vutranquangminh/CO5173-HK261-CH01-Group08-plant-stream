@@ -8,6 +8,7 @@ RUN_MODE ?= batch
 KEYSPACE ?= plant
 TABLE    ?= sensor_minute
 DURATION ?= 90
+SAMPLE_ARGS ?=
 
 .PHONY: help up down clean build test sample job demo check cqlsh
 
@@ -25,8 +26,8 @@ build: ## Build the Java modules (Maven in Docker)
 test: ## Build and run the unit tests
 	$(COMPOSE) run --rm maven verify
 
-sample: build ## Publish DURATION seconds of fake sensor-readings
-	$(COMPOSE) run --rm producer --seconds $(DURATION)
+sample: build ## Publish DURATION seconds of fake sensor-readings (SAMPLE_ARGS="--degrade L1-CAPPER")
+	$(COMPOSE) run --rm producer --seconds $(DURATION) $(SAMPLE_ARGS)
 
 job: build ## Run job $(JOB) of the spark-jobs jar (RUN_MODE=batch drains and exits, stream runs until Ctrl+C)
 	RUN_MODE=$(RUN_MODE) KEYSPACE=$(KEYSPACE) $(COMPOSE) run --rm spark $(JOB)

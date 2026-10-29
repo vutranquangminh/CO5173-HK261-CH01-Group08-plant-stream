@@ -23,7 +23,10 @@ import org.apache.kafka.common.serialization.StringSerializer;
  * <p>Only for testing the Spark framework until the simulator (#3) is ready; not a replacement for it.
  *
  * <p>Usage: {@code java -jar tools/target/plant-stream-tools.jar [--bootstrap 127.0.0.1:9092] [--seconds 0]
- * [--stop-prob 0.002]}
+ * [--stop-prob 0.002] [--degrade L1-CAPPER] [--degrade-rate 0.002]}
+ *
+ * <p>{@code --degrade} makes one machine's vibration, temp and current drift upward by {@code --degrade-rate}
+ * (relative) per second, to exercise the health score of BR3.
  */
 public final class SampleProducer {
   private static final String TOPIC = "sensor-readings";
@@ -53,6 +56,8 @@ public final class SampleProducer {
     String bootstrap = opts.getOrDefault("--bootstrap", "127.0.0.1:9092");
     long seconds = Long.parseLong(opts.getOrDefault("--seconds", "0")); // 0 = run until Ctrl+C
     double stopProb = Double.parseDouble(opts.getOrDefault("--stop-prob", "0.002")); // RUN -> STOP per second
+    String degrade = opts.get("--degrade");
+    double degradeRate = Double.parseDouble(opts.getOrDefault("--degrade-rate", "0.002"));
 
     Properties props = new Properties();
     props.put(ProducerConfig.BOOTSTRAP_SERVERS_CONFIG, bootstrap);
@@ -96,6 +101,7 @@ public final class SampleProducer {
             m.count += RATED_BOTTLES_PER_SEC - random.nextInt(2);
           }
           m.seq++;
+          double drift = m.id.equals(degrade) ? degradeRate * tick : 0.0;
           Map<String, Object> value = new LinkedHashMap<>();
           value.put("ts", ts);
           value.put("line", m.line);
@@ -103,10 +109,10 @@ public final class SampleProducer {
           value.put("seq_no", m.seq);
           value.put("state", m.running ? "RUN" : "STOP");
           value.put("bottle_count", m.count);
-          value.put("vibration", gauss(random, m.running ? 0.45 : 0.05, 0.03, 4));
-          value.put("temp", gauss(random, m.running ? 55 : 35, 1.5, 2));
+          value.put("vibration", gauss(random, m.running ? 0.45 * (1 + drift) : 0.05, 0.03, 4));
+          value.put("temp", gauss(random, m.running ? 55 + 10 * drift : 35, 1.5, 2));
           value.put("pressure", gauss(random, m.running ? 3.2 : 0.0, 0.1, 3));
-          value.put("current", gauss(random, m.running ? 12 : 0.5, 0.6, 2));
+          value.put("current", gauss(random, m.running ? 12 * (1 + drift / 2) : 0.5, 0.6, 2));
           producer.send(new ProducerRecord<>(TOPIC, m.id, json.writeValueAsString(value)));
         }
         tick++;
