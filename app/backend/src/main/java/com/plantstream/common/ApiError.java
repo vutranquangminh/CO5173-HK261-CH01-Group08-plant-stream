@@ -1,0 +1,9 @@
+package com.plantstream.common;
+import java.time.Instant;
+import java.util.List;
+public record ApiError(String code, String message, Object data, List<FieldError> errors, Instant timestamp) {
+    public record FieldError(String field, String message) {}
+    public static ApiError of(String code, String message, List<FieldError> errors) {
+        return new ApiError(code, message, null, errors, Instant.now());
+    }
+}

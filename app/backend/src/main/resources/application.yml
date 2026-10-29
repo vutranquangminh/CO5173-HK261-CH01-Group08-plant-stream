@@ -1,0 +1,36 @@
+spring:
+  application:
+    name: plant-stream-backend
+  profiles:
+    group:
+      mock: dev
+
+server:
+  port: ${SERVER_PORT:8080}
+  error:
+    include-message: never
+    include-stacktrace: never
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+
+app:
+  data-source: ${APP_DATA_SOURCE:cassandra}
+  cassandra:
+    host: ${CASSANDRA_HOST:localhost}
+    port: ${CASSANDRA_PORT:9042}
+    local-datacenter: ${CASSANDRA_LOCAL_DATACENTER:datacenter1}
+  cors:
+    allowed-origins: []
+
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false

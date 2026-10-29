@@ -1,12 +1,12 @@
 # API Contract — Plant Stream
 
-**Document version:** 0.1 (APP-01 được chủ sở hữu duyệt ngày 2026-10-29; chưa triển khai API)
+**Document version:** 0.2 (API được triển khai trong app/backend, issue #22)
 
 **Last updated:** 2026-10-29
 
 **Audience:** Thiên, người viết Spark BR1–BR8, backend/frontend và reviewer.
 
-**Issue / task:** #22 / APP-01. Tài liệu thiết kế; chưa có REST implementation hoặc kết quả chạy API.
+**Issue / task:** #22 / APP-01–APP-06. REST implementation có mock/API tests và Cassandra integration tests. Fixtures không chứng minh Spark jobs của nhóm đã hoàn thành.
 
 ## 1. Nguồn dữ liệu và trách nhiệm
 
@@ -15,7 +15,7 @@
 - Event fields: [schemas.py](../spark/common/schemas.py); Kafka schema không thay thế schema của bảng kết quả.
 - [app/README.md](../app/README.md) còn mô tả Streamlit. Spring API là đề xuất theo issue #22; Angular thuộc quyết định UI-01.
 - Backend đọc kết quả Spark từ Cassandra, validate request, map DTO; không tính lại OEE, health, shortage hoặc forecast, không ghi Cassandra.
-- Tất cả endpoint, tên DTO, giới hạn và JSON dưới đây là **đề xuất mới**, không phải API đang chạy. CQL/table/column là hiện trạng đã đọc trực tiếp.
+- Endpoint, tên DTO và giới hạn dưới đây được triển khai trong `app/backend/`. CQL/table/column là hiện trạng đã đọc trực tiếp; API không tự thay schema.
 - Examples là mock fixtures minh họa contract, không phải kết quả đo hoặc dữ liệu sản xuất. Không chuyển sang mock khi nguồn thật gặp lỗi.
 
 ## 2. Quy ước chung
@@ -197,6 +197,6 @@ Mock mode must be clearly indicated in success metadata/UI. Real-source failures
 
 APP-01 checks: paths/links resolve; 11 GET routes cover BR1–BR8; each JSON parses; every projected DTO field maps to an existing CQL column; no repository queries omit required partition inputs. These are document checks, not HTTP/Cassandra integration tests.
 
-APP-03/05/06 must later prove: missing day→400; A/B read different seeded rows; database failure→503; empty data stays empty; two repair plan versions never mix; alerts with same ts/different kind remain separate; hasMore reflects bounded reads; material list does not scan; invalid solution never changes CQL identifiers. Integration must exercise a range across local midnight and a switch of A/B while polling.
+Tests cover missing day→400; A/B read different seeded rows; database failure→503; empty data stays empty; two repair plan versions never mix; alerts with same ts/different kind remain separate; hasMore reflects bounded reads; material reads only selected keys; invalid solution rejected. Plant-day UTC boundaries are covered. A/B switching while browser polling remains a frontend integration check.
 
-Decisions still owned by later tasks: UI-01 framework approval; GEN-01 simulator plugin readiness (currently README only); GEN-02 material/BOM catalogue; BR7-01 inventory/shortage semantics; BR8-01 history/forecast rules; BR1–BR6 owners' metric ranges, result codes and alert targets. These do not prevent reviewing the API paths and row projections; they must be settled before the respective business logic/labels are implemented. API implementation and tests remain NOT DONE.
+Decisions still owned by later tasks: UI-01 framework agreement; GEN-01 simulator plugin readiness (currently README only); GEN-02 material/BOM catalogue; BR7-01 inventory/shortage semantics; BR8-01 history/forecast rules; BR1–BR6 owners' metric ranges, result codes and alert targets. These must be settled before the respective business logic/labels are implemented; the backend only returns the stored projections. Repositories use the Apache Cassandra Java driver directly for explicit composite-key queries, with lazy session creation, prepared bind parameters and a table/keyspace allowlist.
