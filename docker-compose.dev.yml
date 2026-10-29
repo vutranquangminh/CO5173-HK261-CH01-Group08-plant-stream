@@ -112,6 +112,10 @@ services:
       # Passed through from the host when set, e.g. `make job JOB=br3_baseline SEED_PATH=data/seed/seed.parquet`.
       SEED_PATH:
       HEALTH_K:
+      MAINT_PATH:
+      SLOPE_FULL:
+      MAINT_FULL_DAYS:
+      RISK_STOP:
     volumes:
       - .:/opt/app
       - ivy-cache:/root/.ivy2
