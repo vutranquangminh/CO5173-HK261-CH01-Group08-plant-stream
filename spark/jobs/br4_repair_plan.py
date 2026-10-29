@@ -8,8 +8,7 @@ maintenance_log. Per machine:
 Machines with risk >= RISK_STOP get the next planned stop: the next shift change at 06:00, 14:00 or 22:00 plant time.
 """
 import os
-from datetime import datetime, timedelta
-from zoneinfo import ZoneInfo
+from datetime import datetime, timedelta, timezone
 
 from pyspark.sql import DataFrame, SparkSession, Window
 from pyspark.sql import functions as F
@@ -34,6 +33,14 @@ def next_shift_change(now: datetime) -> datetime:
             if candidate > now:
                 return candidate
     raise AssertionError("unreachable: a shift change always exists within two days")
+
+
+def plant_now(spark: SparkSession) -> datetime:
+    """Current time in PLANT_TZ. The Spark image runs Python 3.8 (no zoneinfo), so the offset comes from the JVM."""
+    jvm = spark.sparkContext._jvm
+    offset = jvm.java.time.ZoneId.of(CFG.plant_tz).getRules().getOffset(jvm.java.time.Instant.now())
+    tz = timezone(timedelta(seconds=offset.getTotalSeconds()))
+    return datetime.now(tz).replace(microsecond=0)
 
 
 def read_table(spark: SparkSession, table: str) -> DataFrame:
@@ -117,7 +124,7 @@ def rank(trend: DataFrame, maintenance: DataFrame, plan_ts: datetime) -> DataFra
 
 def main() -> None:
     spark = get_spark(JOB)
-    plan_ts = datetime.now(ZoneInfo(CFG.plant_tz)).replace(microsecond=0)
+    plan_ts = plant_now(spark)
     plan = rank(health_trend(spark, plan_ts), last_maintenance(spark, plan_ts), plan_ts).cache()
     count = plan.count()
     if count == 0:
