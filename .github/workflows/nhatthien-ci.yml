@@ -25,6 +25,7 @@ jobs:
       generator: ${{ steps.components.outputs.generator }}
       supply: ${{ steps.components.outputs.supply }}
       forecast: ${{ steps.components.outputs.forecast }}
+      integration: ${{ steps.components.outputs.integration }}
     steps:
       - name: Validate source
         env:
@@ -50,23 +51,27 @@ jobs:
           generator=false
           supply=false
           forecast=false
+          integration=false
           if test -f app/backend/pom.xml; then backend=true; fi
           if test -f app/frontend/package.json; then frontend=true; fi
           if test -f simulator/supply.py && test -f simulator/test_supply_kafka.py; then generator=true; fi
           if test -f spark/jobs/material_shortage.py && test -f spark/common/test_supply_state.py; then supply=true; fi
           if test -f spark/jobs/material_forecast.py && test -f tools/supply_schedule.py; then forecast=true; fi
+          if test -f docker-compose.app.yml && test -f tools/smoke_supply.py; then integration=true; fi
           case "$HEAD_REF" in
             plant-stream/nhatthien/dev/22-*) test "$backend" = true ;;
             plant-stream/nhatthien/dev/23-*) test "$frontend" = true ;;
             plant-stream/nhatthien/dev/24-*) test "$generator" = true ;;
             plant-stream/nhatthien/dev/25-*) test "$supply" = true ;;
             plant-stream/nhatthien/dev/26-*) test "$forecast" = true; test "$supply" = true ;;
+            plant-stream/nhatthien/dev/27-*) test "$backend" = true; test "$frontend" = true; test "$generator" = true; test "$forecast" = true; test "$supply" = true; test "$integration" = true ;;
           esac
           echo "backend=$backend" >> "$GITHUB_OUTPUT"
           echo "frontend=$frontend" >> "$GITHUB_OUTPUT"
           echo "generator=$generator" >> "$GITHUB_OUTPUT"
           echo "supply=$supply" >> "$GITHUB_OUTPUT"
           echo "forecast=$forecast" >> "$GITHUB_OUTPUT"
+          echo "integration=$integration" >> "$GITHUB_OUTPUT"
           if git ls-files thien/ | grep -q .; then
             echo 'Local thien notes must not be committed'
             exit 1
@@ -97,17 +102,24 @@ jobs:
         run: |
           pip install kafka-python==2.3.3
           mkdir -p results
-          git -C generator-dependency rev-parse HEAD > results/generator-sha.txt
-          cp generator-dependency/simulator/bom.json simulator/bom.json
+          if test -f simulator/supply.py; then
+            echo 'GENERATOR_PATH=.' >> "$GITHUB_ENV"
+            git rev-parse HEAD > results/generator-sha.txt
+          else
+            echo 'GENERATOR_PATH=generator-dependency' >> "$GITHUB_ENV"
+            git -C generator-dependency rev-parse HEAD > results/generator-sha.txt
+          fi
+          test -f simulator/bom.json || cp generator-dependency/simulator/bom.json simulator/bom.json
           docker compose -f docker-compose.dev.yml up -d --wait kafka cassandra
           docker compose -f docker-compose.dev.yml run --rm kafka-init
           docker compose -f docker-compose.dev.yml run --rm cassandra-init
-          PYTHONPATH=generator-dependency python -m simulator.supply_fixture --bootstrap 127.0.0.1:9092
+          if test -f simulator/supply.py; then generator_path=.; else generator_path=generator-dependency; fi
+          PYTHONPATH="$generator_path" python -m simulator.supply_fixture --bootstrap 127.0.0.1:9092
       - name: Run A, restart with replay, and run B
         shell: bash
         run: |
           RUN_MODE=batch KEYSPACE=plant docker compose -f docker-compose.dev.yml run --rm -e SPARK_MASTER='local[2]' spark material_shortage 2>&1 | tee results/br7-a.log
-          PYTHONPATH=generator-dependency python -m simulator.supply_fixture --bootstrap 127.0.0.1:9092
+          PYTHONPATH="$GENERATOR_PATH" python -m simulator.supply_fixture --bootstrap 127.0.0.1:9092
           RUN_MODE=batch KEYSPACE=plant docker compose -f docker-compose.dev.yml run --rm -e SPARK_MASTER='local[2]' spark material_shortage 2>&1 | tee results/br7-restart.log
           grep -q 'new=0 replay=25' results/br7-restart.log
           RUN_MODE=batch KEYSPACE=plant_b docker compose -f docker-compose.dev.yml run --rm -e SPARK_MASTER='local[2]' spark material_shortage 2>&1 | tee results/br7-b.log
@@ -160,17 +172,24 @@ jobs:
         run: |
           pip install kafka-python==2.3.3
           mkdir -p results
-          git -C generator-dependency rev-parse HEAD > results/generator-sha.txt
-          cp generator-dependency/simulator/bom.json simulator/bom.json
+          if test -f simulator/supply.py; then
+            echo 'GENERATOR_PATH=.' >> "$GITHUB_ENV"
+            git rev-parse HEAD > results/generator-sha.txt
+          else
+            echo 'GENERATOR_PATH=generator-dependency' >> "$GITHUB_ENV"
+            git -C generator-dependency rev-parse HEAD > results/generator-sha.txt
+          fi
+          test -f simulator/bom.json || cp generator-dependency/simulator/bom.json simulator/bom.json
           docker compose -f docker-compose.dev.yml up -d --wait kafka cassandra
           docker compose -f docker-compose.dev.yml run --rm kafka-init
           docker compose -f docker-compose.dev.yml run --rm cassandra-init
-          PYTHONPATH=generator-dependency python -m simulator.supply_fixture --bootstrap 127.0.0.1:9092
+          if test -f simulator/supply.py; then generator_path=.; else generator_path=generator-dependency; fi
+          PYTHONPATH="$generator_path" python -m simulator.supply_fixture --bootstrap 127.0.0.1:9092
       - name: Exercise two real scheduled passes with replay
         shell: bash
         run: |
           python tools/supply_schedule.py --once 2>&1 | tee results/schedule-first.log
-          PYTHONPATH=generator-dependency python -m simulator.supply_fixture --bootstrap 127.0.0.1:9092
+          PYTHONPATH="$GENERATOR_PATH" python -m simulator.supply_fixture --bootstrap 127.0.0.1:9092
           python tools/supply_schedule.py --once 2>&1 | tee results/schedule-replay.log
           test "$(grep -c 'new=0 replay=25' results/schedule-replay.log)" = 2
       - name: Assert three real forecasts per keyspace
@@ -223,6 +242,41 @@ jobs:
       - name: Stop broker
         if: always()
         run: docker compose -f docker-compose.dev.yml down
+
+  app-supply-integration:
+    name: App - real supply pipeline through Nginx and Spring
+    needs: branch-guard
+    if: needs.branch-guard.outputs.integration == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Verify consecutive demo dates
+        run: PYTHONPATH=spark python -m unittest tools.test_demo_supply -v
+      - name: Run the documented one-command supply demo
+        run: |
+          mkdir -p results
+          python tools/demo_supply.py --anchor 2026-10-30T00:00:00+07:00 > results/demo.log 2>&1
+      - name: Assert actual data through the app proxy
+        run: python tools/smoke_supply.py --day 2026-10-30 > results/http-smoke.json
+      - name: Record app logs
+        if: always()
+        run: |
+          mkdir -p results
+          docker compose -f docker-compose.dev.yml -f docker-compose.app.yml --profile app logs --no-color backend frontend > results/app.log 2>&1 || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nhatthien-app-supply-smoke
+          path: results/
+      - name: Stop test services
+        if: always()
+        run: docker compose -f docker-compose.dev.yml -f docker-compose.app.yml --profile app down
 
   backend-unit:
     name: Backend - API and unit tests
@@ -336,7 +390,7 @@ jobs:
 
   quality-gate:
     name: Personal App Quality Gate
-    needs: [branch-guard, backend-unit, cassandra-integration, angular-quality, generator-quality, supply-quality, forecast-quality, repository-checks]
+    needs: [branch-guard, backend-unit, cassandra-integration, angular-quality, generator-quality, supply-quality, forecast-quality, app-supply-integration, repository-checks]
     if: ${{ always() }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -354,6 +408,8 @@ jobs:
           EXPECT_SUPPLY: ${{ needs.branch-guard.outputs.supply }}
           FORECAST: ${{ needs.forecast-quality.result }}
           EXPECT_FORECAST: ${{ needs.branch-guard.outputs.forecast }}
+          INTEGRATION: ${{ needs.app-supply-integration.result }}
+          EXPECT_INTEGRATION: ${{ needs.branch-guard.outputs.integration }}
           EXPECT_BACKEND: ${{ needs.branch-guard.outputs.backend }}
           EXPECT_FRONTEND: ${{ needs.branch-guard.outputs.frontend }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
@@ -362,6 +418,12 @@ jobs:
           echo "Guard: $GUARD; Unit/API: $UNIT; Cassandra: $CASSANDRA; Angular: $ANGULAR; Repository: $REPOSITORY" >> "$GITHUB_STEP_SUMMARY"
           test "$GUARD" = success
           test "$REPOSITORY" = success
+          if test "$EXPECT_INTEGRATION" = true; then
+            test "$INTEGRATION" = success
+          else
+            test "$INTEGRATION" = skipped
+          fi
+          echo "App supply proxy/pipeline: $INTEGRATION; BR1-BR6 and browser visual QA remain outside this check." >> "$GITHUB_STEP_SUMMARY"
           if test "$EXPECT_FORECAST" = true; then
             test "$FORECAST" = success
           else
@@ -393,7 +455,7 @@ jobs:
             test "$ANGULAR" = skipped
           fi
           if test "$EXPECT_BACKEND" = true && test "$EXPECT_FRONTEND" = true; then
-            echo 'Backend and frontend checks passed; this is not a full Kafka/Spark E2E test.' >> "$GITHUB_STEP_SUMMARY"
+            echo 'Backend/frontend checks passed. Only explicitly exercised BR7/BR8 pipeline jobs are certified; all-eight-BR readiness is NOT claimed.' >> "$GITHUB_STEP_SUMMARY"
           else
             echo 'PARTIAL APP CI: only the components present on this issue branch were tested; absent components are NOT_APPLICABLE.' >> "$GITHUB_STEP_SUMMARY"
           fi
