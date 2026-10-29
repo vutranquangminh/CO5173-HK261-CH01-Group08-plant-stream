@@ -5,10 +5,10 @@ Domain: Manufacturing
 
 | Member | Student ID | Role | GitHub |
 |---|---|---|---|
-| Vũ Trần Quang Minh | 2670329 | TV2 | [@vutranquangminh](https://github.com/vutranquangminh) |
 | Trịnh Hoàng Anh | 2670250 | TV1 | TBD |
-| Đàm Đức Huy | 2670293 | TV4 | [@banhca02](https://github.com/banhca02) |
-| Ngô Nhật Thiên | 2670374 | TV3 | [@thien-nhat](https://github.com/thien-nhat) |
+| Vũ Trần Quang Minh | 2670329 | TV2 | [@vutranquangminh](https://github.com/vutranquangminh) |
+| Đàm Đức Huy | 2670293 | TV3 | [@banhca02](https://github.com/banhca02) |
+| Ngô Nhật Thiên | 2670374 | TV4 | [@thien-nhat](https://github.com/thien-nhat) |
 
 Mini project for **CO5173 Data Engineering** (Semester 1, 2026–2027): a streaming data platform for a
 beverage bottling plant. A simulator publishes machine telemetry, quality checks, production batches,
@@ -77,7 +77,7 @@ change. In short:
 1. **Issue first:** `[plant-stream] <Imperative description>`, with labels, assignee, milestone and the
    Problem / Why Now / Scope / Exclusions / Acceptance Criteria / Risks / Validation sections (use the issue forms).
 2. **One branch per issue** from `origin/main`: `plant-stream/<username>/<work-type>/<issue>-<description>`,
-   e.g. `plant-stream/thien-nhat/feat/16-defect-detection`.
+   e.g. `plant-stream/banhca02/feat/16-defect-detection`.
 3. **Conventional Commits**, one concern per commit: `feat(spark): add BR3 machine health job`.
 4. **Draft PR** titled `[plant-stream] <Short change description>` with the PR template and `Closes #<issue>`;
    mark it ready for review when validation passes.
