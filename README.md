@@ -64,15 +64,20 @@ Work is tracked as GitHub issues (assigned per member, labelled by type, priorit
 
 | Milestone | Due | Exit criterion |
 |---|---|---|
-| M1 Foundations | Sun 1 Nov | sensor-readings flows through Spark into Cassandra and shows on a chart |
-| M2 Business requirements | Fri 6 Nov | all 8 BRs run individually (generators by Tue 3 Nov) |
-| M3 Integration and solution B | Sun 8 Nov | internal demo of all 8 BRs in one app |
-| M4 Evaluation and report | Wed 11 Nov | evaluation results table, report sections drafted |
-| M5 Submission | **Fri 13 Nov 2026** | report, slides, 20–30 min video, runnable app (timetable week 11) |
+| M1 Foundations | Sun 1 Nov | Java build, contracts, simulator, app skeleton; sensor data on a chart in the app |
+| M2 Business requirements | Wed 4 Nov | all 8 BRs run individually (generators by Mon 2 Nov) |
+| M3 Integration and solution B | Thu 5 Nov | internal demo of all 8 BRs in one app |
+| M4 Evaluation and report | Fri 6 Nov | evaluation results table, full report draft |
+| M5 Team deadline | **Sat 7 Nov 2026** | report, slides, 20–30 min video, runnable app |
+
+Official submission is Fri 13 Nov 2026 (timetable week 11); 8-12 Nov is buffer. Owners, order and dependencies:
+[`docs/onboarding/03-delivery-plan.md`](docs/onboarding/03-delivery-plan.md).
 
 ## Workflow
 
-Read [`docs/onboarding/01-reviewable-delivery.md`](docs/onboarding/01-reviewable-delivery.md) before your first
+New here? Start with [`docs/onboarding/02-getting-started.md`](docs/onboarding/02-getting-started.md) and the
+[architecture overview](docs/reference/00-architecture.md). Read
+[`docs/onboarding/01-reviewable-delivery.md`](docs/onboarding/01-reviewable-delivery.md) before your first
 change. In short:
 
 1. **Issue first:** `[plant-stream] <Imperative description>`, with labels, assignee, milestone and the
@@ -122,7 +127,8 @@ See `docs/reference/01-spark-jobs.md` and `docs/reference/02-cassandra-data-mode
 
 ## Submission
 
-Due **Friday 13 Nov 2026** (timetable week 11). Every submitted file is named with the class and group ID:
+Team deadline **Saturday 7 Nov 2026**; official submission Friday 13 Nov 2026 (timetable week 11). Every
+submitted file is named with the class and group ID:
 
 | Deliverable | File name |
 |---|---|
