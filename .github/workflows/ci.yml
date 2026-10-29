@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+  push:
+    branches: [main]
+
+# Draft PRs skip CI; marking a PR ready for review runs it.
+
+jobs:
+  lint:
+    if: github.event_name == 'push' || github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Ruff
+        run: pip install ruff==0.6.9 && ruff check .
+      - name: Python syntax
+        run: python -m py_compile $(git ls-files '*.py')
+      - name: Shell syntax
+        run: for f in $(git ls-files '*.sh'); do bash -n "$f"; done
+      - name: Compose file
+        run: docker compose -f docker-compose.dev.yml config -q
+
+  cassandra-schema:
+    if: github.event_name == 'push' || github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    services:
+      cassandra:
+        image: cassandra:4.1
+        ports:
+          - 9042:9042
+        env:
+          MAX_HEAP_SIZE: 1G
+          HEAP_NEWSIZE: 256M
+        options: >-
+          --health-cmd "cqlsh -e 'describe keyspaces'"
+          --health-interval 15s
+          --health-timeout 10s
+          --health-retries 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Create keyspaces and tables
+        run: docker run --rm --network host -v "$PWD/cassandra:/cql:ro" cassandra:4.1 bash /cql/init.sh 127.0.0.1
+      - name: List tables
+        run: |
+          for ks in plant plant_b; do
+            docker run --rm --network host cassandra:4.1 cqlsh 127.0.0.1 -k "$ks" -e "DESCRIBE TABLES"
+          done
