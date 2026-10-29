@@ -1,0 +1,146 @@
+name: NhatThien - Backend CI
+
+# Personal backend checks only. This workflow stays on the CI branch.
+# Angular and Spark BR7/BR8 tests will be added when those implementations exist.
+on:
+  pull_request:
+    branches: [plant-stream/nhatthien/ci/fullstack]
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nhatthien-backend-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  branch-guard:
+    name: Personal branch and source
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Validate source
+        env:
+          HEAD_REF: ${{ github.head_ref }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          CURRENT_REPO: ${{ github.repository }}
+        run: |
+          test "$HEAD_REPO" = "$CURRENT_REPO"
+          case "$HEAD_REF" in
+            plant-stream/nhatthien/dev/*) ;;
+            *) echo 'Unexpected source branch'; exit 1 ;;
+          esac
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - name: Require backend source
+        run: |
+          test -f app/backend/pom.xml
+          if git ls-files thien/ | grep -q .; then
+            echo 'Local thien notes must not be committed'
+            exit 1
+          fi
+          echo 'Scope: backend API and repository tooling; frontend/BR jobs are not claimed.' >> "$GITHUB_STEP_SUMMARY"
+
+  backend-unit:
+    name: Backend - API and unit tests
+    needs: branch-guard
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: app/backend
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+          cache-dependency-path: app/backend/pom.xml
+      - name: Run API and unit tests
+        run: mvn -B -ntp test
+      - name: Upload unit reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nhatthien-backend-unit-reports
+          path: app/backend/target/surefire-reports/
+          if-no-files-found: warn
+
+  cassandra-integration:
+    name: Backend - Cassandra integration
+    needs: branch-guard
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: app/backend
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+          cache-dependency-path: app/backend/pom.xml
+      - name: Check Docker
+        run: docker info
+      - name: Compile and run real Cassandra tests
+        run: mvn -B -ntp -Pintegration test-compile failsafe:integration-test failsafe:verify
+      - name: Upload integration reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nhatthien-cassandra-reports
+          path: app/backend/target/failsafe-reports/
+          if-no-files-found: warn
+
+  repository-checks:
+    name: Repository - Python shell and Compose
+    needs: branch-guard
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Ruff
+        run: pip install ruff==0.6.9 && ruff check .
+      - name: Python syntax
+        run: python -m py_compile $(git ls-files '*.py')
+      - name: Shell syntax
+        run: for f in $(git ls-files '*.sh'); do bash -n "$f"; done
+      - name: Compose
+        run: docker compose -f docker-compose.dev.yml config -q
+
+  quality-gate:
+    name: Personal Backend Quality Gate
+    needs: [branch-guard, backend-unit, cassandra-integration, repository-checks]
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Require all backend checks
+        env:
+          GUARD: ${{ needs.branch-guard.result }}
+          UNIT: ${{ needs.backend-unit.result }}
+          CASSANDRA: ${{ needs.cassandra-integration.result }}
+          REPOSITORY: ${{ needs.repository-checks.result }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          echo "## Personal backend checks: $HEAD_SHA" >> "$GITHUB_STEP_SUMMARY"
+          echo "Guard: $GUARD; Unit/API: $UNIT; Cassandra: $CASSANDRA; Repository: $REPOSITORY" >> "$GITHUB_STEP_SUMMARY"
+          echo 'Backend scope only; Angular and Spark business jobs are not tested by this workflow yet.' >> "$GITHUB_STEP_SUMMARY"
+          test "$GUARD" = success
+          test "$UNIT" = success
+          test "$CASSANDRA" = success
+          test "$REPOSITORY" = success
