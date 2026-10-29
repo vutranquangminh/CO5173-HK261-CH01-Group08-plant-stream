@@ -115,7 +115,7 @@ BR3 from scratch, with a degrading machine to see the health fall:
 make up
 make sample DURATION=120                                  # normal behavior
 make job JOB=raw_to_parquet
-make job JOB=br3_baseline                                 # or SEED_PATH=<seed.parquet> once the seed exists
+make job JOB=br3_baseline                                 # or add SEED_PATH=data/seed/seed.parquet once the seed exists
 make sample DURATION=150 SAMPLE_ARGS="--degrade L1-CAPPER"
 make job JOB=br3_machine_health
 make check TABLE=machine_health
