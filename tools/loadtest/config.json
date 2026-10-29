@@ -1,0 +1,6 @@
+{
+  "source_ref": "plant-stream/nhatthien/dev/24-erp-plan-generators",
+  "records": 10000,
+  "rate": 5000,
+  "timeout_seconds": 300
+}

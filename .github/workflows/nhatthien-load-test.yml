@@ -1,0 +1,99 @@
+name: NhatThien - Supply load test
+
+on:
+  push:
+    branches: [plant-stream/nhatthien/ci/load-test]
+    paths: ['tools/loadtest/**', '.github/workflows/nhatthien-load-test.yml']
+  workflow_dispatch:
+    inputs:
+      source_ref:
+        description: Same-repository source branch or SHA containing simulator/supply.py
+        default: plant-stream/nhatthien/dev/24-erp-plan-generators
+        required: true
+        type: string
+      records:
+        description: Number of ERP records
+        default: '10000'
+        type: choice
+        options: ['10000', '100000', '1000000']
+      rate:
+        description: Records per second (0 = unlimited)
+        default: '5000'
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nhatthien-load-test
+  cancel-in-progress: false
+
+jobs:
+  kafka-transport:
+    if: github.ref == 'refs/heads/plant-stream/nhatthien/ci/load-test'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: harness
+      - id: config
+        name: Resolve load configuration
+        env:
+          INPUT_REF: ${{ inputs.source_ref }}
+          INPUT_RECORDS: ${{ inputs.records }}
+          INPUT_RATE: ${{ inputs.rate }}
+        run: |
+          python - <<'PY'
+          import json, os
+          config = json.load(open('harness/tools/loadtest/config.json'))
+          values = {'source_ref': os.environ['INPUT_REF'] or config['source_ref'],
+                    'records': int(os.environ['INPUT_RECORDS'] or config['records']),
+                    'rate': int(os.environ['INPUT_RATE'] or config['rate']),
+                    'timeout': int(config['timeout_seconds'])}
+          assert values['records'] in (10000, 100000, 1000000)
+          assert 0 <= values['rate'] <= 1000000
+          assert 10 <= values['timeout'] <= 1800
+          assert '\n' not in values['source_ref'] and '\r' not in values['source_ref']
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
+              for key, value in values.items():
+                  print(f'{key}={value}', file=output)
+          PY
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.config.outputs.source_ref }}
+          path: source
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Prepare dependencies and isolated broker
+        run: |
+          pip install kafka-python==2.3.3 ruff==0.6.9
+          ruff check harness/tools/loadtest source/simulator
+          cd source
+          python -m unittest simulator.test_supply -v
+          docker compose -f docker-compose.dev.yml up -d --wait kafka
+      - name: Exercise generated ERP records
+        env:
+          RECORDS: ${{ steps.config.outputs.records }}
+          RATE: ${{ steps.config.outputs.rate }}
+          LOAD_TIMEOUT: ${{ steps.config.outputs.timeout }}
+          PYTHONPATH: ${{ github.workspace }}/source
+        run: |
+          mkdir -p results
+          git -C source rev-parse HEAD > results/source-sha.txt
+          python harness/tools/loadtest/kafka_supply.py --records "$RECORDS" --rate "$RATE" --timeout "$LOAD_TIMEOUT" --output results/load-results.json
+      - name: Capture broker diagnostics
+        if: always()
+        run: |
+          mkdir -p results
+          docker compose -f source/docker-compose.dev.yml logs --no-color kafka > results/kafka.log 2>&1 || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: supply-load-${{ github.run_id }}
+          path: results/
+      - name: Stop isolated services
+        if: always()
+        run: docker compose -f source/docker-compose.dev.yml down
