@@ -1,19 +1,19 @@
 # Cassandra Data Model
 
-**Document version:** 1.0
+**Document version:** 1.1
 
 **Last updated:** 2026-10-29
 
 **Audience:** Every member adding or reading a Cassandra table
 
-Cassandra stores the result of every BR for the Streamlit app. Tables are designed from the app's queries, not
+Cassandra stores the result of every BR for the web app. Tables are designed from the app's queries, not
 from the entities.
 
 ## 1. Keyspaces
 
 | Keyspace  | Used by                                                                |
 | --------- | ---------------------------------------------------------------------- |
-| `plant`   | Solution A (continuous streaming); the Streamlit app reads it by default |
+| `plant`   | Solution A (continuous streaming); the web app reads it by default      |
 | `plant_b` | Solution B (scheduled batch), same tables for the comparison           |
 
 `cassandra/keyspaces.cql` creates the keyspaces, `cassandra/tables.cql` creates the tables without a keyspace

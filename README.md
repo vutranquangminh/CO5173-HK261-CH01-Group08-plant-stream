@@ -13,7 +13,7 @@ Domain: Manufacturing
 Mini project for **CO5173 Data Engineering** (Semester 1, 2026–2027): a streaming data platform for a
 beverage bottling plant. A simulator publishes machine telemetry, quality checks, production batches,
 inventory and production plans to Kafka; Spark Structured Streaming computes 8 business requirements
-(BRs) and writes them to Cassandra; a Streamlit app shows one page per user group.
+(BRs) and writes them to Cassandra; a Spring Boot web app shows one page per user group.
 
 ## Technology
 
@@ -22,7 +22,7 @@ inventory and production plans to Kafka; Spark Structured Streaming computes 8 b
 | Apache Kafka | Ingests simulator data, one topic per data type, keeps the log for replay |
 | Spark Structured Streaming (PySpark) | Time windows, joins, writes to Cassandra; the same code runs as streaming (solution A) and batch (solution B) |
 | Apache Cassandra | Stores the results of the 8 BRs, tables designed per query |
-| Streamlit | Four-page app: Production, Maintenance, QA, Supply |
+| Spring Boot | Web app with four pages: Production, Maintenance, QA, Supply |
 
 Raw data is also written to hourly Parquet files for offline recomputation and for solution B.
 
@@ -56,7 +56,7 @@ Raw data is also written to hourly Parquet files for offline recomputation and f
 | TV1 | Production manager (BR1, BR2) | Docker Compose, Kafka, simulator, topic contracts, correctness checks |
 | TV2 | Maintenance engineer (BR3, BR4) | Spark job framework, Cassandra keyspaces and tables, raw Parquet, Gold layer |
 | TV3 | QA staff (BR5, BR6) | Solution B (batch), evaluation plan, performance benchmark, A vs B experiments |
-| TV4 | Supply planner (BR7, BR8) | Streamlit app, UI design, report and video assembly |
+| TV4 | Supply planner (BR7, BR8) | Spring Boot web app, UI design, report and video assembly |
 
 Work is tracked as GitHub issues (assigned per member, labelled by type, priority, scope, area and BR) on the
 [project board](https://github.com/users/vutranquangminh/projects/13), grouped into milestones:
@@ -93,7 +93,7 @@ contracts/   JSON schemas and sample files of the five topics (TV1)
 simulator/   simulator and topic generators (TV1, TV3, TV4)
 spark/       Spark job framework (common/) and BR jobs (jobs/) (TV2, everyone)
 cassandra/   keyspaces and CQL tables for the 8 BRs (TV2)
-app/         Streamlit app, one page per user group (TV4, everyone)
+app/         Spring Boot web app, one page per user group (TV4, everyone)
 eval/        correctness, performance and A vs B experiments (TV1, TV3)
 report/      report sections, slides and submission files (everyone)
 tools/       topic creation, sample producer
@@ -112,7 +112,7 @@ make help        # every target
 ```
 
 Other targets: `make up`, `make sample DURATION=300`, `make job JOB=template_job RUN_MODE=stream`,
-`make check`, `make cqlsh`. `make demo` grows with the project: each BR job and the Streamlit app are
+`make check`, `make cqlsh`. `make demo` grows with the project: each BR job and the web app are
 added to it as they land (issue #1).
 
 For local Python work (Python 3.11): `python3.11 -m venv .venv && .venv/bin/pip install -r requirements.txt`.
