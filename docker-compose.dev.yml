@@ -1,6 +1,7 @@
-# Dev environment for the Spark + Cassandra framework (TV2).
+# Dev environment for the Spark + Cassandra framework.
 #   docker compose -f docker-compose.dev.yml up -d                     # Kafka, Cassandra, topics and tables
-#   docker compose -f docker-compose.dev.yml run --rm spark <job>      # runs spark/jobs/<job>.py
+#   docker compose -f docker-compose.dev.yml run --rm spark <job>      # runs job <job> of spark/target/spark-jobs.jar
+#   (the Makefile wraps these: make build, make job JOB=<job>)
 # From the host: Kafka at 127.0.0.1:9092, Cassandra at localhost:9042.
 # Inside the compose network: Kafka at kafka:29092, Cassandra at cassandra:9042.
 
@@ -68,9 +69,19 @@ services:
     entrypoint: ["bash", "/cql/init.sh", "cassandra"]
     restart: "no"
 
-  # Fake sensor-readings until the TV1 simulator lands. Run on demand: `make sample`.
+  # Builds the Java modules with Maven, so the host needs no JDK. Run on demand: `make build`.
+  maven:
+    image: maven:3.9.9-eclipse-temurin-17
+    profiles: ["jobs"]
+    working_dir: /opt/app
+    volumes:
+      - .:/opt/app
+      - m2-cache:/root/.m2
+    entrypoint: ["mvn", "-B", "-ntp"]
+
+  # Fake sensor-readings until the simulator (#3) lands. Run on demand: `make sample`.
   producer:
-    image: python:3.11-slim
+    image: eclipse-temurin:17-jre
     profiles: ["jobs"]
     working_dir: /opt/app
     depends_on:
@@ -78,16 +89,11 @@ services:
         condition: service_healthy
     volumes:
       - .:/opt/app:ro
-      - pip-cache:/root/.cache/pip
-    entrypoint:
-      - sh
-      - -c
-      - pip install -q --root-user-action=ignore --disable-pip-version-check kafka-python==2.3.3 && exec python tools/produce_sample.py --bootstrap kafka:29092 "$$@"
-      - producer
+    entrypoint: ["java", "-jar", "/opt/app/tools/target/plant-stream-tools.jar", "--bootstrap", "kafka:29092"]
 
   # Runs a job on demand; not started by `up`.
   spark:
-    image: spark:3.5.3-python3
+    image: spark:3.5.3-java17
     profiles: ["jobs"]
     user: root
     working_dir: /opt/app
@@ -113,4 +119,4 @@ services:
 volumes:
   cassandra-data:
   ivy-cache:
-  pip-cache:
+  m2-cache:
