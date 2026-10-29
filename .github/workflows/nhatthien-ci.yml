@@ -22,6 +22,7 @@ jobs:
     outputs:
       backend: ${{ steps.components.outputs.backend }}
       frontend: ${{ steps.components.outputs.frontend }}
+      generator: ${{ steps.components.outputs.generator }}
     steps:
       - name: Validate source
         env:
@@ -44,19 +45,51 @@ jobs:
         run: |
           backend=false
           frontend=false
+          generator=false
           if test -f app/backend/pom.xml; then backend=true; fi
           if test -f app/frontend/package.json; then frontend=true; fi
+          if test -f simulator/supply.py && test -f simulator/test_supply_kafka.py; then generator=true; fi
           case "$HEAD_REF" in
             plant-stream/nhatthien/dev/22-*) test "$backend" = true ;;
             plant-stream/nhatthien/dev/23-*) test "$frontend" = true ;;
+            plant-stream/nhatthien/dev/24-*) test "$generator" = true ;;
           esac
           echo "backend=$backend" >> "$GITHUB_OUTPUT"
           echo "frontend=$frontend" >> "$GITHUB_OUTPUT"
+          echo "generator=$generator" >> "$GITHUB_OUTPUT"
           if git ls-files thien/ | grep -q .; then
             echo 'Local thien notes must not be committed'
             exit 1
           fi
-          echo "Available source: backend=$backend, frontend=$frontend. Spark BR jobs are not claimed by these app checks." >> "$GITHUB_STEP_SUMMARY"
+          echo "Available source: backend=$backend, frontend=$frontend, generator=$generator. Spark BR jobs are not covered yet." >> "$GITHUB_STEP_SUMMARY"
+
+  generator-quality:
+    name: Supply generator - unit and Kafka round trip
+    needs: branch-guard
+    if: needs.branch-guard.outputs.generator == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install kafka-python==2.3.3
+      - run: python -m unittest simulator.test_supply -v
+      - run: docker compose -f docker-compose.dev.yml up -d --wait kafka
+      - run: docker compose -f docker-compose.dev.yml run --rm kafka-init
+      - name: Assert exact fixture round trip
+        env:
+          SUPPLY_KAFKA_TEST: '1'
+        run: python -m unittest simulator.test_supply_kafka -v
+      - name: Capture broker logs
+        if: failure()
+        run: docker compose -f docker-compose.dev.yml logs kafka
+      - name: Stop broker
+        if: always()
+        run: docker compose -f docker-compose.dev.yml down
 
   backend-unit:
     name: Backend - API and unit tests
@@ -170,7 +203,7 @@ jobs:
 
   quality-gate:
     name: Personal App Quality Gate
-    needs: [branch-guard, backend-unit, cassandra-integration, angular-quality, repository-checks]
+    needs: [branch-guard, backend-unit, cassandra-integration, angular-quality, generator-quality, repository-checks]
     if: ${{ always() }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -182,6 +215,8 @@ jobs:
           CASSANDRA: ${{ needs.cassandra-integration.result }}
           REPOSITORY: ${{ needs.repository-checks.result }}
           ANGULAR: ${{ needs.angular-quality.result }}
+          GENERATOR: ${{ needs.generator-quality.result }}
+          EXPECT_GENERATOR: ${{ needs.branch-guard.outputs.generator }}
           EXPECT_BACKEND: ${{ needs.branch-guard.outputs.backend }}
           EXPECT_FRONTEND: ${{ needs.branch-guard.outputs.frontend }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
@@ -190,6 +225,12 @@ jobs:
           echo "Guard: $GUARD; Unit/API: $UNIT; Cassandra: $CASSANDRA; Angular: $ANGULAR; Repository: $REPOSITORY" >> "$GITHUB_STEP_SUMMARY"
           test "$GUARD" = success
           test "$REPOSITORY" = success
+          if test "$EXPECT_GENERATOR" = true; then
+            test "$GENERATOR" = success
+          else
+            test "$GENERATOR" = skipped
+          fi
+          echo "Generator unit/Kafka: $GENERATOR. Load tests run on the separate ci/load-test branch." >> "$GITHUB_STEP_SUMMARY"
           if test "$EXPECT_BACKEND" = true; then
             test "$UNIT" = success
             test "$CASSANDRA" = success
