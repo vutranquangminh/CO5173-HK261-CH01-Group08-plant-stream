@@ -269,4 +269,18 @@ class CassandraApiIT {
         // Then
         response.andExpect(status().isNotFound());
     }
+
+    @Test
+    void givenNoRepairPlanForDay_whenReadingLatestPlan_thenReturnsEmptyItemsAndNullVersion() throws Exception {
+        // Given: Cassandra has no repair plan partition for the previous day.
+        var request = get("/api/v1/maintenance/repair-plans?day=2026-10-28");
+
+        // When
+        var response = mvc.perform(request);
+
+        // Then
+        response.andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.items").isEmpty())
+                .andExpect(jsonPath("$.data.planTs").doesNotExist());
+    }
 }
