@@ -212,13 +212,19 @@ export class Dashboard {
         supply: 'Three-day consumption forecast',
       })[this.section()],
   );
-  readonly allEmpty = computed(
-    () =>
-      !this.chartHasData() &&
-      !this.data().inventory.length &&
-      !this.data().machines.length &&
-      !this.data().bottles.length,
-  );
+  readonly allEmpty = computed(() => {
+    const data = this.data();
+    switch (this.section()) {
+      case 'production':
+        return !data.oee.length && !data.overview.length;
+      case 'maintenance':
+        return !data.health.length && !data.machines.length && !data.repair.items.length;
+      case 'quality':
+        return !data.defects.length && !data.bottles.length && !data.trace;
+      case 'supply':
+        return !data.inventory.length && !data.forecast.length;
+    }
+  });
   readonly lotEntries = computed(() => Object.entries(this.data().trace?.lots ?? {}));
   readonly provenance = computed(
     () =>
