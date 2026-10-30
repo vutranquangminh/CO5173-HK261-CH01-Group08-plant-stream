@@ -16,7 +16,7 @@ class MaterialForecastTest(unittest.TestCase):
             start = self.now-timedelta(days=7-index)
             plans.append({"ts": start.isoformat(), "seq_no": index+1, "shift_date": start.date().isoformat(),
                           "shift": "A", "line": "L1", "product": "WATER", "target_bottles": count})
-            for ts, value in [(start, counter), (start+timedelta(hours=23, minutes=59, seconds=59), counter+count)]:
+            for ts, value in [(start, counter), (start+timedelta(days=1), counter+count)]:
                 sensors.append({"ts": ts.isoformat(), "seq_no": len(sensors)+1, "line": "L1",
                                 "machine_id": "L1-LABELER", "bottle_count": value})
             counter += count
@@ -30,7 +30,7 @@ class MaterialForecastTest(unittest.TestCase):
                          [self.now.date()+timedelta(days=i) for i in (1, 2, 3)])
         self.assertEqual(rows[0]["reorder_date"], self.now.date()+timedelta(days=5))
 
-    def test_missing_day_stays_unknown_and_overwrites_stale_forecast(self):
+    def test_given_missing_day_when_forecasting_then_quantities_and_reorder_are_unknown(self):
         sensors, plans = self.history()
         rows = forecast_rows(self.stock, sensors[2:], plans, self.bom, self.now)
         self.assertEqual(len(rows), 3)
@@ -70,6 +70,36 @@ class MaterialForecastTest(unittest.TestCase):
         corrected = dict(plans[0], ts=self.now.isoformat(), seq_no=99, product="OTHER")
         mean = forecast_rows(self.stock, sensors, plans+[corrected], bom, self.now)[0]["ma7_daily"]
         self.assertAlmostEqual(mean, 8700/7)
+
+    def test_given_constant_rate_when_forecasting_then_all_86400_seconds_are_counted(self):
+        sensors, plans = self.history((86400,)*7)
+        # Explicitly observe the last second, so excluding it cannot pass unnoticed.
+        for day in range(7):
+            start = self.now-timedelta(days=7-day)
+            sensors.append(dict(sensors[0], ts=(start+timedelta(seconds=86399)).isoformat(),
+                                seq_no=100+day, bottle_count=86400*day+86399))
+        self.assertEqual(forecast_rows(self.stock, sensors, plans, self.bom, self.now)[0]["ma7_daily"], 86400)
+
+    def test_given_jittered_bracketing_samples_when_forecasting_then_full_day_is_interpolated(self):
+        start = self.now-timedelta(days=7)
+        sensors, plans = [], []
+        for day in range(-1, 9):
+            midnight = start+timedelta(days=day)
+            for shift in "ABC":
+                plans.append({"ts": (start-timedelta(days=2)).isoformat(), "seq_no": len(plans)+1,
+                              "shift_date": midnight.date().isoformat(), "shift": shift,
+                              "line": "L1", "product": "WATER", "target_bottles": 28800})
+            if 0 <= day <= 7:
+                for offset in (-0.75, 0.25):
+                    ts = midnight+timedelta(seconds=offset)
+                    sensors.append({"ts": ts.isoformat(), "seq_no": len(sensors)+1, "line": "L1",
+                                    "machine_id": "L1-LABELER", "bottle_count": 100000+day*86400+offset})
+        rows = forecast_rows(self.stock, sensors, plans, self.bom, self.now+timedelta(seconds=1))
+        self.assertEqual(rows[0]["ma7_daily"], 86400)
+
+    def test_given_last_boundary_unobserved_when_forecasting_then_no_extrapolation(self):
+        sensors, plans = self.history()
+        self.assertIsNone(forecast_rows(self.stock, sensors[:-1], plans, self.bom, self.now)[0]["ma7_daily"])
 
 
 if __name__ == "__main__":

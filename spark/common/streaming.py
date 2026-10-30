@@ -51,6 +51,8 @@ def cassandra_writer(table: str, keyspace: Optional[str] = None) -> Callable[[Da
             batch_df.withColumn("write_ts", F.current_timestamp())
             .write.format("org.apache.spark.sql.cassandra")
             .mode("append")
+            # Unknown corrections retract old values instead of leaving stale data.
+            .option("spark.cassandra.output.ignoreNulls", "false")
             .options(keyspace=ks, table=table)
             .save()
         )
