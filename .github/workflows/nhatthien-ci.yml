@@ -205,6 +205,11 @@ jobs:
               assert all(r['ma7_daily']==1100 and r['forecast_qty']==1100 and r['reorder_date']=='2026-11-04' for r in rows)
               print(ks, '3 rows, MA7=1100, reorder=2026-11-04; repeated passes remain idempotent')
           PY
+      - name: Check real Cassandra correction, retraction and crash retry
+        shell: bash
+        run: |
+          test -f spark/tests/supply_regression.py
+          docker compose -f docker-compose.dev.yml run --rm -e SPARK_MASTER='local[2]' spark ../tests/supply_regression 2>&1 | tee results/supply-regression.log
       - name: Upload forecast logs
         if: always()
         uses: actions/upload-artifact@v4
