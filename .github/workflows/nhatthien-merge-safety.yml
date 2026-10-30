@@ -2,6 +2,10 @@ name: NhatThien - CI merge safety
 
 # Only personal test destinations. Main delivery PRs are outside this workflow.
 on:
+  # Register/validate this workflow without adding it to the default branch.
+  push:
+    branches: [plant-stream/nhatthien/ci/fullstack]
+    paths: ['.github/workflows/nhatthien-merge-safety.yml']
   pull_request:
     branches: ['plant-stream/nhatthien/ci/**']
     types: [opened, reopened, synchronize, edited, ready_for_review, converted_to_draft]
@@ -14,6 +18,7 @@ concurrency:
 
 jobs:
   keep-ci-pr-draft:
+    if: github.event_name == 'pull_request'
     name: Merge safety - keep personal CI PR in draft
     runs-on: ubuntu-latest
     timeout-minutes: 5
