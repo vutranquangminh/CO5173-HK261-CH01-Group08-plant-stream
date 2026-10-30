@@ -3,12 +3,13 @@ import { TestBed } from '@angular/core/testing';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ActivatedRoute } from '@angular/router';
-import { BehaviorSubject } from 'rxjs';
+import { BehaviorSubject, of } from 'rxjs';
 import { Dashboard } from './dashboard';
 import { Chart } from '../shared/chart';
 import { FilterStore } from '../core/filters';
 import { apiErrorInterceptor } from '../core/error.interceptor';
-import { Section } from '../core/models';
+import { Section, emptySnapshot } from '../core/models';
+import { DashboardApi } from '../core/dashboard-api';
 
 @Component({
   selector: 'app-chart',
@@ -79,6 +80,68 @@ describe('Dashboard user states', () => {
     expect(fixture.nativeElement.textContent).toContain('No batch record found for UNKNOWN');
     fixture.destroy();
   });
+  it.each(['repair', 'trace', 'overview'] as const)(
+    'given only %s data, when rendering its page, then no global empty banner appears',
+    async (kind) => {
+      const snapshot = emptySnapshot('2026-10-29');
+      const section =
+        kind === 'repair' ? 'maintenance' : kind === 'trace' ? 'quality' : 'production';
+      if (kind === 'repair')
+        snapshot.repair.items = [
+          {
+            rank: 1,
+            machineId: 'L1-LABELER',
+            line: 'L1',
+            risk: 80,
+            healthNow: 60,
+            healthSlope24h: -2,
+            reason: 'Inspect',
+            nextStopTs: null,
+          },
+        ];
+      if (kind === 'trace')
+        snapshot.trace = {
+          batchId: 'BATCH-REVIEW',
+          line: 'L1',
+          product: 'WATER',
+          startTs: '2026-10-29T00:00:00+07:00',
+          endTs: null,
+          lots: {},
+          bottlesTotal: 100,
+          defects: 1,
+          defectRate: 0.01,
+          vibrationAvg: null,
+          tempAvg: null,
+          worstMachine: null,
+        };
+      if (kind === 'overview')
+        snapshot.overview = [
+          {
+            line: 'L1',
+            minuteTs: '2026-10-29T00:00:00+07:00',
+            oee: 0.8,
+            availability: 0.9,
+            performance: 0.9,
+            quality: 0.99,
+          },
+        ];
+      const api = TestBed.inject(DashboardApi);
+      vi.spyOn(api, 'load').mockReturnValue(of(snapshot));
+      vi.spyOn(api, 'alerts').mockReturnValue(
+        of({ items: [], hasMore: false, provenance: 'test' }),
+      );
+      route.next({ section });
+      TestBed.inject(FilterStore).update({ source: 'api' });
+      const fixture = TestBed.createComponent(Dashboard);
+      await fixture.whenStable();
+      fixture.detectChanges();
+      expect(fixture.componentInstance.allEmpty()).toBe(false);
+      expect(fixture.nativeElement.textContent).not.toContain('No results for this selection');
+      if (kind === 'trace') expect(fixture.nativeElement.textContent).toContain('BATCH-REVIEW');
+      if (kind === 'repair') expect(fixture.nativeElement.textContent).toContain('Inspect');
+      fixture.destroy();
+    },
+  );
   it('cancels old source requests on A/B changes and on destroy', async () => {
     TestBed.inject(FilterStore).update({ source: 'api' });
     const fixture = TestBed.createComponent(Dashboard);
