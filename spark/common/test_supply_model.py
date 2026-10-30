@@ -100,6 +100,28 @@ class SupplyModelTest(unittest.TestCase):
         rows, _ = inventory_rows([self.stock()], [], [], self.bom, self.now)
         self.assertIsNone(rows[0]["hours_left"])
 
+    def test_given_reset_across_day_boundary_when_interpolating_then_usage_is_unknown(self):
+        for count in (0, 1):
+            with self.subTest(count=count):
+                sensors = [self.sensor(-0.75, 100, 1), self.sensor(0.25, count, 2)]
+                self.assertIsNone(consumption(counter_segments(sensors), [self.plan()], self.bom,
+                                             self.now, self.now+timedelta(seconds=0.25), boundary_tolerance_seconds=2))
+
+    def test_given_product_change_at_midnight_when_interpolating_then_usage_is_unknown(self):
+        previous = dict(self.plan(), shift_date=(self.now-timedelta(days=1)).date().isoformat(),
+                        shift="C", product="OTHER")
+        bom = dict(self.bom, OTHER={"CAP": {"qty_per_bottle": 2, "unit": "piece"}})
+        sensors = [self.sensor(-0.75, 100, 1), self.sensor(0.25, 101, 2)]
+        self.assertIsNone(consumption(counter_segments(sensors), [previous, self.plan()], bom,
+                                     self.now, self.now+timedelta(seconds=0.25), boundary_tolerance_seconds=2))
+
+    def test_given_increment_ending_at_shift_change_when_attributing_then_previous_product_is_used(self):
+        bom = dict(self.bom, OTHER={"CAP": {"qty_per_bottle": 2, "unit": "piece"}})
+        plans = [self.plan(), dict(self.plan(shift="B", seq=3), product="OTHER")]
+        sensors = [self.sensor(28799, 100, 1), self.sensor(28800, 101, 2)]
+        self.assertEqual(consumption(counter_segments(sensors), plans, bom,
+                                     self.now+timedelta(seconds=28799), self.now+timedelta(hours=8)), {"CAP": 1})
+
 
 if __name__ == "__main__":
     unittest.main()

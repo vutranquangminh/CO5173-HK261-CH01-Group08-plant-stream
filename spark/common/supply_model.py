@@ -2,9 +2,18 @@
 from collections import defaultdict
 from datetime import date, datetime, time, timedelta, timezone
 from math import isfinite
+from typing import NamedTuple
 
 PLANT_TZ = timezone(timedelta(hours=7))
 SHIFT_HOURS = {"A": 0, "B": 8, "C": 16}
+
+
+class CounterSegment(NamedTuple):
+    line: str
+    start: datetime
+    end: datetime
+    bottles: float
+    reset: bool = False
 
 
 def event_time(value: dict) -> datetime:
@@ -85,11 +94,11 @@ def counter_segments(sensors):
             old, new = previous["bottle_count"], current["bottle_count"]
             if old < 0 or new < 0:
                 raise ValueError("negative counter")
-            segments.append((line, start, end, new-old if new >= old else new))
+            segments.append(CounterSegment(line, start, end, new-old if new >= old else new, new < old))
     return segments
 
 
-def consumption(segments, plans, bom, start, end, knowledge_as_of=None):
+def consumption(segments, plans, bom, start, end, knowledge_as_of=None, boundary_tolerance_seconds=0):
     """Unknown if an observed increment straddles a required boundary/product change.
 
     Missing/ambiguous product attribution is unknown until a plan arrives.
@@ -104,29 +113,45 @@ def consumption(segments, plans, bom, start, end, knowledge_as_of=None):
             if plan["target_bottles"] > 0 and shift_start < end and shift_start+timedelta(hours=8) > start:
                 active_lines.add(plan["line"])
         for line in active_lines:
-            observed = [(first, last) for segment_line, first, last, _ in segments if segment_line == line]
+            observed = [(s[1], s[2]) for s in segments if s[0] == line]
             if not observed or min(t[0] for t in observed) > start or max(t[1] for t in observed) < end:
                 return None
-    for line, first, last, bottles in segments:
-        if last <= start or first >= end or not bottles:
+    for segment in segments:
+        line, first, last, bottles = segment[:4]
+        if last <= start or first >= end:
             continue
+        overlap_start, overlap_end = max(start, first), min(end, last)
         if first < start < last or first < end < last:
-            return None
+            # Only short, bracketed intervals may be interpolated. No extrapolation
+            # over missing telemetry. Inventory snapshots keep strict boundaries.
+            if getattr(segment, "reset", False) or (last-first).total_seconds() > boundary_tolerance_seconds:
+                return None
+            bottles *= (overlap_end-overlap_start).total_seconds()/(last-first).total_seconds()
+        if not bottles:
+            continue
         # Product attribution needs every shift crossed by this counter interval.
         # For controlled day-boundary fixtures a single product in that line/day
         # is sufficient; mixed-product days require exact shift coverage.
+        # An interval ending at midnight/shift end belongs to the preceding shift.
+        attributed_end = overlap_end-timedelta(microseconds=1)
         day_plans = [p for (day, _, plan_line), p in versions.items()
-                     if day == last.date().isoformat() and plan_line == line]
+                     if day == attributed_end.date().isoformat() and plan_line == line]
         products = {p["product"] for p in day_plans}
         if len(products) == 1:
             product = next(iter(products))
         else:
-            shift = "ABC"[last.hour//8]
-            matching = versions.get((last.date().isoformat(), shift, line))
-            shift_start = datetime.combine(last.date(), time(SHIFT_HOURS[shift]), PLANT_TZ)
-            if not matching or first < shift_start:
+            shift = "ABC"[attributed_end.hour//8]
+            matching = versions.get((attributed_end.date().isoformat(), shift, line))
+            shift_start = datetime.combine(attributed_end.date(), time(SHIFT_HOURS[shift]), PLANT_TZ)
+            if not matching or overlap_start < shift_start:
                 return None
             product = matching["product"]
+        if first < overlap_start or overlap_end < last:
+            # Interpolating across a product change would invent material usage.
+            for point in (first, last-timedelta(microseconds=1)):
+                matching = versions.get((point.date().isoformat(), "ABC"[point.hour//8], line))
+                if not matching or matching["product"] != product:
+                    return None
         for material, entry in bom[product].items():
             amounts[material] += bottles*entry["qty_per_bottle"]
     return dict(amounts)
@@ -143,9 +168,16 @@ def inventory_rows(inventory, plans, sensors, bom, as_of):
     demand = demand_next_8h(plans, bom, as_of)
     segments = counter_segments(s for s in sensors if event_time(s) <= as_of)
     recent = consumption(segments, plans, bom, as_of-timedelta(minutes=1), as_of)
+    usage = {material: consumption(segments, plans, bom, event_time(snapshot), as_of)
+             for material, snapshot in snapshots.items()}
+    return inventory_from_usage(snapshots, demand, recent, usage, as_of)
+
+
+def inventory_from_usage(snapshots, demand, recent, usage, as_of):
+    """Build bounded material outputs after per-line consumption aggregation."""
     rows, alerts = [], []
     for material, snapshot in sorted(snapshots.items()):
-        consumed = consumption(segments, plans, bom, event_time(snapshot), as_of)
+        consumed = usage[material]
         stock = (None if consumed is None or event_time(snapshot) < as_of-timedelta(days=8)
                  else max(0.0, snapshot["qty_on_hand"]-consumed.get(material, 0.0)))
         required = demand.get(material, 0.0)
