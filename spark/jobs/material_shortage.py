@@ -10,7 +10,8 @@ from pathlib import Path
 from common.config import CFG
 from common.session import get_spark
 from common.streaming import cassandra_writer, with_trigger
-from common.supply_model import event_time, inventory_rows, validate_bom
+from common.supply_model import validate_bom
+from common.supply_compute import compute_supply
 from common.supply_state import EventJournal
 
 JOB = "material_shortage"
@@ -35,22 +36,16 @@ def run(include_forecast=False):
         # limit caps Kafka input per microbatch, while the iterator avoids a second
         # unbounded collect. Non-LABELER sensor traffic is discarded in the journal.
         events = ((r.topic, r.key, json.loads(r.value)) for r in batch.toLocalIterator())
-        inserted, duplicates = journal.ingest(events)
-        stored = journal.read()
-        if not stored:
+        inserted, duplicates = journal.ingest(events, batch_id=batch_id)
+        as_of = journal.as_of()
+        if as_of is None:
             return
-        as_of = max(event_time(value) for _, value in stored)
-        inventory = [v for t, v in stored if t == "erp-inventory"]
-        plans = [v for t, v in stored if t == "production-plan"]
-        sensors = [v for t, v in stored if t == "sensor-readings"]
-        rows, alerts = inventory_rows(inventory, plans, sensors, bom, as_of)
+        rows, alerts, forecast = compute_supply(spark, journal, root/"history.jsonl", bom, include_forecast)
         if rows and not include_forecast:
             cassandra_writer("inventory_now")(spark.createDataFrame(rows, INVENTORY_SCHEMA), batch_id)
         if alerts and not include_forecast:
             cassandra_writer("alerts")(spark.createDataFrame(alerts, ALERT_SCHEMA), batch_id)
         if include_forecast:
-            from common.material_forecast import forecast_rows
-            forecast = forecast_rows(rows, sensors, plans, bom, as_of)
             schema = """material string, forecast_date date, forecast_qty double, ma7_daily double,
                 qty_on_hand double, reorder_date date, lead_time_days int, generated_ts timestamp"""
             if forecast:
