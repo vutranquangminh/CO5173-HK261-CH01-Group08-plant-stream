@@ -298,17 +298,25 @@ jobs:
           cache: maven
           cache-dependency-path: app/backend/pom.xml
       - name: Run API and unit tests
-        run: mvn -B -ntp test
+        run: mvn -B -ntp clean test
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Validate and summarize unit coverage
+        run: python3 tools/coverage_summary.py --unit-only >> "$GITHUB_STEP_SUMMARY"
       - name: Upload unit reports
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: nhatthien-backend-unit-reports
-          path: app/backend/target/surefire-reports/
+          path: |
+            app/backend/target/surefire-reports/
+            app/backend/target/site/jacoco-unit/
+            app/backend/target/jacoco-unit.exec
           if-no-files-found: warn
 
   cassandra-integration:
-    name: Backend - Cassandra integration
+    name: Backend - Cassandra integration and JaCoCo gate
     needs: branch-guard
     if: needs.branch-guard.outputs.backend == 'true'
     runs-on: ubuntu-latest
@@ -328,14 +336,23 @@ jobs:
           cache-dependency-path: app/backend/pom.xml
       - name: Check Docker
         run: docker info
-      - name: Compile and run real Cassandra tests
-        run: mvn -B -ntp -Pintegration test-compile failsafe:integration-test failsafe:verify
+      - name: Run unit and real Cassandra tests with combined coverage gate
+        run: mvn -B -ntp -Pintegration clean verify
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Require agent data and publish coverage summary
+        run: python3 tools/coverage_summary.py >> "$GITHUB_STEP_SUMMARY"
       - name: Upload integration reports
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: nhatthien-cassandra-reports
-          path: app/backend/target/failsafe-reports/
+          path: |
+            app/backend/target/surefire-reports/
+            app/backend/target/failsafe-reports/
+            app/backend/target/site/jacoco*/
+            app/backend/target/jacoco-*.exec
           if-no-files-found: warn
 
   angular-quality:
