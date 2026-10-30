@@ -24,52 +24,88 @@ class StarterHttpTest {
     private MockMvc mvc;
 
     @Test
-    void healthReportsOnlyApplicationStatus() throws Exception {
-        mvc.perform(get("/actuator/health"))
-                .andExpect(status().isOk())
+    void givenRunningApplication_whenCheckingHealth_thenReturnsOnlyUpStatus() throws Exception {
+        // Given: the application is running with the dev profile.
+        var request = get("/actuator/health");
+
+        // When
+        var response = mvc.perform(request);
+
+        // Then
+        response.andExpect(status().isOk())
                 .andExpect(content().json("{\"status\":\"UP\"}", true));
     }
 
     @Test
-    void devProfileServesOpenApiMetadata() throws Exception {
-        mvc.perform(get("/v3/api-docs"))
-                .andExpect(status().isOk())
+    void givenDevProfile_whenReadingOpenApi_thenReturnsApiTitleAndVersion() throws Exception {
+        // Given: OpenAPI is enabled by the dev profile.
+        var request = get("/v3/api-docs");
+
+        // When
+        var response = mvc.perform(request);
+
+        // Then
+        response.andExpect(status().isOk())
                 .andExpect(jsonPath("$.info.title").value("Plant Stream API"))
                 .andExpect(jsonPath("$.info.version").value("v1"));
     }
 
     @Test
-    void swaggerUiAssetsAreAvailable() throws Exception {
-        mvc.perform(get("/swagger-ui/index.html"))
-                .andExpect(status().isOk())
+    void givenDevProfile_whenOpeningSwaggerUi_thenServesHtml() throws Exception {
+        // Given: Swagger UI is enabled by the dev profile.
+        var request = get("/swagger-ui/index.html");
+
+        // When
+        var response = mvc.perform(request);
+
+        // Then
+        response.andExpect(status().isOk())
                 .andExpect(content().contentTypeCompatibleWith("text/html"));
     }
 
     @Test
-    void devOriginMayPreflightReadOnlyApi() throws Exception {
-        mvc.perform(options("/api/v1/cors-probe")
-                        .header("Origin", "http://localhost:4200")
-                        .header("Access-Control-Request-Method", "GET"))
-                .andExpect(status().isOk())
+    void givenAllowedDevOrigin_whenPreflightingGet_thenAllowsOriginWithoutCredentials() throws Exception {
+        // Given: localhost:4200 is an allowed origin and GET is a read-only method.
+        var request = options("/api/v1/cors-probe")
+                .header("Origin", "http://localhost:4200")
+                .header("Access-Control-Request-Method", "GET");
+
+        // When
+        var response = mvc.perform(request);
+
+        // Then
+        response.andExpect(status().isOk())
                 .andExpect(header().string("Access-Control-Allow-Origin", "http://localhost:4200"))
                 .andExpect(header().doesNotExist("Access-Control-Allow-Credentials"));
     }
 
     @Test
-    void unlistedOriginIsRejected() throws Exception {
-        mvc.perform(options("/api/v1/cors-probe")
-                        .header("Origin", "http://unlisted.example")
-                        .header("Access-Control-Request-Method", "GET"))
-                .andExpect(status().isForbidden())
+    void givenUnlistedOrigin_whenPreflightingGet_thenReturns403WithoutAllowOriginHeader() throws Exception {
+        // Given: the requesting origin is not in the CORS allowlist.
+        var request = options("/api/v1/cors-probe")
+                .header("Origin", "http://unlisted.example")
+                .header("Access-Control-Request-Method", "GET");
+
+        // When
+        var response = mvc.perform(request);
+
+        // Then
+        response.andExpect(status().isForbidden())
                 .andExpect(header().doesNotExist("Access-Control-Allow-Origin"));
     }
 
     @Test
-    void devOriginCannotPreflightWriteMethod() throws Exception {
-        mvc.perform(options("/api/v1/cors-probe")
-                        .header("Origin", "http://localhost:4200")
-                        .header("Access-Control-Request-Method", "POST"))
-                .andExpect(status().isForbidden());
+    void givenAllowedDevOrigin_whenPreflightingPost_thenReturns403() throws Exception {
+        // Given: the dev origin is allowed but write methods are not.
+        var request = options("/api/v1/cors-probe")
+                .header("Origin", "http://localhost:4200")
+                .header("Access-Control-Request-Method", "POST");
+
+        // When
+        var response = mvc.perform(request);
+
+        // Then
+        response.andExpect(status().isForbidden());
     }
 
     // A test-only route exercises CORS without inventing a production BR endpoint.

@@ -1,9 +1,10 @@
 package com.plantstream;
 
 import com.datastax.oss.driver.api.core.CqlSession;
-import com.plantstream.repository.CassandraSessionProvider;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -83,19 +84,24 @@ class CassandraApiIT {
         }
     }
 
-    @Test
-    void readsDifferentAAndBRows() throws Exception {
-        for (String solution : new String[]{"A","B"}) {
-            mvc.perform(get("/api/v1/production/lines/L1/oee?day=2026-10-29&solution="+solution))
-                    .andExpect(status().isOk()).andExpect(jsonPath("$.meta.source").value("cassandra"))
-                    .andExpect(jsonPath("$.meta.solution").value(solution))
-                    .andExpect(jsonPath("$.data.items[0].oee").value(solution.equals("A")?0.85:0.42));
-        }
+    @ParameterizedTest(name = "{displayName} [solution={0}]")
+    @ValueSource(strings = {"A", "B"})
+    void givenDifferentOeeInEachKeyspace_whenReadingSelectedSolution_thenReturnsOnlyItsStoredOee(String solution) throws Exception {
+        // Given: plant stores OEE 0.85 and plant_b stores OEE 0.42 for the same line/day.
+        var request = get("/api/v1/production/lines/L1/oee?day=2026-10-29&solution=" + solution);
+
+        // When
+        var response = mvc.perform(request);
+
+        // Then
+        response.andExpect(status().isOk())
+                .andExpect(jsonPath("$.meta.source").value("cassandra"))
+                .andExpect(jsonPath("$.meta.solution").value(solution))
+                .andExpect(jsonPath("$.data.items[0].oee").value(solution.equals("A") ? 0.85 : 0.42));
     }
 
-    @Test
-    void readsRemainingBusinessRequirementsFromRealCql() throws Exception {
-        String[] routes = {
+    @ParameterizedTest(name = "{displayName} [route={0}]")
+    @ValueSource(strings = {
                 "/production/alerts?target=CAP&day=2026-10-29",
                 "/maintenance/machines/L1-CAPPER/health?day=2026-10-29",
                 "/maintenance/repair-plans?day=2026-10-29",
@@ -105,21 +111,54 @@ class CassandraApiIT {
                 "/supply/inventory?materials=CAP",
                 "/supply/alerts?target=CAP&day=2026-10-29",
                 "/supply/forecast?material=CAP&fromDate=2026-10-30&toDate=2026-11-01"
-        };
-        for (String route : routes) {
-            mvc.perform(get("/api/v1"+route)).andExpect(status().isOk())
-                    .andExpect(jsonPath("$.data.items[0]").exists());
-        }
-        mvc.perform(get("/api/v1/quality/batches/BATCH-001/trace"))
-                .andExpect(status().isOk()).andExpect(jsonPath("$.data.lots.CAP").value("LOT-001"));
-        mvc.perform(get("/api/v1/quality/defect-rates?line=L1&day=2026-10-29"))
-                .andExpect(jsonPath("$.data.items[0].defectsByType.MISSING_CAP").value(2));
+    })
+    void givenBusinessRowsInRealCassandra_whenReadingDashboardRoute_thenReturnsStoredItems(String route) throws Exception {
+        // Given: the repository schema and a business row are seeded in real Cassandra.
+        var request = get("/api/v1" + route);
+
+        // When
+        var response = mvc.perform(request);
+
+        // Then
+        response.andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.items[0]").exists());
     }
 
     @Test
-    void latestRepairPlanNeverMixesVersionsAndNumericSuffixesMap() throws Exception {
-        mvc.perform(get("/api/v1/maintenance/repair-plans?day=2026-10-29"))
-                .andExpect(status().isOk())
+    void givenBatchWithCapLotInCassandra_whenReadingTrace_thenReturnsStoredLot() throws Exception {
+        // Given: BATCH-001 references CAP lot LOT-001 in Cassandra.
+        var request = get("/api/v1/quality/batches/BATCH-001/trace");
+
+        // When
+        var response = mvc.perform(request);
+
+        // Then
+        response.andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.lots.CAP").value("LOT-001"));
+    }
+
+    @Test
+    void givenTwoMissingCapDefectsInCassandra_whenReadingDefectRate_thenPreservesDefectTypeMap() throws Exception {
+        // Given: the defect-rate row stores two MISSING_CAP defects.
+        var request = get("/api/v1/quality/defect-rates?line=L1&day=2026-10-29");
+
+        // When
+        var response = mvc.perform(request);
+
+        // Then
+        response.andExpect(jsonPath("$.data.items[0].defectsByType.MISSING_CAP").value(2));
+    }
+
+    @Test
+    void givenTwoRepairPlanVersions_whenReadingLatestPlan_thenReturnsOnlyNewestVersionAndMappedSlope() throws Exception {
+        // Given: 02:00Z and 03:00Z plan versions contain different machines/ranks.
+        var request = get("/api/v1/maintenance/repair-plans?day=2026-10-29");
+
+        // When
+        var response = mvc.perform(request);
+
+        // Then
+        response.andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.planTs").value("2026-10-29T03:00:00Z"))
                 .andExpect(jsonPath("$.data.items.length()").value(1))
                 .andExpect(jsonPath("$.data.items[0].rank").value(2))
@@ -127,40 +166,107 @@ class CassandraApiIT {
     }
 
     @Test
-    void explicitPlanVersionReturnsOnlyThatVersion() throws Exception {
-        mvc.perform(get("/api/v1/maintenance/repair-plans?day=2026-10-29&planTs=2026-10-29T02:00:00Z"))
-                .andExpect(status().isOk())
+    void givenTwoRepairPlanVersions_whenRequestingOlderVersion_thenReturnsOnlyItsMachine() throws Exception {
+        // Given: the older 02:00Z repair plan contains L1-MIXER.
+        var request = get("/api/v1/maintenance/repair-plans?day=2026-10-29&planTs=2026-10-29T02:00:00Z");
+
+        // When
+        var response = mvc.perform(request);
+
+        // Then
+        response.andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.items[0].machineId").value("L1-MIXER"));
     }
 
     @Test
-    void sameTimestampAlertsKeepKindsAndReportTruncation() throws Exception {
-        mvc.perform(get("/api/v1/supply/alerts?target=CAP&day=2026-10-29&limit=1"))
-                .andExpect(status().isOk()).andExpect(jsonPath("$.data.items.length()").value(1))
+    void givenTwoAlertsAtSameTimestamp_whenReadingWithLimitOne_thenReturnsOneItemAndHasMore() throws Exception {
+        // Given: two different alert kinds share the same target/day/timestamp.
+        var request = get("/api/v1/supply/alerts?target=CAP&day=2026-10-29&limit=1");
+
+        // When
+        var response = mvc.perform(request);
+
+        // Then
+        response.andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.items.length()").value(1))
                 .andExpect(jsonPath("$.data.hasMore").value(true));
-        mvc.perform(get("/api/v1/supply/alerts?target=CAP&day=2026-10-29"))
-                .andExpect(jsonPath("$.data.items.length()").value(2))
+    }
+
+    @Test
+    void givenTwoAlertsAtSameTimestamp_whenReadingBoth_thenPreservesEachKindInClusteringOrder() throws Exception {
+        // Given: Cassandra stores MACHINE_STOP and MATERIAL_SHORTAGE at the same timestamp.
+        var request = get("/api/v1/supply/alerts?target=CAP&day=2026-10-29");
+
+        // When
+        var response = mvc.perform(request);
+
+        // Then
+        response.andExpect(jsonPath("$.data.items.length()").value(2))
                 .andExpect(jsonPath("$.data.items[0].kind").value("MACHINE_STOP"))
                 .andExpect(jsonPath("$.data.items[1].kind").value("MATERIAL_SHORTAGE"));
     }
 
     @Test
-    void rangeBoundariesAndNullsArePreserved() throws Exception {
-        mvc.perform(get("/api/v1/production/lines/L1/oee?day=2026-10-29&from=2026-10-28T17:00:00Z&to=2026-10-29T03:00:00Z"))
-                .andExpect(status().isOk()).andExpect(jsonPath("$.data.items").isEmpty());
-        mvc.perform(get("/api/v1/production/lines/L1/oee?day=2026-10-29"))
-                .andExpect(jsonPath("$.data.items[0].availability").doesNotExist());
+    void givenStoredOeeAtRangeEnd_whenReadingUtcRange_thenExcludesUpperBoundary() throws Exception {
+        // Given: the stored OEE timestamp equals the exclusive end of the requested range.
+        var request = get("/api/v1/production/lines/L1/oee?day=2026-10-29&from=2026-10-28T17:00:00Z&to=2026-10-29T03:00:00Z");
+
+        // When
+        var response = mvc.perform(request);
+
+        // Then
+        response.andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.items").isEmpty());
     }
 
     @Test
-    void missingRecordsAreExplicitAndInventoryOrderIsPreserved() throws Exception {
-        mvc.perform(get("/api/v1/supply/inventory?materials=UNKNOWN&materials=CAP"))
-                .andExpect(status().isOk()).andExpect(jsonPath("$.data.missingMaterials[0]").value("UNKNOWN"))
+    void givenNullAvailabilityInCassandra_whenReadingOee_thenPreservesMissingMetric() throws Exception {
+        // Given: the OEE row does not contain an availability value.
+        var request = get("/api/v1/production/lines/L1/oee?day=2026-10-29");
+
+        // When
+        var response = mvc.perform(request);
+
+        // Then
+        response.andExpect(jsonPath("$.data.items[0].availability").doesNotExist());
+    }
+
+    @Test
+    void givenMissingMaterialBeforeStoredCap_whenReadingInventory_thenReportsMissingAndReturnsCapDemand() throws Exception {
+        // Given: UNKNOWN has no inventory row and CAP has planned demand 12,000.
+        var request = get("/api/v1/supply/inventory?materials=UNKNOWN&materials=CAP");
+
+        // When
+        var response = mvc.perform(request);
+
+        // Then
+        response.andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.missingMaterials[0]").value("UNKNOWN"))
                 .andExpect(jsonPath("$.data.items[0].material").value("CAP"))
                 .andExpect(jsonPath("$.data.items[0].demandNext8h").value(12000.0));
-        mvc.perform(get("/api/v1/supply/forecast?material=CAP&fromDate=2026-10-30&toDate=2026-11-01"))
-                .andExpect(jsonPath("$.data.missingDates.length()").value(2));
-        mvc.perform(get("/api/v1/quality/batches/UNKNOWN/trace"))
-                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void givenOneStoredForecastDate_whenReadingThreeDates_thenReportsTwoMissingDates() throws Exception {
+        // Given: Cassandra contains only the first requested forecast date.
+        var request = get("/api/v1/supply/forecast?material=CAP&fromDate=2026-10-30&toDate=2026-11-01");
+
+        // When
+        var response = mvc.perform(request);
+
+        // Then
+        response.andExpect(jsonPath("$.data.missingDates.length()").value(2));
+    }
+
+    @Test
+    void givenBatchAbsentFromCassandra_whenReadingTrace_thenReturns404() throws Exception {
+        // Given: the requested UNKNOWN batch is absent from Cassandra.
+        var request = get("/api/v1/quality/batches/UNKNOWN/trace");
+
+        // When
+        var response = mvc.perform(request);
+
+        // Then
+        response.andExpect(status().isNotFound());
     }
 }
