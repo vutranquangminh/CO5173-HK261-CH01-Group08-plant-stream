@@ -76,6 +76,12 @@ The mock fixture is not evidence of a running Kafka/Spark pipeline or correct bu
 `mvn test` runs HTTP, validation, mapping, service and failure tests without a database.
 `StarterHttpTest` also checks health JSON, Swagger and allowed/rejected CORS requests using a test-only route.
 
+Each test follows Given / When / Then with a descriptive
+`givenCondition_whenAction_thenExpectedOutcome` method name. Keep setup/stubbing,
+the action, and assertions in separate sections. Mockito tests use
+`given(...).willReturn(...)` / `willThrow(...)` and `then(...).should(...)`.
+Parameterized scenarios include the route or solution in their reported name.
+
 With Docker Desktop running:
 
 ```powershell
