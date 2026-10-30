@@ -1,0 +1,62 @@
+name: NhatThien - CI merge safety
+
+# Only personal test destinations. Main delivery PRs are outside this workflow.
+on:
+  pull_request:
+    branches: ['plant-stream/nhatthien/ci/**']
+    types: [opened, reopened, synchronize, edited, ready_for_review, converted_to_draft]
+
+permissions: {}
+
+concurrency:
+  group: nhatthien-merge-safety-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  keep-ci-pr-draft:
+    name: Merge safety - keep personal CI PR in draft
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      pull-requests: write
+    steps:
+      # No checkout or execution of PR code in this write-capable job.
+      - uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd # v8
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const pull_number = context.payload.pull_request.number;
+            const { data: pr } = await github.rest.pulls.get({ owner, repo, pull_number });
+            const ownSource = pr.head.repo?.full_name === `${owner}/${repo}` &&
+              pr.head.ref.startsWith('plant-stream/nhatthien/dev/');
+            const testDestination = pr.base.ref.startsWith('plant-stream/nhatthien/ci/');
+            // Read live metadata: an earlier event must not modify a retargeted main PR.
+            if (pr.state !== 'open' || !ownSource || !testDestination) {
+              core.notice('Outside the personal CI scope; no PR state changed.');
+              return;
+            }
+            if (pr.auto_merge) {
+              await github.graphql(`mutation($id: ID!) {
+                disablePullRequestAutoMerge(input: {pullRequestId: $id}) {
+                  pullRequest { id }
+                }
+              }`, { id: pr.node_id });
+            }
+            if (!pr.draft) {
+              await github.graphql(`mutation($id: ID!) {
+                convertPullRequestToDraft(input: {pullRequestId: $id}) {
+                  pullRequest { id isDraft }
+                }
+              }`, { id: pr.node_id });
+            }
+            const { data: verified } = await github.rest.pulls.get({ owner, repo, pull_number });
+            if (!verified.draft || verified.auto_merge) {
+              core.setFailed('CI PR is not safely in draft or still has auto-merge enabled.');
+              return;
+            }
+            await core.summary
+              .addHeading('[DO NOT MERGE] Personal CI pull request')
+              .addRaw('Draft confirmed and auto-merge disabled. Close this PR without merging.\n\n')
+              .addRaw('The separate App CI workflow still tests draft PRs.\n\n')
+              .addRaw('This draft guard is not an immutable branch ruleset; repository admin is required for that policy.')
+              .write();
