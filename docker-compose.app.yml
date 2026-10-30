@@ -1,0 +1,25 @@
+# Combine with docker-compose.dev.yml; reuses its Cassandra and Kafka services.
+services:
+  backend:
+    profiles: [app]
+    build:
+      context: ./app/backend
+    environment:
+      APP_DATA_SOURCE: cassandra
+      CASSANDRA_HOST: cassandra
+      CASSANDRA_PORT: 9042
+      CASSANDRA_LOCAL_DATACENTER: datacenter1
+    ports:
+      - "8081:8080"
+    depends_on:
+      cassandra:
+        condition: service_healthy
+  frontend:
+    profiles: [app]
+    build:
+      context: ./app/frontend
+    ports:
+      - "8088:80"
+    depends_on:
+      backend:
+        condition: service_healthy

@@ -37,6 +37,7 @@ describe('Dashboard user states', () => {
       add: { imports: [ChartStub] },
     });
     await TestBed.compileComponents();
+    TestBed.inject(FilterStore).update({ source: 'demo', day: '2026-10-29' });
   });
   it.each([
     ['production', 'Production overview', 'OEE trend'],

@@ -65,6 +65,10 @@ class SupplyModelTest(unittest.TestCase):
                    self.sensor(20, 0, 3), self.sensor(30, 50, 4)]
         self.assertEqual(sum(s[3] for s in counter_segments(sensors)), 150)
 
+    def test_counter_point_revision_uses_latest_sequence(self):
+        sensors = [self.sensor(0, 0, 1), self.sensor(10, 100, 2), self.sensor(10, 120, 3)]
+        self.assertEqual(sum(s[3] for s in counter_segments(sensors)), 120)
+
     def test_snapshot_boundary_ambiguous_is_unknown(self):
         sensors = [self.sensor(0, 0, 1), self.sensor(60, 100, 2)]
         rows, alerts = inventory_rows([self.stock(ts=self.now+timedelta(seconds=30))], [self.plan()],

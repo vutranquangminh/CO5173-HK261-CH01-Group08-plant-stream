@@ -3,9 +3,9 @@ import { Filters } from './models';
 @Injectable({ providedIn: 'root' })
 export class FilterStore {
   readonly values = signal<Filters>({
-    source: 'demo',
+    source: 'api',
     solution: 'A',
-    day: '2026-10-29',
+    day: plantDay(),
     line: 'L1',
     machine: 'L1-CAPPER',
     material: 'CAP',

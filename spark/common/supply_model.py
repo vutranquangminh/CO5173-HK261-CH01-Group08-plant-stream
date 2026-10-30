@@ -66,7 +66,10 @@ def demand_next_8h(plans, bom, as_of):
 def counter_segments(sensors):
     """Use only LABELER per line. A lower counter starts a new observed reset epoch."""
     machines = defaultdict(list)
-    deduped = latest(sensors, lambda s: (s["machine_id"], s["seq_no"]))
+    identities = latest(sensors, lambda s: (s["machine_id"], s["seq_no"]))
+    # A newer sequence can correct a counter point at an existing timestamp.
+    # Keep one cumulative point rather than adding another production increment.
+    deduped = latest(identities.values(), lambda s: (s["machine_id"], event_time(s)))
     for sensor in deduped.values():
         if sensor["machine_id"] == sensor["line"]+"-LABELER":
             machines[sensor["line"]].append(sensor)
