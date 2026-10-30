@@ -21,7 +21,14 @@ python .worktrees/load-test/tools/loadtest/kafka_supply.py --records 100000 --ra
 ```
 
 Install `kafka-python==2.3.3`. Default timeout is 300 seconds, configurable up to
-1800. Run one test at a time. The dedicated workflow uses a fresh GitHub runner
-and only starts Kafka. These results establish transport behavior for ERP
-payloads. They do not establish Spark lag, Cassandra correctness or full-app
-capacity; those require supply jobs and separate end-to-end acceptance checks.
+1800. Run one test at a time. The Kafka job uses a fresh runner and only starts
+Kafka. Its results establish transport behavior for ERP payloads.
+
+The independent `supply-processing` job checks out `processing_ref` (default:
+the integration branch), starts Cassandra and runs `spark/tests/supply_load.py`.
+It measures the real SQLite journal, executor calculations for three lines and
+forecast writes/readback with 10,000, 100,000 or 1,000,000 sensor records. It uses
+a disposable random Cassandra keyspace and does not write application tables.
+Results include the processing source SHA, stage timings and Python driver RSS.
+Kafka transport, executor peak RSS and full-app capacity are outside that metric.
+The job's source must contain the benchmark; absence fails rather than skips it.

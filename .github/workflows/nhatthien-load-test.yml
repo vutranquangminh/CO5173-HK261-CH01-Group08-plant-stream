@@ -16,6 +16,11 @@ on:
         default: '10000'
         type: choice
         options: ['10000', '100000', '1000000']
+      processing_ref:
+        description: Same-repository branch/SHA with the Spark supply processing benchmark
+        default: plant-stream/nhatthien/dev/27-integrate-eight-brs
+        required: true
+        type: string
       rate:
         description: Records per second (0 = unlimited)
         default: '5000'
@@ -29,6 +34,61 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  supply-processing:
+    if: github.ref == 'refs/heads/plant-stream/nhatthien/ci/load-test'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: harness
+      - id: processing-config
+        env:
+          INPUT_RECORDS: ${{ inputs.records }}
+        run: |
+          python3 - <<'PY'
+          import json, os
+          config = json.load(open('harness/tools/loadtest/config.json'))
+          records = int(os.environ['INPUT_RECORDS'] or config['records'])
+          assert records in (10000, 100000, 1000000)
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
+              print(f'records={records}', file=output)
+          PY
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.processing_ref || 'plant-stream/nhatthien/dev/27-integrate-eight-brs' }}
+          path: source
+          persist-credentials: false
+      - name: Start Cassandra for the isolated processing benchmark
+        working-directory: source
+        run: |
+          mkdir -p results
+          git rev-parse HEAD > results/processing-source-sha.txt
+          docker compose -f docker-compose.dev.yml up -d --wait cassandra
+      - name: Exercise journal, executor business calculations and real Cassandra
+        working-directory: source
+        env:
+          RECORDS: ${{ steps.processing-config.outputs.records }}
+        run: |
+          docker compose -f docker-compose.dev.yml run --rm --no-deps -e SPARK_MASTER='local[2]' -e "SUPPLY_LOAD_RECORDS=$RECORDS" spark ../tests/supply_load 2>&1 | tee results/processing.log
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          lines = Path('results/processing.log').read_text().splitlines()
+          result = next(json.loads(line) for line in reversed(lines) if line.startswith('{"passed":'))
+          assert result['passed'] and result['expected_ma7'] == 259200
+          Path('results/processing.json').write_text(json.dumps(result, indent=2)+'\n')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: supply-processing-${{ github.run_id }}
+          path: source/results/
+      - name: Stop test services
+        working-directory: source
+        if: always()
+        run: docker compose -f docker-compose.dev.yml down
+
   kafka-transport:
     if: github.ref == 'refs/heads/plant-stream/nhatthien/ci/load-test'
     runs-on: ubuntu-latest
