@@ -97,6 +97,42 @@ integration tests are not silently skipped. Surefire and Failsafe reject a run w
 Test reports are under `target/surefire-reports/` and `target/failsafe-reports/`.
 Docker test containers are removed after the test run. Build artifacts under `target/` are ignored.
 
+### JaCoCo coverage
+
+```powershell
+# Unit/API coverage, no database required
+mvn -B -ntp clean test
+python tools/coverage_summary.py --unit-only
+
+# Unit + real Cassandra coverage and enforced gate (Docker required)
+mvn -B -ntp -Pintegration clean verify
+python tools/coverage_summary.py
+```
+
+Reports include HTML and XML:
+
+| Scope | HTML report | XML report |
+|---|---|---|
+| Unit/API | `target/site/jacoco-unit/index.html` | `target/site/jacoco-unit/jacoco.xml` |
+| Cassandra integration | `target/site/jacoco-integration/index.html` | `target/site/jacoco-integration/jacoco.xml` |
+| Combined | `target/site/jacoco/index.html` | `target/site/jacoco/jacoco.xml` |
+
+Surefire and Failsafe use separate JaCoCo agents/data files, merged after integration
+tests. One reusable JVM per suite replaces its data on each run; `clean` also removes
+stale classes/reports. No production classes or packages are excluded from coverage.
+The integration profile enforces combined **line >= 90%** and **branch >= 80%**;
+properties `jacoco.line.minimum` and `jacoco.branch.minimum` define these floors.
+Unit-only coverage is reported separately and does not claim database coverage.
+
+Personal CI on `plant-stream/nhatthien/ci/fullstack` runs the full Maven lifecycle,
+requires nonempty agent data and passing/non-skipped unit and Cassandra reports,
+and publishes coverage tables in the job summary. Download the unit/Cassandra
+artifacts to open the HTML report or inspect XML/exec files, including on failed
+checks when files are available. The existing backend quality gate requires this
+coverage job to succeed. Reports under `target/` are never committed.
+
+Agent setup and merging follow the [JaCoCo Maven plugin documentation](https://www.jacoco.org/jacoco/trunk/doc/maven.html).
+
 ## 5. Limits
 
 Repair plans can be partially visible while Spark writes the newest version; the current schema has no
