@@ -16,7 +16,9 @@ def main():
     root = Path(__file__).resolve().parents[1]
     # Stable IDs per fixture day: same-day reruns replay; another day gets a
     # higher sequence range and may revise overlapping synthetic history points.
-    sequence_start = anchor.date().toordinal()*1000+1
+    # Revision 2 includes the next midnight counter, not 23:59:59. Use new
+    # identities when upgrading an existing demo journal (never mutate payloads).
+    sequence_start = anchor.date().toordinal()*1000+101
     compose = ["docker", "compose", "-f", str(root/"docker-compose.dev.yml"),
                "-f", str(root/"docker-compose.app.yml"), "--profile", "app"]
 

@@ -35,7 +35,7 @@ def fixture(anchor: datetime, scenario: str = "shortage", seq_start: int = 1) ->
     for day, count in enumerate(DAILY_BOTTLES):
         start = anchor - timedelta(days=7-day)
         add(plan_event(start, seq, start.astimezone(PLANT_TZ).date(), "A", "L1", "WATER_500ML", count))
-        for ts, value in [(start, counter), (start + timedelta(hours=23, minutes=59, seconds=59), counter+count)]:
+        for ts, value in [(start, counter), (start + timedelta(days=1), counter+count)]:
             add(("sensor-readings", "L1-LABELER", {
                 "ts": ts.isoformat(timespec="milliseconds"), "seq_no": seq, "line": "L1",
                 "machine_id": "L1-LABELER", "state": "RUN", "bottle_count": value,
