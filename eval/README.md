@@ -37,3 +37,17 @@ difference. Cassandra upserts by primary key, so a duplicate can never appear as
 wrong count or value instead.
 
 Variables: `SCENARIO` (`production`), `HALF` (300 s per half), `STREAM_SECONDS` (90 s before the kill).
+
+### Results
+
+Measured on 2026-11-02 on a local merge of the member 1 branches (#1a, #3, #4, #2, #5, #6 with the per-second
+stall fix, #7; commit `991c521`, not pushed), scenario `production` in two halves of 300 s, 12 machines, seed
+profile signals, no QC data yet (#15), on Docker Desktop with 5 GB:
+
+| Solution | Records published / received | Missing | Duplicates | BR1 whole minutes compared | BR1 max OEE error | BR2 alerts compared (stop / resume / stall) | Result |
+|---|---|---|---|---|---|---|---|
+| A, streams killed and resumed | 7,200 / 7,200 | 0 | 0 | 27 | 0 | 2 / 2 / 2, all matched | [PASS](results/correctness-A-20261102-230327.csv) |
+| B, two scheduled batch runs | 7,200 / 7,200 | 0 | 0 | 27 | 0 | 2 / 2 / 2, all matched | [PASS](results/correctness-B-20261102-231327.csv) |
+
+Run it again after #15 and #24 register their generators, so `qc-results` (BR1 quality) and the other topics are
+covered too.
