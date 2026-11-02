@@ -49,6 +49,7 @@ volume.
 | `RUN_MODE`         | `stream`           | `stream`: trigger every `TRIGGER_SECONDS`; `batch`: `availableNow`, then exit   |
 | `TRIGGER_SECONDS`  | `5`                | Micro-batch interval of solution A                                              |
 | `WATERMARK`        | `30 seconds`       | Maximum accepted lateness                                                       |
+| `DEFECT_RATE_THRESHOLD` | `0.05`         | BR5 alert threshold as a decimal (for example, `0.05` = 5%)                    |
 | `STARTING_OFFSETS` | `earliest`         | Only used on the first run; later runs resume from the checkpoint               |
 | `PLANT_TZ`         | `Asia/Ho_Chi_Minh` | Time zone of the `day` column                                                   |
 | `CHECKPOINT_ROOT`  | `./checkpoints`    | Checkpoints live at `<root>/<keyspace>/<job>/<sink>`                            |
@@ -99,3 +100,25 @@ plus `kafka_ts`, `partition` and `offset`:
 import pandas as pd
 df = pd.read_parquet("data/raw/sensor-readings", filters=[("dt", "=", "2026-10-28")])
 ```
+
+## 8. BR5 Defective Bottles
+
+`spark/jobs/br5_defects.py` reads `qc-results` and writes one-minute per-line counts, rates and counts by defect
+type to `defect_rate`, individual failed inspections to `defective_bottles`, and `DEFECT_RATE_HIGH` rows to `alerts`
+when the current rate is **greater than** `DEFECT_RATE_THRESHOLD` (default 0.05). All three tables already exist
+in `cassandra/tables.cql`. A rate exactly equal to the threshold does not produce an alert.
+
+```bash
+make up
+# Requires the qc-results producer from issue #15, or QC records published to that topic.
+make job JOB=br5_defects RUN_MODE=stream
+# In another terminal, after QC records have arrived:
+make check TABLE=defect_rate
+make check TABLE=defective_bottles
+make check TABLE=alerts
+```
+
+For a run that drains available events and exits, use `make job JOB=br5_defects RUN_MODE=batch` instead.
+`make sample` only publishes `sensor-readings` and cannot exercise BR5. Run transform checks with
+`python -m unittest discover -s spark/tests -p test_br5_defects.py` in an environment with PySpark and Java.
+The QA page and its screenshot depend on the app skeleton (issue #22) and are not supplied by this Spark job.

@@ -17,6 +17,7 @@ class Config:
     run_mode: str = os.getenv("RUN_MODE", "stream")
     trigger_seconds: int = int(os.getenv("TRIGGER_SECONDS", "5"))
     watermark: str = os.getenv("WATERMARK", "30 seconds")
+    defect_rate_threshold: float = float(os.getenv("DEFECT_RATE_THRESHOLD", "0.05"))
     plant_tz: str = os.getenv("PLANT_TZ", "Asia/Ho_Chi_Minh")
     shuffle_partitions: int = int(os.getenv("SHUFFLE_PARTITIONS", "4"))
     checkpoint_root: str = os.getenv("CHECKPOINT_ROOT", "./checkpoints")
@@ -35,3 +36,9 @@ CFG = Config()
 
 if CFG.run_mode not in ("stream", "batch"):
     raise ValueError(f"RUN_MODE must be 'stream' or 'batch', got {CFG.run_mode!r}")
+
+if not 0 <= CFG.defect_rate_threshold <= 1:
+    raise ValueError(
+        "DEFECT_RATE_THRESHOLD must be between 0 and 1, "
+        f"got {CFG.defect_rate_threshold!r}"
+    )
