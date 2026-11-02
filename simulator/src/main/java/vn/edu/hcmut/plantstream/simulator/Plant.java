@@ -13,12 +13,19 @@ public final class Plant {
   private static final List<String> SIGNALS = List.of("vibration", "temp", "pressure", "current");
 
   private final Scenario.PlantConfig config;
+  private final SignalProfile profile;
   private final List<Line> lines = new ArrayList<>();
   private final Map<String, Line> linesById = new LinkedHashMap<>();
   private final Map<String, Machine> machinesById = new LinkedHashMap<>();
 
   public Plant(Scenario.PlantConfig config) {
+    this(config, null);
+  }
+
+  /** With {@code profile} (may be null) as the running signals instead of the constant means. */
+  public Plant(Scenario.PlantConfig config, SignalProfile profile) {
     this.config = config;
+    this.profile = profile;
     for (int n = 1; n <= config.lines; n++) {
       String lineId = "L" + n;
       List<Machine> machines = new ArrayList<>();
@@ -51,8 +58,15 @@ public final class Plant {
     return Collections.unmodifiableMap(machinesById);
   }
 
-  /** Applies the active events of second {@code tick}: machine states first, then bottle flow, then signals. */
   void step(long tick, List<Scenario.Event> active, Random random) {
+    step(tick, (int) (tick % SignalProfile.DAY_SECONDS), active, random);
+  }
+
+  /**
+   * Applies the active events of second {@code tick}: machine states first, then bottle flow, then signals.
+   * {@code secondOfDay} (plant time) picks the seed profile second.
+   */
+  void step(long tick, int secondOfDay, List<Scenario.Event> active, Random random) {
     for (Line line : lines) {
       boolean jammed = false;
       double speedFactor = 1.0;
@@ -69,7 +83,8 @@ public final class Plant {
       }
       line.flow(jammed, speedFactor, config, random);
       for (Machine machine : line.machines()) {
-        machine.updateSignals(drift(machine, tick, active), shift(machine, active), random);
+        double[] seed = profile == null ? null : profile.at(machine.line(), machine.type(), secondOfDay);
+        machine.updateSignals(drift(machine, tick, active), shift(machine, active), seed, random);
       }
     }
   }
