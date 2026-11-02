@@ -99,3 +99,30 @@ plus `kafka_ts`, `partition` and `offset`:
 import pandas as pd
 df = pd.read_parquet("data/raw/sensor-readings", filters=[("dt", "=", "2026-10-28")])
 ```
+
+## 8. BR6 Batch Traceability
+
+`spark/jobs/br6_batch_trace.py` listens for completed `mes-batches` events (`end_ts` present). On each completion
+micro-batch it reads bounded Kafka snapshots of `qc-results` and `sensor-readings`, joins only matching lines and
+events in `[start_ts, end_ts)`, then upserts one row per `batch_id` into `batch_trace`. Replayed QC bottle IDs and
+sensor `(machine_id, seq_no)` events are deduplicated before aggregation. QC counts and sensor averages
+are computed **separately** before joining so 10 bottles/second do not multiply the four machine readings.
+`lots` becomes a material-to-lot lookup; `worst_machine` is the machine with the highest mean vibration during the
+batch (lexicographic machine ID breaks ties). A finished batch without QC or sensor data still has a trace row:
+counts/rate are zero, missing machine averages are null. A MES start event alone does not create a trace row.
+
+```bash
+make up
+# Publish qc-results + mes-batches from issue #15 and sensor-readings from the core simulator (#3).
+make job JOB=br6_batch_trace RUN_MODE=stream
+# Or: make job JOB=br6_batch_trace RUN_MODE=batch KEYSPACE=plant_b
+make check TABLE=batch_trace
+```
+
+Run local transform checks: `python -m unittest discover -s spark/tests -p test_br6_batch_trace.py -v` in an
+environment with PySpark and Java. The QA batch lookup UI and screenshot depend on app issue #22; the branch here
+adds the data pipeline only. The snapshots assume QC and sensor events for a batch have reached Kafka **before** its
+closing MES event; the producer must enforce this barrier across topics. A late QC/sensor event after completion
+will not trigger recomputation on its own. The snapshots scan Kafka's retained history on every MES micro-batch;
+limit their replay size or adopt a persisted indexed source before large-scale benchmarks. The connector needs
+Kafka retention longer than the maximum open batch duration.
