@@ -1,3 +1,5 @@
+import os
+
 from pyspark.sql import SparkSession
 
 from common.config import CFG
@@ -17,4 +19,9 @@ def get_spark(app_name: str) -> SparkSession:
         .getOrCreate()
     )
     spark.sparkContext.setLogLevel("WARN")
+    progress_path = os.getenv("EVAL_PROGRESS_PATH")
+    if progress_path:
+        from common.eval_progress import ProgressRecorder
+
+        spark.streams.addListener(ProgressRecorder(progress_path))
     return spark

@@ -101,6 +101,7 @@ services:
       CASSANDRA_HOST: cassandra
       KEYSPACE: ${KEYSPACE:-plant}
       RUN_MODE: ${RUN_MODE:-stream}
+      EVAL_PROGRESS_PATH: ${EVAL_PROGRESS_PATH:-}
       CHECKPOINT_ROOT: /opt/app/checkpoints
       PARQUET_ROOT: /opt/app/data/raw
     volumes:
