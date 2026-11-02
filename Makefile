@@ -58,6 +58,8 @@ demo: up ## Stack + sample data + template job + check
 down: ## Stop containers, keep data
 	$(COMPOSE) --profile jobs down
 
-clean: ## Stop containers, delete volumes, checkpoints, Parquet and build output
-	$(COMPOSE) run --rm --no-deps --entrypoint rm spark -rf checkpoints data spark/target tools/target simulator/target
+clean: ## Stop containers, delete volumes, checkpoints, generated data and build output (keeps data/seed/azure-pdm)
+	$(COMPOSE) run --rm --no-deps --entrypoint rm spark -rf checkpoints data/raw data/simulator data/eval \
+	  data/seed/seed.parquet data/seed/profile data/seed/maintenance.csv data/seed/summary.json \
+	  spark/target tools/target simulator/target
 	$(COMPOSE) --profile jobs down -v

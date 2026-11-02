@@ -108,7 +108,7 @@ Only Docker Desktop is needed.
 ```bash
 make demo        # build the Java modules, start Kafka + Cassandra, 90 s of sample data, template job, row counts
 make down        # stop containers, keep data
-make clean       # stop containers, delete data, checkpoints, Parquet and build output
+make clean       # stop containers, delete data, checkpoints, Parquet and build output (keeps the Kaggle files)
 make help        # every target
 ```
 
