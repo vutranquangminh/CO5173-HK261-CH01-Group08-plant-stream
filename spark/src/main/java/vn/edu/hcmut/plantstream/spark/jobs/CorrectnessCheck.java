@@ -18,6 +18,7 @@ import static org.apache.spark.sql.functions.when;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.io.BufferedWriter;
+import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -371,9 +372,16 @@ public final class CorrectnessCheck implements Job {
     return value == Math.rint(value) && Math.abs(value) < 1e15 ? String.valueOf((long) value) : String.valueOf(value);
   }
 
-  private static Dataset<Row> rawOrEmpty(SparkSession spark, String topic) {
+  /** The raw Parquet of {@code topic}; empty when no record of it ever arrived (only {@code _spark_metadata}). */
+  private static Dataset<Row> rawOrEmpty(SparkSession spark, String topic) throws IOException {
     Path path = Path.of(Config.PARQUET_ROOT, topic);
-    if (!Files.isDirectory(path)) {
+    boolean hasData = false;
+    if (Files.isDirectory(path)) {
+      try (Stream<Path> files = Files.walk(path)) {
+        hasData = files.anyMatch(f -> f.getFileName().toString().endsWith(".parquet"));
+      }
+    }
+    if (!hasData) {
       return spark.createDataFrame(List.of(), Schemas.of(topic));
     }
     return spark.read().parquet(path.toString());
