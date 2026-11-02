@@ -21,6 +21,7 @@ Add a row whenever an AI tool produces something that ends up in the repo, the r
 | 2026-10-29 | @vutranquangminh | Claude Code (Anthropic, Claude Opus 5.5) | Python to Java migration: Maven build, Java Spark framework, `TemplateJob`, `RawToParquet`, unit test, Java sample producer, CI and docs | Language decision by the team; validated with `make test` and `make demo`     |
 | 2026-11-02 | Trịnh Hoàng Anh  | Claude Code (Anthropic, Claude Opus 5.5) | Simulator module (#3): plant model, plugin interface, `sensor-readings` generator, YAML scenarios, state file, manifest, unit tests, `make sim` | Plant model, scenarios and plugin seam from the team plan and the #15/#24 branches; owner reviews the code and runs `make test` and `make sim` before the PR is marked ready |
 | 2026-11-02 | Trịnh Hoàng Anh  | Claude Code (Anthropic, Claude Opus 5.5) | Topic contracts (#4): JSON Schemas of the five topics, `make samples` with example qc/mes/erp/plan records, `ContractTest`, `SchemasContractTest`, contract README | Field list from `Schemas.java` and the #15/#24 branches; owner reviews the schemas with the generator owners before the PR is marked ready |
+| 2026-11-02 | Trịnh Hoàng Anh  | Claude Code (Anthropic, Claude Opus 5.5) | Seed (#2): `SeedPrepare` job (machine selection, signal mapping, hour-to-second interpolation, maintenance, summary), `make seed`, simulator `SignalProfile` replay, tests | Seed steps from the team plan; owner reviews the signal mapping and the summary numbers before using them in report section 2 |
 
 ## 2. Citing It in the Report
 
