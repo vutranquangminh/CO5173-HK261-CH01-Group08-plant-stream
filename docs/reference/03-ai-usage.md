@@ -19,6 +19,7 @@ Add a row whenever an AI tool produces something that ends up in the repo, the r
 | 2026-10-28 | @vutranquangminh | Claude Code (Anthropic, Claude Opus 5.5) | Repository setup, issues, milestones, PR descriptions                                                                          | Task breakdown from the team plan; cross-checked against the course documents |
 | 2026-10-29 | @vutranquangminh | Claude Code (Anthropic, Claude Opus 5.5) | Delivery workflow, issue forms, PR template, label taxonomy, documentation restructure, folder guides                          | Conventions taken from an existing team repository                           |
 | 2026-10-29 | @vutranquangminh | Claude Code (Anthropic, Claude Opus 5.5) | Python to Java migration: Maven build, Java Spark framework, `TemplateJob`, `RawToParquet`, unit test, Java sample producer, CI and docs | Language decision by the team; validated with `make test` and `make demo`     |
+| 2026-11-02 | Trịnh Hoàng Anh  | Claude Code (Anthropic, Claude Opus 5.5) | Correctness check (#7): `CorrectnessCheck` job with BR1/BR2 oracles, `eval/correctness.sh` restart run, tests, results in `eval/results/` | Criteria from the team plan and the #32 evaluation plan; runs A and B executed on Docker; owner reviews the method before citing the results in the report |
 
 ## 2. Citing It in the Report
 
