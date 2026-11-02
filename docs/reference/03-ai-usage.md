@@ -19,6 +19,7 @@ Add a row whenever an AI tool produces something that ends up in the repo, the r
 | 2026-10-28 | @vutranquangminh | Claude Code (Anthropic, Claude Opus 5.5) | Repository setup, issues, milestones, PR descriptions                                                                          | Task breakdown from the team plan; cross-checked against the course documents |
 | 2026-10-29 | @vutranquangminh | Claude Code (Anthropic, Claude Opus 5.5) | Delivery workflow, issue forms, PR template, label taxonomy, documentation restructure, folder guides                          | Conventions taken from an existing team repository                           |
 | 2026-10-29 | @vutranquangminh | Claude Code (Anthropic, Claude Opus 5.5) | Python to Java migration: Maven build, Java Spark framework, `TemplateJob`, `RawToParquet`, unit test, Java sample producer, CI and docs | Language decision by the team; validated with `make test` and `make demo`     |
+| 2026-11-02 | Trịnh Hoàng Anh  | Claude Code (Anthropic, Claude Opus 5.5) | Notes for report sections 1-2 and the member 1 slides and demo (#8): outlines, tables, measured numbers; no report text | Report and slide text written by the owner from these notes; numbers from `make seed`, the contract samples and the #7 runs |
 
 ## 2. Citing It in the Report
 
