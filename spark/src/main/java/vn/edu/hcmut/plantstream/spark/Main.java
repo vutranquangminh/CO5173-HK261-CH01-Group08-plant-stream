@@ -3,6 +3,7 @@ package vn.edu.hcmut.plantstream.spark;
 import java.util.Map;
 import java.util.TreeSet;
 import java.util.function.Supplier;
+import vn.edu.hcmut.plantstream.spark.jobs.Br2StopAlerts;
 import vn.edu.hcmut.plantstream.spark.jobs.RawToParquet;
 import vn.edu.hcmut.plantstream.spark.jobs.TemplateJob;
 
@@ -11,7 +12,8 @@ public final class Main {
   /** Job name (the {@code JOB} of {@code make job}) to job; register new jobs here. */
   private static final Map<String, Supplier<Job>> JOBS = Map.ofEntries(
       Map.entry(TemplateJob.NAME, TemplateJob::new),
-      Map.entry(RawToParquet.NAME, RawToParquet::new));
+      Map.entry(RawToParquet.NAME, RawToParquet::new),
+      Map.entry(Br2StopAlerts.NAME, Br2StopAlerts::new));
 
   private Main() {}
 
