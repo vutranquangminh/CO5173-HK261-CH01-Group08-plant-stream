@@ -1,5 +1,6 @@
 # One-command entry points. Only Docker is required.
 #   make demo                                   end-to-end check of the pipeline
+#   make sim SCENARIO=production                plant simulator, simulator/scenarios/production.yaml
 #   make job JOB=br3_machine_health RUN_MODE=stream KEYSPACE=plant
 
 COMPOSE  := docker compose -f docker-compose.dev.yml
@@ -8,8 +9,10 @@ RUN_MODE ?= batch
 KEYSPACE ?= plant
 TABLE    ?= sensor_minute
 DURATION ?= 90
+SCENARIO ?= normal
+SIM_ARGS ?=
 
-.PHONY: help up down clean build test sample job demo check cqlsh
+.PHONY: help up down clean build test sample sim job demo check cqlsh
 
 help: ## List targets
 	@grep -E '^[a-z]+:.*## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*## "} {printf "  %-8s %s\n", $$1, $$2}'
@@ -27,6 +30,9 @@ test: ## Build and run the unit tests
 
 sample: build ## Publish DURATION seconds of fake sensor-readings
 	$(COMPOSE) run --rm producer --seconds $(DURATION)
+
+sim: build ## Run scenario SCENARIO of simulator/scenarios/ in real time (SIM_ARGS="--seconds 120 --lines 12")
+	$(COMPOSE) run --rm simulator --scenario simulator/scenarios/$(SCENARIO).yaml $(SIM_ARGS)
 
 job: build ## Run job $(JOB) of the spark-jobs jar (RUN_MODE=batch drains and exits, stream runs until Ctrl+C)
 	RUN_MODE=$(RUN_MODE) KEYSPACE=$(KEYSPACE) $(COMPOSE) run --rm spark $(JOB)
@@ -46,5 +52,5 @@ down: ## Stop containers, keep data
 	$(COMPOSE) --profile jobs down
 
 clean: ## Stop containers, delete volumes, checkpoints, Parquet and build output
-	$(COMPOSE) run --rm --no-deps --entrypoint rm spark -rf checkpoints data spark/target tools/target
+	$(COMPOSE) run --rm --no-deps --entrypoint rm spark -rf checkpoints data spark/target tools/target simulator/target
 	$(COMPOSE) --profile jobs down -v
