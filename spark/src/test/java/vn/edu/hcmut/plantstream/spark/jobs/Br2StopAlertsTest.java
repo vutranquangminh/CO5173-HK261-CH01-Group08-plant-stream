@@ -125,6 +125,23 @@ class Br2StopAlertsTest {
     assertEquals("CRITICAL", stall.getAs("severity"));
   }
 
+  /** A still counter for exactly STALL_SECONDS is not a stall, whatever the order of the readings in a second. */
+  @Test
+  void stillCounterOfExactlyTheThresholdRaisesNothing() {
+    long[] counter = {0};
+    List<Row> rows = line(0, 21, null, -1, -1, counter);
+    // 21-30 s still (10 s), bottles again from 31 s
+    for (long s = 21; s < 40; s++) {
+      if (s >= 31) {
+        counter[0] += 10;
+      }
+      for (String machine : MACHINES) {
+        rows.add(reading(s, machine, true, counter[0]));
+      }
+    }
+    assertTrue(detect(rows, new Br2StopAlerts.LineState()).isEmpty());
+  }
+
   @Test
   void stateCarriesAcrossMicroBatchesAndReplaysAreSkipped() {
     long[] counter = {0};

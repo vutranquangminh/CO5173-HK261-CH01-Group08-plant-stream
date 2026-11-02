@@ -97,21 +97,33 @@ public final class Br2StopAlerts implements Job {
    * Applies the readings of one line from one micro-batch to its state, in event-time order, and returns the
    * alerts they raise. A reading not newer than the last one of its machine (a replay or a late record) is skipped,
    * so the same input never raises the same alert twice.
+   *
+   * <p>Machine rules run per reading; the line rule runs once per second, after every reading of that second, so
+   * the order of the machines within a second never matters. A second whose readings straddle two micro-batches is
+   * checked in both; that can only bring a stall forward by the part of a second still to come.
    */
   static List<Row> detect(String line, List<Row> readings, LineState state, long stallSeconds, ZoneId zone) {
     List<Row> sorted = new ArrayList<>(readings);
     sorted.sort(Comparator.comparing((Row r) -> r.<Timestamp>getAs("ts"))
         .thenComparing(r -> r.<String>getAs("machine_id")));
     List<Row> alerts = new ArrayList<>();
-    for (Row reading : sorted) {
+    boolean applied = false;
+    for (int i = 0; i < sorted.size(); i++) {
+      Row reading = sorted.get(i);
       String machine = reading.getAs("machine_id");
       Timestamp ts = reading.getAs("ts");
       long ms = ts.getTime();
+      boolean lastOfSecond = i + 1 == sorted.size() || sorted.get(i + 1).<Timestamp>getAs("ts").getTime() != ms;
       Long last = state.lastMs.get(machine);
       if (last != null && ms <= last) {
+        if (lastOfSecond && applied) {
+          lineRule(line, ts, state, stallSeconds, zone, alerts);
+        }
+        applied &= !lastOfSecond;
         continue;
       }
       state.lastMs.put(machine, ms);
+      applied = true;
 
       boolean running = "RUN".equals(reading.getAs("state"));
       Boolean wasRunning = state.running.put(machine, running);
@@ -136,18 +148,28 @@ public final class Br2StopAlerts implements Job {
           state.stallOpen = false;
         }
       }
-      if (state.running.containsValue(false)) {
-        // a stopped machine explains a still counter; the stall clock restarts once every machine runs
-        state.counterChangedMs = ms;
-        state.stallOpen = false;
-      } else if (state.counter >= 0 && !state.stallOpen && ms - state.counterChangedMs > stallSeconds * 1000) {
-        state.stallOpen = true;
-        double still = (ms - state.counterChangedMs) / 1000.0;
-        String message = line + " made no bottle for " + Math.round(still) + " s while every machine reports RUN";
-        alerts.add(alert(line, ts, LINE_STALL, "CRITICAL", message, still, (double) stallSeconds, zone));
+      if (lastOfSecond) {
+        lineRule(line, ts, state, stallSeconds, zone, alerts);
+        applied = false;
       }
     }
     return alerts;
+  }
+
+  /** LINE_STALL at second {@code ts}, once the states and the counter of that second are applied. */
+  private static void lineRule(String line, Timestamp ts, LineState state, long stallSeconds, ZoneId zone,
+      List<Row> alerts) {
+    long ms = ts.getTime();
+    if (state.running.containsValue(false)) {
+      // a stopped machine explains a still counter; the stall clock restarts once every machine runs
+      state.counterChangedMs = ms;
+      state.stallOpen = false;
+    } else if (state.counter >= 0 && !state.stallOpen && ms - state.counterChangedMs > stallSeconds * 1000) {
+      state.stallOpen = true;
+      double still = (ms - state.counterChangedMs) / 1000.0;
+      String message = line + " made no bottle for " + Math.round(still) + " s while every machine reports RUN";
+      alerts.add(alert(line, ts, LINE_STALL, "CRITICAL", message, still, (double) stallSeconds, zone));
+    }
   }
 
   private static Row alert(String target, Timestamp ts, String kind, String severity, String message,
