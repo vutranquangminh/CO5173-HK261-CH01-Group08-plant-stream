@@ -9,7 +9,7 @@ KEYSPACE ?= plant
 TABLE    ?= sensor_minute
 DURATION ?= 90
 
-.PHONY: help up down clean sample job demo check cqlsh
+.PHONY: help up down clean build test sample job demo check cqlsh
 
 help: ## List targets
 	@grep -E '^[a-z]+:.*## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*## "} {printf "  %-8s %s\n", $$1, $$2}'
@@ -19,10 +19,16 @@ up: ## Start Kafka and Cassandra, create topics and tables
 	$(COMPOSE) run --rm kafka-init
 	$(COMPOSE) run --rm cassandra-init
 
-sample: ## Publish DURATION seconds of fake sensor-readings
+build: ## Build the Java modules (Maven in Docker)
+	$(COMPOSE) run --rm maven -q package -DskipTests
+
+test: ## Build and run the unit tests
+	$(COMPOSE) run --rm maven verify
+
+sample: build ## Publish DURATION seconds of fake sensor-readings
 	$(COMPOSE) run --rm producer --seconds $(DURATION)
 
-job: ## Run spark/jobs/$(JOB).py (RUN_MODE=batch drains and exits, stream runs until Ctrl+C)
+job: build ## Run job $(JOB) of the spark-jobs jar (RUN_MODE=batch drains and exits, stream runs until Ctrl+C)
 	RUN_MODE=$(RUN_MODE) KEYSPACE=$(KEYSPACE) $(COMPOSE) run --rm spark $(JOB)
 
 check: ## Row count and first rows of KEYSPACE.TABLE
@@ -39,6 +45,6 @@ demo: up ## Stack + sample data + template job + check
 down: ## Stop containers, keep data
 	$(COMPOSE) --profile jobs down
 
-clean: ## Stop containers, delete volumes, checkpoints and Parquet
-	$(COMPOSE) run --rm --no-deps --entrypoint rm spark -rf checkpoints data
+clean: ## Stop containers, delete volumes, checkpoints, Parquet and build output
+	$(COMPOSE) run --rm --no-deps --entrypoint rm spark -rf checkpoints data spark/target tools/target
 	$(COMPOSE) --profile jobs down -v

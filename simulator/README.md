@@ -1,13 +1,14 @@
 # simulator
 
-Publishes plant data to Kafka. Replaces `tools/produce_sample.py`.
+Publishes plant data to Kafka. Java, as a Maven module added to the root `pom.xml`; replaces the sample producer
+in `tools/`.
 
 | Part | Owner | Issue |
 |---|---|---|
-| Core simulator, `sensor-readings`, YAML demo scenarios, plugin interface | TV1 | #3 |
-| Seed processing (Azure PdM to `seed.parquet`) | TV1 | #2 |
-| `qc-results` and `mes-batches` generators | TV3 | #15 |
-| `erp-inventory` and `production-plan` generators | TV4 | #24 |
+| Core simulator, `sensor-readings`, YAML demo scenarios, plugin interface | Trịnh Hoàng Anh | #3 |
+| Seed processing (Azure PdM to `seed.parquet`) | Trịnh Hoàng Anh | #2 |
+| `qc-results` and `mes-batches` generators | @banhca02 | #15 |
+| `erp-inventory` and `production-plan` generators | @thien-nhat | #24 |
 
 Conventions:
 - 3 lines x 4 machines (`L{1..3}-{MIXER,FILLER,CAPPER,LABELER}`), one sensor record per machine per second.

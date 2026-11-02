@@ -1,8 +1,0 @@
-# Python 3.11 (PySpark 3.5 is not reliable on newer Python versions)
-pyspark==3.5.3
-kafka-python==2.3.3
-cassandra-driver==3.29.2
-pandas==2.2.3
-pyarrow==17.0.0
-pyyaml==6.0.2
-streamlit==1.39.0
