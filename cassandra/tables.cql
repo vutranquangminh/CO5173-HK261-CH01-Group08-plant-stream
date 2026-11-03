@@ -25,14 +25,17 @@ CREATE TABLE IF NOT EXISTS sensor_minute (
   PRIMARY KEY ((machine_id, day), minute_ts)
 ) WITH CLUSTERING ORDER BY (minute_ts DESC);
 
--- BR1 Live OEE per line
+-- BR1 Live OEE per line (job br1_oee). planned_seconds is 60 for a complete minute, fewer for the current one;
+-- qc_total = 0 means no inspection arrived yet and quality is taken as 1.
 CREATE TABLE IF NOT EXISTS oee_by_line (
-  line          text,
-  day           date,
-  minute_ts     timestamp,
-  run_seconds   int,
-  bottles_total bigint,
-  bottles_ok    bigint,
+  line            text,
+  day             date,
+  minute_ts       timestamp,
+  planned_seconds int,
+  run_seconds     int,
+  bottles_total   bigint,      -- bottles that left the line (LABELER counter)
+  bottles_ok      bigint,      -- inspected OK in qc-results
+  qc_total        bigint,      -- inspected in qc-results
   availability  double,
   performance   double,
   quality       double,

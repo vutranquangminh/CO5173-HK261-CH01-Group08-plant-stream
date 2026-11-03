@@ -121,3 +121,29 @@ plus `kafka_ts`, `partition` and `offset`. Read it back in any Spark job:
 ```java
 Dataset<Row> day = spark.read().parquet(Config.PARQUET_ROOT + "/sensor-readings").where("dt = '2026-10-28'");
 ```
+
+## 8. BR1 Live OEE (`br1_oee`)
+
+`Br1Oee` unions `sensor-readings` and `qc-results` into one stream and aggregates it once per line and 1-minute
+window (update mode), writing `oee_by_line`:
+
+| Column            | Definition                                                                              |
+| ----------------- | --------------------------------------------------------------------------------------- |
+| `planned_seconds` | Seconds with readings in the minute: 60 for a complete minute, fewer for the current one |
+| `run_seconds`     | Planned seconds minus the seconds in which any machine of the line is in STOP          |
+| `bottles_total`   | Bottles that left the line (LABELER counter) in the minute                              |
+| `availability`    | `run_seconds / planned_seconds`                                                         |
+| `performance`     | `bottles_total / (RATED_SPEED x run_seconds)`, `RATED_SPEED` 10 bottles/s by default    |
+| `quality`         | `bottles_ok / qc_total` from `qc-results`; 1 while `qc_total = 0`                       |
+| `oee`             | `availability x performance x quality`                                                  |
+
+`bottle_count` is cumulative, so the bottles of a minute are its last counter minus the last counter before it.
+`max - min` inside the window misses the increment between `hh:mm:59` and `hh:mm+1:00`; the job therefore also
+places every LABELER reading one second later as the "previous" reading, so the window holds the reading just before
+it. A stop costs availability, a silent jam or slow running costs performance.
+
+```bash
+make sim SCENARIO=production                          # in another terminal
+make job JOB=br1_oee RUN_MODE=stream
+make check TABLE=oee_by_line
+```
