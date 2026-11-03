@@ -112,7 +112,8 @@ make clean       # stop containers, delete data, checkpoints, Parquet and build 
 make help        # every target
 ```
 
-Other targets: `make up`, `make sample DURATION=300`, `make job JOB=template_job RUN_MODE=stream`,
+Other targets: `make up`, `make sim SCENARIO=production` (plant simulator, see `simulator/README.md`),
+`make sample DURATION=300`, `make job JOB=template_job RUN_MODE=stream`,
 `make check`, `make cqlsh`. `make demo` grows with the project: each BR job and the web app are
 added to it as they land (issue #1).
 

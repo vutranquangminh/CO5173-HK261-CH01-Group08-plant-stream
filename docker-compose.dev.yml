@@ -96,6 +96,21 @@ services:
       - .:/opt/app:ro
     entrypoint: ["java", "-jar", "/opt/app/tools/target/plant-stream-tools.jar", "--bootstrap", "kafka:29092"]
 
+  # Plant simulator (#3): every contract topic from one clock. Run on demand: `make sim SCENARIO=<name>`.
+  # Writes its seq_no state and run manifests to data/simulator/.
+  simulator:
+    image: eclipse-temurin:17-jre
+    profiles: ["jobs"]
+    working_dir: /opt/app
+    depends_on:
+      kafka:
+        condition: service_healthy
+    environment:
+      PLANT_TZ: ${PLANT_TZ:-Asia/Ho_Chi_Minh}
+    volumes:
+      - .:/opt/app
+    entrypoint: ["java", "-jar", "/opt/app/simulator/target/plant-stream-simulator.jar", "--bootstrap", "kafka:29092"]
+
   # Runs a job on demand; not started by `up`.
   spark:
     image: spark:3.5.3-java17

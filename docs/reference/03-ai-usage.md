@@ -19,7 +19,7 @@ Add a row whenever an AI tool produces something that ends up in the repo, the r
 | 2026-10-28 | @vutranquangminh | Claude Code (Anthropic, Claude Opus 5.5) | Repository setup, issues, milestones, PR descriptions                                                                          | Task breakdown from the team plan; cross-checked against the course documents |
 | 2026-10-29 | @vutranquangminh | Claude Code (Anthropic, Claude Opus 5.5) | Delivery workflow, issue forms, PR template, label taxonomy, documentation restructure, folder guides                          | Conventions taken from an existing team repository                           |
 | 2026-10-29 | @vutranquangminh | Claude Code (Anthropic, Claude Opus 5.5) | Python to Java migration: Maven build, Java Spark framework, `TemplateJob`, `RawToParquet`, unit test, Java sample producer, CI and docs | Language decision by the team; validated with `make test` and `make demo`     |
-| 2026-11-02 | Trịnh Hoàng Anh  | Claude Code (Anthropic, Claude Opus 5.5) | LF line endings for container-mounted files (`.gitattributes`), persistent Kafka log volume, `TRIGGER_SECONDS` passthrough | Problem found on a Windows checkout; owner runs `make up`, `make down`, `make up` before the PR is marked ready |
+| 2026-11-02 | Trịnh Hoàng Anh  | Claude Code (Anthropic, Claude Opus 5.5) | Simulator module (#3): plant model, plugin interface, `sensor-readings` generator, YAML scenarios, state file, manifest, unit tests, `make sim` | Plant model, scenarios and plugin seam from the team plan and the #15/#24 branches; owner reviews the code and runs `make test` and `make sim` before the PR is marked ready |
 
 ## 2. Citing It in the Report
 
