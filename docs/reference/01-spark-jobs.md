@@ -64,7 +64,11 @@ For IDE work, install JDK 17 and Maven 3.9 and run `mvn -B verify` at the root.
 | `CHECKPOINT_ROOT`  | `./checkpoints`    | Checkpoints live at `<root>/<keyspace>/<job>/<sink>`                            |
 | `PARQUET_ROOT`     | `./data/raw`       | Raw Parquet directory                                                           |
 
-`make job` passes `RUN_MODE` and `KEYSPACE` through; it defaults to `RUN_MODE=batch`.
+`make job` passes `RUN_MODE`, `KEYSPACE` and `TRIGGER_SECONDS` through; it defaults to `RUN_MODE=batch`, for
+example `make job JOB=<job> RUN_MODE=stream TRIGGER_SECONDS=1` for a 1-second micro-batch.
+
+`make down` keeps the Kafka log, Cassandra data and checkpoints together, so a restarted stream job resumes from its
+offsets. `make clean` deletes all three; never delete only one of them.
 
 ## 4. Solutions A and B
 

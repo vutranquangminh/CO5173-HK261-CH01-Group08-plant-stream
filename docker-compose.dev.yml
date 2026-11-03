@@ -26,6 +26,11 @@ services:
       KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
       KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
       KAFKA_LOG_RETENTION_HOURS: 168
+      KAFKA_LOG_DIRS: /var/lib/kafka/data
+    # The log survives `make down`: Spark checkpoints and Cassandra keep their state across a restart, so the
+    # Kafka offsets they point to must still exist. `make clean` deletes all three together.
+    volumes:
+      - kafka-data:/var/lib/kafka/data
     healthcheck:
       test: ["CMD-SHELL", "/opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --list >/dev/null 2>&1"]
       interval: 10s
@@ -122,6 +127,7 @@ services:
       CASSANDRA_HOST: cassandra
       KEYSPACE: ${KEYSPACE:-plant}
       RUN_MODE: ${RUN_MODE:-stream}
+      TRIGGER_SECONDS: ${TRIGGER_SECONDS:-5}
       CHECKPOINT_ROOT: /opt/app/checkpoints
       PARQUET_ROOT: /opt/app/data/raw
     volumes:
@@ -210,6 +216,7 @@ services:
     restart: unless-stopped
 
 volumes:
+  kafka-data:
   cassandra-data:
   ivy-cache:
   m2-cache:
