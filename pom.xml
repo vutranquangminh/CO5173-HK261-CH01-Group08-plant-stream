@@ -14,6 +14,7 @@
   <modules>
     <module>spark</module>
     <module>tools</module>
+    <module>simulator</module>
   </modules>
 
   <properties>
@@ -23,7 +24,7 @@
     <spark.version>3.5.3</spark.version>
     <scala.binary.version>2.12</scala.binary.version>
     <kafka.version>3.8.1</kafka.version>
-    <!-- Only for tools: managing Jackson here would override the 2.15 that Spark 3.5 requires. -->
+    <!-- Only for tools and simulator: managing Jackson here would override the 2.15 that Spark 3.5 requires. -->
     <jackson.version>2.17.2</jackson.version>
     <slf4j.version>1.7.36</slf4j.version>
     <junit.version>5.11.3</junit.version>
