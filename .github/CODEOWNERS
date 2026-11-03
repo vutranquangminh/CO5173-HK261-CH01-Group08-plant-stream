@@ -1,8 +1,8 @@
 # Reviewers requested automatically on every PR; the last matching pattern wins.
-# TV1 (Trịnh Hoàng Anh): add /contracts/ and /simulator/ once the GitHub account is known.
+# Trịnh Hoàng Anh: add to /contracts/ and /simulator/ once the GitHub account is known.
 *             @vutranquangminh
 /spark/       @vutranquangminh
 /cassandra/   @vutranquangminh
-/eval/        @thien-nhat @vutranquangminh
-/app/         @banhca02 @vutranquangminh
-/report/      @banhca02 @vutranquangminh
+/eval/        @banhca02 @vutranquangminh
+/app/         @thien-nhat @vutranquangminh
+/report/      @thien-nhat @vutranquangminh

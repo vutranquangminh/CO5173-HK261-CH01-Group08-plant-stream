@@ -1,0 +1,13 @@
+# BR3 (health score) and BR4 (repair plan) demo: the same drift as `make sample SAMPLE_ARGS="--degrade L3-MIXER"`.
+#   make sim SCENARIO=maintenance
+#
+#   0-120 s    healthy plant, enough minutes for a baseline
+#   120-300 s  L3-MIXER degrades by 0.002 per second: vibration x (1 + drift), temp + 10 x drift,
+#              current x (1 + drift / 2), where drift = 0.002 x seconds since 120 s
+name: maintenance
+description: Healthy baseline, then a gradual vibration, temperature and current rise on L3-MIXER.
+seconds: 300
+plant:
+  random_stops: false
+events:
+  - {at: 120, duration: 180, type: degrade, machine: L3-MIXER, rate: 0.002}
