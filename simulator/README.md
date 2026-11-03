@@ -27,6 +27,7 @@ make sim SCENARIO=normal SIM_ARGS="--lines 12"        # 48 machines for the thro
 | `--out-dir DIR [--limit N]` | Write `DIR/<topic>.jsonl` and `DIR/manifest.json` instead of Kafka, at most N records per topic |
 | `--state PATH\|none` | `seq_no` and counter state; default `data/simulator/state.json` (`none` with `--out-dir`) |
 | `--manifest PATH` | Default `data/simulator/manifest-<start>.json`, or `DIR/manifest.json` |
+| `--profile DIR\|none` | Seed profile of the running signals; default `data/seed/profile` when it exists (`make seed`) |
 
 Real-time runs wait for each second, so `ts` is the send time and `write_ts - ts` is the end-to-end latency.
 `make sample` and `tools/SampleProducer` stay until the demo targets move to the simulator (#1).
@@ -40,8 +41,10 @@ Real-time runs wait for each second, so `ts` is the send time and `write_ts - ts
   starved) with their counters standing still.
 - Random stops: exponential time between failures (`mtbf_seconds`) and to repair (`mttr_seconds`, at least 5 s).
 - Signals (RUN mean / STOP mean, standard deviation): vibration 0.45 / 0.05 (0.03), temp 55 / 35 (1.5),
-  pressure 3.2 / 0 (0.1), current 12 / 0.5 (0.6), the same as `SampleProducer`. The seed (#2) will replace the
-  constant means with the Azure PdM profile.
+  pressure 3.2 / 0 (0.1), current 12 / 0.5 (0.6), the same as `SampleProducer`.
+- With the seed (`make seed`, section 6) a running machine replays its Azure PdM profile instead: the value of
+  that second of the plant day, noise included, then the scenario drift and shifts on top. Stopped machines and
+  the samples (`make samples`) keep the constant means.
 - Counters and `seq_no` are saved after every second, so a restart continues them instead of starting from 0.
 
 ## 3. Scenarios
@@ -119,3 +122,36 @@ counters, and read the demo knobs from `tick.param(...)` instead of a scenario n
 - The producer is idempotent (`enable.idempotence=true`, `acks=all`): a retried send is never stored twice.
 - Every run writes a manifest: record count and first/last `seq_no` per topic and key, git SHA, parameters and the
   SHA-256 of the files. The correctness check (#7) compares it with what reached Parquet and Cassandra.
+
+## 6. Seed (Azure Predictive Maintenance)
+
+Source: [Microsoft Azure Predictive Maintenance](https://www.kaggle.com/datasets/arnabbiswas1/microsoft-azure-predictive-maintenance)
+on Kaggle (sign-in needed; the original Azure blob links no longer resolve). Unzip the five `PdM_*.csv` files into
+`data/seed/azure-pdm/` (git-ignored), then:
+
+```bash
+make seed      # Spark job seed_prepare, about a minute
+```
+
+| Output (`data/seed/`) | Used by |
+|---|---|
+| `seed.parquet` | BR3 baseline: `SEED_PATH=data/seed/seed.parquet` (`machine_id, line, second, state, vibration, temp, pressure, current, pdm_machine, pdm_day`) |
+| `profile/part-*.csv.gz` | The simulator (same values as `seed.parquet`) |
+| `maintenance.csv` | BR4 history: `MAINT_PATH=data/seed/maintenance.csv` (`machine_id, maint_ts, component, note`) |
+| `summary.json` | Report section 2: data characteristics, failures, the 24 hours before each kind of failure |
+
+How the seed is built:
+
+1. The 12 PdM machines with the most failures become `L1-MIXER` .. `L3-LABELER` (ties: lower PdM id).
+2. Each gets a normal day: the first full day with no failure within 7 days on either side.
+3. PdM signals are z-scored over the year of their machine and mapped to plant signals: vibration -> vibration,
+   pressure -> pressure, volt -> current, rotate -> temp (PdM has no temperature; rotation stands in for load).
+4. Hourly values are interpolated to seconds: `mean + 0.5 x sd x z(t) + sd x noise`, with the plant means and
+   standard deviations above. The PdM shape (0.5 sd, `SEED_SHAPE`) stays smaller than the second-to-second noise,
+   so a healthy minute stays close to its baseline and a scenario degradation stands out. The noise is a hash of
+   machine and second, so every run writes the same values.
+5. Maintenance dates move so the last PdM day becomes the day the job runs (`SEED_ANCHOR=yyyy-MM-dd` to fix it);
+   BR4's days since the last maintenance then make sense.
+
+Lines beyond the seed (`--lines 12`, `--lines 30`) reuse the machine of the same type on lines 1-3, one hour later
+per round.

@@ -106,10 +106,18 @@ public final class Machine {
   }
 
   /**
-   * Draws this second's signals. {@code drift} is the degradation level (0 = healthy) and the shifts move the
-   * running means, for example a low filler pressure.
+   * Sets this second's signals. {@code drift} is the degradation level (0 = healthy) and the shifts move the
+   * running values, for example a low filler pressure. A running machine replays {@code seed} (vibration, temp,
+   * pressure, current from the seed profile, noise included) when given, else draws around the constant means.
    */
-  void updateSignals(double drift, double[] shift, Random random) {
+  void updateSignals(double drift, double[] shift, double[] seed, Random random) {
+    if (running && seed != null) {
+      vibration = round(VIBRATION, seed[0] * (1 + drift) + shift[0]);
+      temp = round(TEMP, seed[1] + 10 * drift + shift[1]);
+      pressure = round(PRESSURE, seed[2] + shift[2]);
+      current = round(CURRENT, seed[3] * (1 + drift / 2) + shift[3]);
+      return;
+    }
     vibration = draw(VIBRATION, running ? VIBRATION[0] * (1 + drift) + shift[0] : VIBRATION[1], random);
     temp = draw(TEMP, running ? TEMP[0] + 10 * drift + shift[1] : TEMP[1], random);
     pressure = draw(PRESSURE, running ? PRESSURE[0] + shift[2] : PRESSURE[1], random);
@@ -117,8 +125,11 @@ public final class Machine {
   }
 
   private static double draw(double[] signal, double mean, Random random) {
+    return round(signal, mean + signal[2] * random.nextGaussian());
+  }
+
+  private static double round(double[] signal, double value) {
     double scale = Math.pow(10, signal[3]);
-    double value = Math.max(0.0, mean + signal[2] * random.nextGaussian());
-    return Math.round(value * scale) / scale;
+    return Math.round(Math.max(0.0, value) * scale) / scale;
   }
 }
