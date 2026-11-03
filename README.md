@@ -108,11 +108,12 @@ Only Docker Desktop is needed.
 ```bash
 make demo        # build the Java modules, start Kafka + Cassandra, 90 s of sample data, template job, row counts
 make down        # stop containers, keep data
-make clean       # stop containers, delete data, checkpoints, Parquet and build output
+make clean       # stop containers, delete data, checkpoints, Parquet and build output (keeps the Kaggle files)
 make help        # every target
 ```
 
 Other targets: `make up`, `make sim SCENARIO=production` (plant simulator, see `simulator/README.md`),
+`make seed` (Azure PdM seed, once, after unzipping the Kaggle files into `data/seed/azure-pdm/`),
 `make sample DURATION=300`, `make job JOB=template_job RUN_MODE=stream`,
 `make check`, `make cqlsh`. `make demo` grows with the project: each BR job and the web app are
 added to it as they land (issue #1).
