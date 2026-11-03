@@ -146,16 +146,16 @@ make job JOB=br1_oee RUN_MODE=stream
 make check TABLE=oee_by_line
 ```
 
-## 8. BR5 Defective Bottles
+## 9. BR5 Defective Bottles
 
-`spark/jobs/br5_defects.py` reads `qc-results` and writes one-minute per-line counts, rates and counts by defect
+The Java job `Br5Defects` reads `qc-results` and writes one-minute per-line counts, rates and counts by defect
 type to `defect_rate`, individual failed inspections to `defective_bottles`, and `DEFECT_RATE_HIGH` rows to `alerts`
 when the current rate is **greater than** `DEFECT_RATE_THRESHOLD` (default 0.05). All three tables already exist
 in `cassandra/tables.cql`. A rate exactly equal to the threshold does not produce an alert.
 
 ```bash
 make up
-# Requires the qc-results producer from issue #15, or QC records published to that topic.
+make sim SCENARIO=demo # run in another terminal; the Java quality generator publishes qc-results
 make job JOB=br5_defects RUN_MODE=stream
 # In another terminal, after QC records have arrived:
 make check TABLE=defect_rate
@@ -164,6 +164,6 @@ make check TABLE=alerts
 ```
 
 For a run that drains available events and exits, use `make job JOB=br5_defects RUN_MODE=batch` instead.
-`make sample` only publishes `sensor-readings` and cannot exercise BR5. Run transform checks with
-`python -m unittest discover -s spark/tests -p test_br5_defects.py` in an environment with PySpark and Java.
+`make sample` only publishes `sensor-readings` and cannot exercise BR5. Run Java unit tests with
+`docker compose -f docker-compose.dev.yml run --rm maven -pl spark -am test`.
 The QA page and its screenshot depend on the app skeleton (issue #22) and are not supplied by this Spark job.
