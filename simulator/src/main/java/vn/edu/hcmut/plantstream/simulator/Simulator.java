@@ -40,12 +40,17 @@ public final class Simulator {
   private long ticks;
 
   public Simulator(Scenario scenario, ZoneId zone) {
+    this(scenario, zone, Generators.create(scenario.generators, scenario.seed));
+  }
+
+  /** With an explicit set of generators instead of the registry (contract samples, tests). */
+  public Simulator(Scenario scenario, ZoneId zone, Map<String, Generator> generators) {
     this.scenario = scenario;
     this.zone = zone;
     plant = new Plant(scenario.plant);
     scenario.validate(plant);
     random = new Random(scenario.seed);
-    generators = Generators.create(scenario.generators, scenario.seed);
+    this.generators = generators;
   }
 
   public Plant plant() {

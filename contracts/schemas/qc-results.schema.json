@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "qc-results",
+  "description": "One inspection result per bottle that left a line (the camera after the LABELER). Kafka key: line (3 partitions). Producer: simulator qc generator (#15).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["ts", "seq_no", "line", "bottle_id", "batch_id", "result", "score"],
+  "properties": {
+    "ts": {
+      "description": "Event time: ISO-8601 with milliseconds and the plant offset (+07:00).",
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}(Z|[+-][0-9]{2}:[0-9]{2})$"
+    },
+    "seq_no": {"description": "1, 2, 3, ... per Kafka key (line).", "type": "integer", "minimum": 1},
+    "line": {"type": "string", "pattern": "^L[0-9]+$"},
+    "bottle_id": {"description": "<line>-<n>, n counts the bottles inspected on the line.", "type": "string", "pattern": "^L[0-9]+-[0-9]+$"},
+    "batch_id": {"description": "Batch being filled, see mes-batches.", "type": "string", "pattern": "^L[0-9]+-[0-9]{8}T[0-9]{6}$"},
+    "result": {"description": "OK or the defect code: CAP (cap missing or skewed), LABEL, FILL (fill level).", "enum": ["OK", "CAP", "LABEL", "FILL"]},
+    "score": {"description": "Inspection confidence that the bottle is good, 0..1.", "type": "number", "minimum": 0, "maximum": 1}
+  }
+}
