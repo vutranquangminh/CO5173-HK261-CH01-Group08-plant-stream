@@ -1,6 +1,7 @@
 package vn.edu.hcmut.plantstream.simulator;
 
 import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Instant;
 import java.time.OffsetDateTime;
@@ -19,9 +20,11 @@ import vn.edu.hcmut.plantstream.simulator.generators.Generators;
  *
  * <p>Usage: {@code java -jar simulator/target/plant-stream-simulator.jar [--scenario simulator/scenarios/x.yaml]
  * [--bootstrap 127.0.0.1:9092] [--seconds N] [--lines N] [--seed N] [--generators a,b] [--fast] [--start ISO]
- * [--out-dir DIR [--limit N]] [--state PATH|none] [--manifest PATH]}
+ * [--out-dir DIR [--limit N]] [--state PATH|none] [--manifest PATH] [--profile DIR|none]}
  *
  * <ul>
+ *   <li>Running signals replay the seed profile ({@code data/seed/profile/}, from {@code make seed}) when it
+ *       exists, else they are drawn around constant means; {@code --profile none} forces the latter.
  *   <li>Real time (default): each tick waits for its wall-clock second, so {@code ts} is the send time and the
  *       end-to-end latency {@code write_ts - ts} is meaningful.
  *   <li>{@code --fast}: no waiting; the clock starts at {@code --start} (or where the last run stopped). For
@@ -45,9 +48,14 @@ public final class Simulator {
 
   /** With an explicit set of generators instead of the registry (contract samples, tests). */
   public Simulator(Scenario scenario, ZoneId zone, Map<String, Generator> generators) {
+    this(scenario, zone, generators, null);
+  }
+
+  /** With the seed {@code profile} (may be null) as the running signals of the machines. */
+  public Simulator(Scenario scenario, ZoneId zone, Map<String, Generator> generators, SignalProfile profile) {
     this.scenario = scenario;
     this.zone = zone;
-    plant = new Plant(scenario.plant);
+    plant = new Plant(scenario.plant, profile);
     scenario.validate(plant);
     random = new Random(scenario.seed);
     this.generators = generators;
@@ -85,7 +93,7 @@ public final class Simulator {
         }
       }
       List<Scenario.Event> active = scenario.activeAt(ticks);
-      plant.step(ticks, active, random);
+      plant.step(ticks, ts.toLocalTime().toSecondOfDay(), active, random);
       Tick tick = new Tick(ticks, ts, plant, params(active), scenario.name);
       emitter.begin(tick);
       for (Generator generator : generators.values()) {
@@ -139,7 +147,10 @@ public final class Simulator {
     String outDir = opts.get("--out-dir");
     // Files are reproducible fixtures: they start fresh unless a state file is asked for explicitly.
     SimState state = SimState.load(opts.getOrDefault("--state", outDir != null ? "none" : DEFAULT_STATE));
-    Simulator simulator = new Simulator(scenario, zone);
+    SignalProfile profile = profile(opts.getOrDefault("--profile", SignalProfile.DEFAULT_DIR),
+        opts.containsKey("--profile"));
+    Simulator simulator = new Simulator(scenario, zone,
+        Generators.create(scenario.generators, scenario.seed), profile);
     OffsetDateTime start = startTime(opts.get("--start"), fast, state, zone);
 
     // Ctrl+C stops the loop; the main thread then flushes, saves the state and writes the manifest.
@@ -157,6 +168,7 @@ public final class Simulator {
     Sink sink = outDir != null
         ? new JsonlSink(Path.of(outDir), Long.parseLong(opts.getOrDefault("--limit", "0")))
         : new KafkaSink(opts.getOrDefault("--bootstrap", "127.0.0.1:9092"));
+    System.out.printf("signals: %s%n", profile == null ? "constant means (no seed profile)" : profile);
     System.out.printf("scenario %s, %d lines, %s from %s%n", scenario.name, scenario.plant.lines,
         fast ? "fast" : "real time", Emitter.TS.format(start));
     Manifest manifest;
@@ -171,6 +183,7 @@ public final class Simulator {
     run.put("seed", scenario.seed);
     run.put("lines", scenario.plant.lines);
     run.put("mode", fast ? "fast" : "realtime");
+    run.put("signals", profile == null ? "constant" : profile.source().toString());
     run.put("generators", simulator.generatorNames());
     run.put("plant_tz", zone.getId());
     run.put("start_ts", Emitter.TS.format(start));
@@ -181,6 +194,20 @@ public final class Simulator {
         : "data/simulator/manifest-" + start.toEpochSecond() + ".json");
     manifest.write(Path.of(manifestPath), run, files);
     System.out.printf("done: %d s, records %s, manifest %s%n", simulator.ticks(), manifest.counts(), manifestPath);
+  }
+
+  /** The seed profile in {@code dir}; when not asked for explicitly, a missing directory means constant means. */
+  static SignalProfile profile(String dir, boolean explicit) throws IOException {
+    if (dir.equals("none")) {
+      return null;
+    }
+    if (!Files.isDirectory(Path.of(dir))) {
+      if (explicit) {
+        throw new IOException("--profile " + dir + ": no such directory; run make seed first");
+      }
+      return null;
+    }
+    return SignalProfile.load(Path.of(dir));
   }
 
   /** Fast runs start at --start or where the previous run stopped; real-time runs at the next wall-clock second. */

@@ -5,6 +5,7 @@ import java.util.TreeSet;
 import java.util.function.Supplier;
 import vn.edu.hcmut.plantstream.spark.jobs.Br2StopAlerts;
 import vn.edu.hcmut.plantstream.spark.jobs.RawToParquet;
+import vn.edu.hcmut.plantstream.spark.jobs.SeedPrepare;
 import vn.edu.hcmut.plantstream.spark.jobs.TemplateJob;
 
 /** Entry point of the spark-jobs jar: {@code spark-submit ... spark-jobs.jar <job>}. */
@@ -13,6 +14,7 @@ public final class Main {
   private static final Map<String, Supplier<Job>> JOBS = Map.ofEntries(
       Map.entry(TemplateJob.NAME, TemplateJob::new),
       Map.entry(RawToParquet.NAME, RawToParquet::new),
+      Map.entry(SeedPrepare.NAME, SeedPrepare::new),
       Map.entry(Br2StopAlerts.NAME, Br2StopAlerts::new));
 
   private Main() {}
