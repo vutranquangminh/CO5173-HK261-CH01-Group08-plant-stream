@@ -1,6 +1,6 @@
 # AI Usage
 
-**Document version:** 1.1
+**Document version:** 1.2
 
 **Last updated:** 2026-10-29
 
@@ -15,9 +15,10 @@ Add a row whenever an AI tool produces something that ends up in the repo, the r
 
 | Date       | Member | Tool                                     | What it produced or changed                                                                                                    | Human review / changes                                                       |
 | ---------- | ------ | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------- |
-| 2026-10-28 | TV2    | Claude Code (Anthropic, Claude Opus 5.5) | Starter kit: `spark/`, `cassandra/`, `tools/`, `docker-compose.dev.yml`, `Makefile`, CI workflow                               | Requirements and scope from the team plan; end-to-end run checked with Docker |
-| 2026-10-28 | TV2    | Claude Code (Anthropic, Claude Opus 5.5) | Repository setup, issues, milestones, PR descriptions                                                                          | Task breakdown from the team plan; cross-checked against the course documents |
-| 2026-10-29 | TV2    | Claude Code (Anthropic, Claude Opus 5.5) | Delivery workflow, issue forms, PR template, label taxonomy, documentation restructure, folder guides                          | Conventions taken from an existing team repository                           |
+| 2026-10-28 | @vutranquangminh | Claude Code (Anthropic, Claude Opus 5.5) | Starter kit (Python, replaced on 2026-10-29): `spark/`, `cassandra/`, `tools/`, `docker-compose.dev.yml`, `Makefile`, CI     | Requirements and scope from the team plan; end-to-end run checked with Docker |
+| 2026-10-28 | @vutranquangminh | Claude Code (Anthropic, Claude Opus 5.5) | Repository setup, issues, milestones, PR descriptions                                                                          | Task breakdown from the team plan; cross-checked against the course documents |
+| 2026-10-29 | @vutranquangminh | Claude Code (Anthropic, Claude Opus 5.5) | Delivery workflow, issue forms, PR template, label taxonomy, documentation restructure, folder guides                          | Conventions taken from an existing team repository                           |
+| 2026-10-29 | @vutranquangminh | Claude Code (Anthropic, Claude Opus 5.5) | Python to Java migration: Maven build, Java Spark framework, `TemplateJob`, `RawToParquet`, unit test, Java sample producer, CI and docs | Language decision by the team; validated with `make test` and `make demo`     |
 
 ## 2. Citing It in the Report
 
