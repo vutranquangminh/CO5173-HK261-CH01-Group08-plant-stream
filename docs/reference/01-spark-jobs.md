@@ -1,32 +1,39 @@
 # Spark Jobs
 
-**Document version:** 1.0
+**Document version:** 2.0
 
 **Last updated:** 2026-10-29
 
 **Audience:** Every member writing a BR job
 
-Every job uses the shared framework in `spark/common/`. Each BR is one file in `spark/jobs/` that writes to one
-or more Cassandra tables. The same code runs as solution A (continuous streaming) and solution B (scheduled
-batch).
+Spark jobs are Java 17 classes in the Maven module `spark-jobs` (`spark/`). Each BR is one job class that writes
+to one or more Cassandra tables. The same code runs as solution A (continuous streaming) and solution B
+(scheduled batch).
 
 ## 1. Components
 
-| File                           | Content                                                                                       |
-| ------------------------------ | --------------------------------------------------------------------------------------------- |
-| `spark/common/config.py`       | Configuration from environment variables (Kafka, Cassandra, keyspace, run mode, watermark)    |
-| `spark/common/schemas.py`      | Topic names and JSON schemas of the five topics, matching `contracts/`                        |
-| `spark/common/session.py`      | `get_spark()`: SparkSession configured for Cassandra and the plant time zone                  |
-| `spark/common/streaming.py`    | `read_topic()`, `start_cassandra()`, `start_parquet()`, `await_all()`, `day_of()`             |
-| `spark/jobs/template_job.py`   | Template to copy: sensor-readings, 1-minute window per machine, table `sensor_minute`         |
-| `spark/jobs/raw_to_parquet.py` | Raw data of the five topics to hourly Parquet                                                 |
-| `spark/submit.sh`              | Calls `spark-submit` with the Kafka and Cassandra connector packages                          |
+Package `vn.edu.hcmut.plantstream.spark` under `spark/src/main/java/`:
 
-## 2. Run a Job
+| Class                     | Content                                                                                       |
+| ------------------------- | --------------------------------------------------------------------------------------------- |
+| `Config`                  | Configuration from environment variables (Kafka, Cassandra, keyspace, run mode, watermark)    |
+| `Schemas`                 | Topic names and schemas of the five topics, matching `contracts/`                             |
+| `SparkSessions`           | `get()`: SparkSession configured for Cassandra and the plant time zone                        |
+| `Streams`                 | `readTopic()`, `startCassandra()`, `startParquet()`, `writeCassandra()`, `awaitAll()`, `dayOf()` |
+| `Job`, `Main`             | Job interface and the registry that maps a job name to its class                              |
+| `jobs.TemplateJob`        | Template to copy: sensor-readings, 1-minute window per machine, table `sensor_minute`         |
+| `jobs.RawToParquet`       | Raw data of the five topics to hourly Parquet                                                 |
 
-Only Docker is needed:
+`spark/submit.sh` runs `spark-submit --class ...Main spark/target/spark-jobs.jar <job>` with the Kafka and Cassandra
+connector packages. Spark itself is a `provided` dependency, so the jar only holds our classes.
+
+## 2. Build and Run
+
+Only Docker is needed; Maven runs in a container:
 
 ```bash
+make build                                   # spark/target/spark-jobs.jar, tools/target/plant-stream-tools.jar
+make test                                    # build + unit tests
 make up                                      # Kafka, Cassandra, topics and tables
 make sample DURATION=120                     # fake sensor-readings until the simulator lands
 make job JOB=template_job                    # RUN_MODE=batch by default: drain and exit
@@ -34,10 +41,10 @@ make job JOB=template_job RUN_MODE=stream    # continuous, Ctrl+C to stop
 make check TABLE=sensor_minute
 ```
 
-On a host with Java 17 and Python 3.11 (`pip install -r requirements.txt`): `bash spark/submit.sh template_job`.
+`make sample` and `make job` build first. The first build downloads Spark into the `m2-cache` volume; the first
+job run downloads the connectors into the `ivy-cache` volume.
 
-The first run downloads the connectors from Maven through `--packages`; Docker caches them in the `ivy-cache`
-volume.
+For IDE work, install JDK 17 and Maven 3.9 and run `mvn -B verify` at the root.
 
 ## 3. Environment Variables
 
@@ -55,7 +62,11 @@ volume.
 | `CHECKPOINT_ROOT`  | `./checkpoints`    | Checkpoints live at `<root>/<keyspace>/<job>/<sink>`                            |
 | `PARQUET_ROOT`     | `./data/raw`       | Raw Parquet directory                                                           |
 
-`make job` passes `RUN_MODE` and `KEYSPACE` through; it defaults to `RUN_MODE=batch`.
+`make job` passes `RUN_MODE`, `KEYSPACE` and `TRIGGER_SECONDS` through; it defaults to `RUN_MODE=batch`, for
+example `make job JOB=<job> RUN_MODE=stream TRIGGER_SECONDS=1` for a 1-second micro-batch.
+
+`make down` keeps the Kafka log, Cassandra data and checkpoints together, so a restarted stream job resumes from its
+offsets. `make clean` deletes all three; never delete only one of them.
 
 ## 4. Solutions A and B
 
@@ -71,16 +82,22 @@ logic is identical, which keeps the comparison fair.
 
 1. Add the table to `cassandra/tables.cql` following `docs/reference/02-cassandra-data-model.md`; `make up`
    re-applies the CQL (table creation is idempotent).
-2. Copy `spark/jobs/template_job.py` to `spark/jobs/brX_<name>.py` and change `JOB` and `TABLE`.
-3. Write `transform()`. The final DataFrame contains only table columns; the sink adds `write_ts`.
-4. For several tables in one job, call `start_cassandra()` per table and pass every query to `await_all()`.
-5. To join two streams (for example sensor-readings and qc-results for OEE), set a watermark on both sides and
+2. Copy `spark/src/main/java/vn/edu/hcmut/plantstream/spark/jobs/TemplateJob.java` to `Br<N><Name>.java` in the
+   same package; set `NAME` (the `make job` name, e.g. `br1_oee`) and `TABLE`.
+3. Write `transform()`. The final Dataset contains only table columns; the sink adds `write_ts`.
+4. Register the job in `Main.JOBS`.
+5. Add a unit test next to `TemplateJobTest`: build a small Dataset with `Schemas.<TOPIC>_SCHEMA`, call
+   `transform()` and assert the rows. Batch Datasets accept the same windows and watermarks.
+6. For several tables in one job, call `Streams.startCassandra()` per table and pass every query to
+   `Streams.awaitAll()`. Batch jobs (hourly plans, loaders) read with `spark.read()` and write with
+   `Streams.writeCassandra()`.
+7. To join two streams (for example sensor-readings and qc-results for OEE), set a watermark on both sides and
    aggregate each side over the same window before joining, or join inside `foreachBatch`.
 
 ## 6. Processing Conventions
 
 - **Event time:** always use the record's `ts`, never processing time.
-- **Late data:** call `withWatermark("ts", WATERMARK)` before `groupBy(window(...))`. Records later than the
+- **Late data:** call `withWatermark("ts", Config.WATERMARK)` before `groupBy(window(...))`. Records later than the
   watermark are dropped; within it, the window is recomputed and upserted over the old row.
 - **Output mode:** `update` for aggregates (a window row is rewritten whenever it changes); `append` to write
   once when the window closes, at the cost of the watermark delay.
@@ -90,20 +107,48 @@ logic is identical, which keeps the comparison fair.
   `write_ts - last_event_ts`.
 - **Checkpoint reset:** Spark refuses incompatible state after an aggregation change. Delete
   `checkpoints/<keyspace>/<job>/`; the job re-reads from `STARTING_OFFSETS`.
+- **Static tables in a stream join:** collect small Cassandra tables (baselines, master data) into a local
+  Dataset first; joining a stream with the Cassandra relation itself triggers the connector's direct join, which
+  fails on streaming plans.
 
 ## 7. Raw Parquet
 
 `raw_to_parquet` writes the five topics to `data/raw/<topic>/dt=<date>/hour=<hour>/` with every contract field
-plus `kafka_ts`, `partition` and `offset`:
+plus `kafka_ts`, `partition` and `offset`. Read it back in any Spark job:
 
-```python
-import pandas as pd
-df = pd.read_parquet("data/raw/sensor-readings", filters=[("dt", "=", "2026-10-28")])
+```java
+Dataset<Row> day = spark.read().parquet(Config.PARQUET_ROOT + "/sensor-readings").where("dt = '2026-10-28'");
 ```
 
-## 8. BR5 Defective Bottles
+## 8. BR1 Live OEE (`br1_oee`)
 
-`spark/jobs/br5_defects.py` reads `qc-results` and writes one-minute per-line counts, rates and counts by defect
+`Br1Oee` unions `sensor-readings` and `qc-results` into one stream and aggregates it once per line and 1-minute
+window (update mode), writing `oee_by_line`:
+
+| Column            | Definition                                                                              |
+| ----------------- | --------------------------------------------------------------------------------------- |
+| `planned_seconds` | Seconds with readings in the minute: 60 for a complete minute, fewer for the current one |
+| `run_seconds`     | Planned seconds minus the seconds in which any machine of the line is in STOP          |
+| `bottles_total`   | Bottles that left the line (LABELER counter) in the minute                              |
+| `availability`    | `run_seconds / planned_seconds`                                                         |
+| `performance`     | `bottles_total / (RATED_SPEED x run_seconds)`, `RATED_SPEED` 10 bottles/s by default    |
+| `quality`         | `bottles_ok / qc_total` from `qc-results`; 1 while `qc_total = 0`                       |
+| `oee`             | `availability x performance x quality`                                                  |
+
+`bottle_count` is cumulative, so the bottles of a minute are its last counter minus the last counter before it.
+`max - min` inside the window misses the increment between `hh:mm:59` and `hh:mm+1:00`; the job therefore also
+places every LABELER reading one second later as the "previous" reading, so the window holds the reading just before
+it. A stop costs availability, a silent jam or slow running costs performance.
+
+```bash
+make sim SCENARIO=production                          # in another terminal
+make job JOB=br1_oee RUN_MODE=stream
+make check TABLE=oee_by_line
+```
+
+## 9. BR5 Defective Bottles
+
+`Br5Defects` reads `qc-results` and writes one-minute per-line counts, rates and counts by defect
 type to `defect_rate`, individual failed inspections to `defective_bottles`, and `DEFECT_RATE_HIGH` rows to `alerts`
 when the current rate is **greater than** `DEFECT_RATE_THRESHOLD` (default 0.05). All three tables already exist
 in `cassandra/tables.cql`. A rate exactly equal to the threshold does not produce an alert.
@@ -120,5 +165,5 @@ make check TABLE=alerts
 
 For a run that drains available events and exits, use `make job JOB=br5_defects RUN_MODE=batch` instead.
 `make sample` only publishes `sensor-readings` and cannot exercise BR5. Run transform checks with
-`python -m unittest discover -s spark/tests -p test_br5_defects.py` in an environment with PySpark and Java.
+`make test` (or `mvn -B -pl spark -am test` with JDK 17 and Maven).
 The QA page and its screenshot depend on the app skeleton (issue #22) and are not supplied by this Spark job.

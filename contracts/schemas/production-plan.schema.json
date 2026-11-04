@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "production-plan",
+  "description": "Planned output of one line in one shift. A later record for the same (shift_date, shift, line) replaces the earlier one; target_bottles 0 cancels it. Kafka key: line (1 partition). Producer: simulator supply generator (#24).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["ts", "seq_no", "shift_date", "shift", "line", "product", "target_bottles"],
+  "properties": {
+    "ts": {
+      "description": "Event time: ISO-8601 with milliseconds and the plant offset (+07:00).",
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}(Z|[+-][0-9]{2}:[0-9]{2})$"
+    },
+    "seq_no": {"description": "1, 2, 3, ... per Kafka key (line).", "type": "integer", "minimum": 1},
+    "shift_date": {"description": "yyyy-MM-dd in plant time.", "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"},
+    "shift": {"description": "A 00-08, B 08-16, C 16-24 plant time.", "enum": ["A", "B", "C"]},
+    "line": {"type": "string", "pattern": "^L[0-9]+$"},
+    "product": {"type": "string", "pattern": "^[A-Z0-9_]+$"},
+    "target_bottles": {"type": "integer", "minimum": 0}
+  }
+}

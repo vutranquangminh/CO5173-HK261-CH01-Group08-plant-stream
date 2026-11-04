@@ -1,0 +1,13 @@
+# Normal operation: random stops only (MTBF 2 h, MTTR about 1 min per machine). Runs until Ctrl+C.
+#   make sim SCENARIO=normal
+name: normal
+description: Normal operation of 3 lines with random stops.
+seconds: 0
+plant:
+  lines: 3
+  rated_speed: 10
+  speed: 0.95
+  random_stops: true
+  mtbf_seconds: 7200
+  mttr_seconds: 60
+events: []
