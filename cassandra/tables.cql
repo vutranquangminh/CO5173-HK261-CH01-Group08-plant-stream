@@ -7,7 +7,7 @@
 --     to measure end-to-end latency = write_ts - last_event_ts.
 --   * Spark upserts by primary key, so replaying a micro-batch never creates duplicate rows.
 
--- Template (spark/jobs/template_job.py): per-minute sensor averages per machine
+-- Template (TemplateJob, job template_job): per-minute sensor averages per machine
 CREATE TABLE IF NOT EXISTS sensor_minute (
   machine_id    text,
   day           date,
@@ -25,14 +25,17 @@ CREATE TABLE IF NOT EXISTS sensor_minute (
   PRIMARY KEY ((machine_id, day), minute_ts)
 ) WITH CLUSTERING ORDER BY (minute_ts DESC);
 
--- BR1 Live OEE per line (TV1)
+-- BR1 Live OEE per line (job br1_oee). planned_seconds is 60 for a complete minute, fewer for the current one;
+-- qc_total = 0 means no inspection arrived yet and quality is taken as 1.
 CREATE TABLE IF NOT EXISTS oee_by_line (
-  line          text,
-  day           date,
-  minute_ts     timestamp,
-  run_seconds   int,
-  bottles_total bigint,
-  bottles_ok    bigint,
+  line            text,
+  day             date,
+  minute_ts       timestamp,
+  planned_seconds int,
+  run_seconds     int,
+  bottles_total   bigint,      -- bottles that left the line (LABELER counter)
+  bottles_ok      bigint,      -- inspected OK in qc-results
+  qc_total        bigint,      -- inspected in qc-results
   availability  double,
   performance   double,
   quality       double,
@@ -57,7 +60,7 @@ CREATE TABLE IF NOT EXISTS alerts (
   PRIMARY KEY ((target, day), ts, kind)
 ) WITH CLUSTERING ORDER BY (ts DESC, kind ASC);
 
--- BR3 Machine health score (TV2)
+-- BR3 Machine health score
 CREATE TABLE IF NOT EXISTS machine_health (
   machine_id    text,
   day           date,
@@ -95,7 +98,7 @@ CREATE TABLE IF NOT EXISTS maintenance_log (
   PRIMARY KEY ((machine_id), maint_ts)
 ) WITH CLUSTERING ORDER BY (maint_ts DESC);
 
--- BR4 Risk-based repair plan (TV2). Latest plan of the day: WHERE day = ? LIMIT 12
+-- BR4 Risk-based repair plan. Latest plan of the day: WHERE day = ? LIMIT 12
 CREATE TABLE IF NOT EXISTS repair_plan (
   day              date,
   plan_ts          timestamp,
@@ -112,7 +115,7 @@ CREATE TABLE IF NOT EXISTS repair_plan (
   PRIMARY KEY ((day), plan_ts, rank)
 ) WITH CLUSTERING ORDER BY (plan_ts DESC, rank ASC);
 
--- BR5 Defect rate per line (TV3)
+-- BR5 Defect rate per line
 CREATE TABLE IF NOT EXISTS defect_rate (
   line            text,
   day             date,
@@ -126,7 +129,7 @@ CREATE TABLE IF NOT EXISTS defect_rate (
   PRIMARY KEY ((line, day), minute_ts)
 ) WITH CLUSTERING ORDER BY (minute_ts DESC);
 
--- BR5 Defective bottles (TV3)
+-- BR5 Defective bottles
 CREATE TABLE IF NOT EXISTS defective_bottles (
   line      text,
   day       date,
@@ -139,7 +142,7 @@ CREATE TABLE IF NOT EXISTS defective_bottles (
   PRIMARY KEY ((line, day), ts, bottle_id)
 ) WITH CLUSTERING ORDER BY (ts DESC, bottle_id ASC);
 
--- BR6 Batch traceability (TV3): lookup by batch_id
+-- BR6 Batch traceability: lookup by batch_id
 CREATE TABLE IF NOT EXISTS batch_trace (
   batch_id      text PRIMARY KEY,
   line          text,
@@ -158,7 +161,7 @@ CREATE TABLE IF NOT EXISTS batch_trace (
   write_ts      timestamp
 );
 
--- BR7 Current inventory per material (TV4)
+-- BR7 Current inventory per material
 CREATE TABLE IF NOT EXISTS inventory_now (
   material         text PRIMARY KEY,
   qty_on_hand      double,
@@ -171,7 +174,7 @@ CREATE TABLE IF NOT EXISTS inventory_now (
   write_ts         timestamp
 );
 
--- BR8 Consumption forecast (TV4)
+-- BR8 Consumption forecast
 CREATE TABLE IF NOT EXISTS material_forecast (
   material       text,
   forecast_date  date,
