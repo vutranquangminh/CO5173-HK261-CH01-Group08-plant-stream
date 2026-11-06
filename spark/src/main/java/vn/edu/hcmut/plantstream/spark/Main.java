@@ -4,6 +4,7 @@ import java.util.Map;
 import java.util.TreeSet;
 import java.util.function.Supplier;
 import vn.edu.hcmut.plantstream.spark.jobs.Br1Oee;
+import vn.edu.hcmut.plantstream.spark.jobs.Br2StopAlerts;
 import vn.edu.hcmut.plantstream.spark.jobs.CorrectnessCheck;
 import vn.edu.hcmut.plantstream.spark.jobs.RawToParquet;
 import vn.edu.hcmut.plantstream.spark.jobs.SeedPrepare;
@@ -17,6 +18,7 @@ public final class Main {
       Map.entry(RawToParquet.NAME, RawToParquet::new),
       Map.entry(SeedPrepare.NAME, SeedPrepare::new),
       Map.entry(Br1Oee.NAME, Br1Oee::new),
+      Map.entry(Br2StopAlerts.NAME, Br2StopAlerts::new),
       Map.entry(CorrectnessCheck.NAME, CorrectnessCheck::new));
 
   private Main() {}
