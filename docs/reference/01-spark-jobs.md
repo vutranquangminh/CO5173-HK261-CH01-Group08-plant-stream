@@ -147,3 +147,27 @@ make sim SCENARIO=production                          # in another terminal
 make job JOB=br1_oee RUN_MODE=stream
 make check TABLE=oee_by_line
 ```
+
+## 9. BR2 Machine Stop Alerts (`br2_stop_alerts`)
+
+`Br2StopAlerts` groups `sensor-readings` by line and keeps one state machine per line with
+`flatMapGroupsWithState` (append mode), writing the shared `alerts` table as soon as the micro-batch of the reading
+runs:
+
+| `kind`           | Raised when                                                                        | `severity` | `target`   | `value`         |
+| ---------------- | ---------------------------------------------------------------------------------- | ---------- | ---------- | --------------- |
+| `MACHINE_STOP`   | A machine goes from RUN to STOP                                                    | WARN       | machine_id | -               |
+| `MACHINE_RESUME` | It runs again                                                                      | INFO       | machine_id | seconds stopped |
+| `LINE_STALL`     | Every machine reports RUN but the LABELER counter is still for more than `STALL_SECONDS` (10) | CRITICAL | line | seconds still |
+
+The state is per line because the line is a series: when one machine stops, the others report RUN with a still
+counter, and only the line view knows that this is not a stall. Readings are applied in event-time order and a
+reading not newer than the last one of its machine is skipped, so a replayed micro-batch raises nothing twice (and
+the upsert by `(target, day, ts, kind)` would absorb it anyway). Alert `ts` is the event time of the reading, so
+`write_ts - ts` is the alert latency; run the job with a 1-second trigger for the 5-second target:
+
+```bash
+make sim SCENARIO=production                          # in another terminal
+make job JOB=br2_stop_alerts RUN_MODE=stream TRIGGER_SECONDS=1
+make check TABLE=alerts
+```
