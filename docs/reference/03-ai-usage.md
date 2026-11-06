@@ -26,6 +26,7 @@ Add a row whenever an AI tool produces something that ends up in the repo, the r
 | 2026-11-02 | Trịnh Hoàng Anh  | Claude Code (Anthropic, Claude Opus 5.5) | BR1 Live OEE job (#5): `Br1Oee`, its unit and streaming tests, `oee_by_line` columns `planned_seconds` and `qc_total`, reference section | OEE definitions from the team plan; owner reviews the formulas and runs the job on simulator data before the PR is marked ready |
 | 2026-11-02 | Trịnh Hoàng Anh  | Claude Code (Anthropic, Claude Opus 5.5) | BR2 machine stop alerts job (#6): `Br2StopAlerts`, its unit and streaming tests, reference section | Stop rules from the team plan; owner reviews the rules and runs the job on the production scenario before the PR is marked ready |
 | 2026-11-02 | Trịnh Hoàng Anh  | Claude Code (Anthropic, Claude Opus 5.5) | Correctness check (#7): `CorrectnessCheck` job with BR1/BR2 oracles, `eval/correctness.sh` restart run, tests, results in `eval/results/` | Criteria from the team plan and the #32 evaluation plan; runs A and B executed on Docker; owner reviews the method before citing the results in the report |
+| 2026-11-02 | Trịnh Hoàng Anh  | Claude Code (Anthropic, Claude Opus 5.5) | Notes for report sections 1-2 and the member 1 slides and demo (#8): outlines, tables, measured numbers; no report text | Report and slide text written by the owner from these notes; numbers from `make seed`, the contract samples and the #7 runs |
 
 ## 2. Citing It in the Report
 
