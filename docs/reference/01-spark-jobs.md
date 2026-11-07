@@ -61,7 +61,11 @@ For IDE work, install JDK 17 and Maven 3.9 and run `mvn -B verify` at the root.
 | `CHECKPOINT_ROOT`  | `./checkpoints`    | Checkpoints live at `<root>/<keyspace>/<job>/<sink>`                            |
 | `PARQUET_ROOT`     | `./data/raw`       | Raw Parquet directory                                                           |
 
-`make job` passes `RUN_MODE` and `KEYSPACE` through; it defaults to `RUN_MODE=batch`.
+`make job` passes `RUN_MODE`, `KEYSPACE` and `TRIGGER_SECONDS` through; it defaults to `RUN_MODE=batch`, for
+example `make job JOB=<job> RUN_MODE=stream TRIGGER_SECONDS=1` for a 1-second micro-batch.
+
+`make down` keeps the Kafka log, Cassandra data and checkpoints together, so a restarted stream job resumes from its
+offsets. `make clean` deletes all three; never delete only one of them.
 
 ## 4. Solutions A and B
 
@@ -115,7 +119,57 @@ plus `kafka_ts`, `partition` and `offset`. Read it back in any Spark job:
 Dataset<Row> day = spark.read().parquet(Config.PARQUET_ROOT + "/sensor-readings").where("dt = '2026-10-28'");
 ```
 
-## 8. Job Catalog
+## 8. BR1 Live OEE (`br1_oee`)
+
+`Br1Oee` unions `sensor-readings` and `qc-results` into one stream and aggregates it once per line and 1-minute
+window (update mode), writing `oee_by_line`:
+
+| Column            | Definition                                                                              |
+| ----------------- | --------------------------------------------------------------------------------------- |
+| `planned_seconds` | Seconds with readings in the minute: 60 for a complete minute, fewer for the current one |
+| `run_seconds`     | Planned seconds minus the seconds in which any machine of the line is in STOP          |
+| `bottles_total`   | Bottles that left the line (LABELER counter) in the minute                              |
+| `availability`    | `run_seconds / planned_seconds`                                                         |
+| `performance`     | `bottles_total / (RATED_SPEED x run_seconds)`, `RATED_SPEED` 10 bottles/s by default    |
+| `quality`         | `bottles_ok / qc_total` from `qc-results`; 1 while `qc_total = 0`                       |
+| `oee`             | `availability x performance x quality`                                                  |
+
+`bottle_count` is cumulative, so the bottles of a minute are its last counter minus the last counter before it.
+`max - min` inside the window misses the increment between `hh:mm:59` and `hh:mm+1:00`; the job therefore also
+places every LABELER reading one second later as the "previous" reading, so the window holds the reading just before
+it. A stop costs availability, a silent jam or slow running costs performance.
+
+```bash
+make sim SCENARIO=production                          # in another terminal
+make job JOB=br1_oee RUN_MODE=stream
+make check TABLE=oee_by_line
+```
+
+## 9. BR2 Machine Stop Alerts (`br2_stop_alerts`)
+
+`Br2StopAlerts` groups `sensor-readings` by line and keeps one state machine per line with
+`flatMapGroupsWithState` (append mode), writing the shared `alerts` table as soon as the micro-batch of the reading
+runs:
+
+| `kind`           | Raised when                                                                        | `severity` | `target`   | `value`         |
+| ---------------- | ---------------------------------------------------------------------------------- | ---------- | ---------- | --------------- |
+| `MACHINE_STOP`   | A machine goes from RUN to STOP                                                    | WARN       | machine_id | -               |
+| `MACHINE_RESUME` | It runs again                                                                      | INFO       | machine_id | seconds stopped |
+| `LINE_STALL`     | Every machine reports RUN but the LABELER counter is still for more than `STALL_SECONDS` (10) | CRITICAL | line | seconds still |
+
+The state is per line because the line is a series: when one machine stops, the others report RUN with a still
+counter, and only the line view knows that this is not a stall. Readings are applied in event-time order and a
+reading not newer than the last one of its machine is skipped, so a replayed micro-batch raises nothing twice (and
+the upsert by `(target, day, ts, kind)` would absorb it anyway). Alert `ts` is the event time of the reading, so
+`write_ts - ts` is the alert latency; run the job with a 1-second trigger for the 5-second target:
+
+```bash
+make sim SCENARIO=production                          # in another terminal
+make job JOB=br2_stop_alerts RUN_MODE=stream TRIGGER_SECONDS=1
+make check TABLE=alerts
+```
+
+## 10. Job Catalog
 
 | Job (`make job JOB=`) | Class                | Mode            | Reads                                     | Writes             |
 | --------------------- | -------------------- | --------------- | ----------------------------------------- | ------------------ |
