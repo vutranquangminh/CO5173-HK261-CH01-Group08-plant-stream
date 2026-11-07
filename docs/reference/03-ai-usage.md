@@ -1,6 +1,6 @@
 # AI Usage
 
-**Document version:** 1.5
+**Document version:** 1.8
 
 **Last updated:** 2026-10-29
 
@@ -22,6 +22,9 @@ Add a row whenever an AI tool produces something that ends up in the repo, the r
 | 2026-10-29 | @vutranquangminh | Claude Code (Anthropic, Claude Opus 5.5) | BR3 in Java: `Br3Baseline`, `Br3MachineHealth`, unit tests, degrading-machine option of the sample producer | Same logic as the reviewed Python version; validated with unit tests and a Docker run |
 | 2026-10-29 | @vutranquangminh | Claude Code (Anthropic, Claude Opus 5.5) | BR4 in Java: `Br4MaintenanceLog`, `Br4RepairPlan`, unit tests | Same logic as the reviewed Python version; validated with unit tests and a Docker run |
 | 2026-10-29 | @vutranquangminh | Claude Code (Anthropic, Claude Opus 5.5) | Getting started guide, architecture overview, delivery plan, milestone and issue schedule for the 7 Nov team deadline | Deadline and roles set by the team |
+| 2026-10-29 | @vutranquangminh | Claude Code (Anthropic, Claude Opus 5.5) | Gold layer: `GoldDaily` star schema job and unit tests | Validated with unit tests and a run on the raw Parquet |
+| 2026-10-29 | @vutranquangminh | Claude Code (Anthropic, Claude Opus 5.5) | `make demo-maintenance` scenario and the BR3/BR4 recording plan | Validated by running the scenario |
+| 2026-10-29 | @vutranquangminh | Claude Code (Anthropic, Claude Opus 5.5) | Section 3 notes: outline, figures, worked examples, measured numbers (not report text) | Prose of section 3 written by @vutranquangminh |
 | 2026-11-02 | Trịnh Hoàng Anh  | Claude Code (Anthropic, Claude Opus 5.5) | LF line endings for container-mounted files (`.gitattributes`), persistent Kafka log volume, `TRIGGER_SECONDS` passthrough | Problem found on a Windows checkout; owner runs `make up`, `make down`, `make up` before the PR is marked ready |
 | 2026-11-02 | Trịnh Hoàng Anh  | Claude Code (Anthropic, Claude Opus 5.5) | Simulator module (#3): plant model, plugin interface, `sensor-readings` generator, YAML scenarios, state file, manifest, unit tests, `make sim` | Plant model, scenarios and plugin seam from the team plan and the #15/#24 branches; owner reviews the code and runs `make test` and `make sim` before the PR is marked ready |
 | 2026-11-02 | Trịnh Hoàng Anh  | Claude Code (Anthropic, Claude Opus 5.5) | Topic contracts (#4): JSON Schemas of the five topics, `make samples` with example qc/mes/erp/plan records, `ContractTest`, `SchemasContractTest`, contract README | Field list from `Schemas.java` and the #15/#24 branches; owner reviews the schemas with the generator owners before the PR is marked ready |
