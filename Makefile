@@ -9,6 +9,7 @@ RUN_MODE ?= batch
 KEYSPACE ?= plant
 TABLE    ?= sensor_minute
 DURATION ?= 90
+SAMPLE_ARGS ?=
 SCENARIO ?= normal
 SIM_ARGS ?=
 
@@ -28,8 +29,8 @@ build: ## Build the Java modules (Maven in Docker)
 test: ## Build and run the unit tests
 	$(COMPOSE) run --rm maven verify
 
-sample: build ## Publish DURATION seconds of fake sensor-readings
-	$(COMPOSE) run --rm producer --seconds $(DURATION)
+sample: build ## Publish DURATION seconds of fake sensor-readings (SAMPLE_ARGS="--degrade L1-CAPPER")
+	$(COMPOSE) run --rm producer --seconds $(DURATION) $(SAMPLE_ARGS)
 
 sim: build ## Run scenario SCENARIO of simulator/scenarios/ in real time (SIM_ARGS="--seconds 120 --lines 12")
 	$(COMPOSE) run --rm simulator --scenario simulator/scenarios/$(SCENARIO).yaml $(SIM_ARGS)
