@@ -26,6 +26,11 @@ services:
       KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
       KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
       KAFKA_LOG_RETENTION_HOURS: 168
+      KAFKA_LOG_DIRS: /var/lib/kafka/data
+    # The log survives `make down`: Spark checkpoints and Cassandra keep their state across a restart, so the
+    # Kafka offsets they point to must still exist. `make clean` deletes all three together.
+    volumes:
+      - kafka-data:/var/lib/kafka/data
     healthcheck:
       test: ["CMD-SHELL", "/opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --list >/dev/null 2>&1"]
       interval: 10s
@@ -91,6 +96,21 @@ services:
       - .:/opt/app:ro
     entrypoint: ["java", "-jar", "/opt/app/tools/target/plant-stream-tools.jar", "--bootstrap", "kafka:29092"]
 
+  # Plant simulator (#3): every contract topic from one clock. Run on demand: `make sim SCENARIO=<name>`.
+  # Writes its seq_no state and run manifests to data/simulator/.
+  simulator:
+    image: eclipse-temurin:17-jre
+    profiles: ["jobs"]
+    working_dir: /opt/app
+    depends_on:
+      kafka:
+        condition: service_healthy
+    environment:
+      PLANT_TZ: ${PLANT_TZ:-Asia/Ho_Chi_Minh}
+    volumes:
+      - .:/opt/app
+    entrypoint: ["java", "-jar", "/opt/app/simulator/target/plant-stream-simulator.jar", "--bootstrap", "kafka:29092"]
+
   # Runs a job on demand; not started by `up`.
   spark:
     image: spark:3.5.3-java17
@@ -107,15 +127,9 @@ services:
       CASSANDRA_HOST: cassandra
       KEYSPACE: ${KEYSPACE:-plant}
       RUN_MODE: ${RUN_MODE:-stream}
+      TRIGGER_SECONDS: ${TRIGGER_SECONDS:-5}
       CHECKPOINT_ROOT: /opt/app/checkpoints
       PARQUET_ROOT: /opt/app/data/raw
-      # Passed through from the host when set, e.g. `make job JOB=br3_baseline SEED_PATH=data/seed/seed.parquet`.
-      SEED_PATH:
-      HEALTH_K:
-      MAINT_PATH:
-      SLOPE_FULL:
-      MAINT_FULL_DAYS:
-      RISK_STOP:
     volumes:
       - .:/opt/app
       - ivy-cache:/root/.ivy2
@@ -124,6 +138,7 @@ services:
     entrypoint: ["bash", "/opt/app/spark/submit.sh"]
 
 volumes:
+  kafka-data:
   cassandra-data:
   ivy-cache:
   m2-cache:
