@@ -1,6 +1,6 @@
 # AI Usage
 
-**Document version:** 1.6
+**Document version:** 1.8
 
 **Last updated:** 2026-10-29
 
@@ -23,6 +23,8 @@ Add a row whenever an AI tool produces something that ends up in the repo, the r
 | 2026-10-29 | @vutranquangminh | Claude Code (Anthropic, Claude Opus 5.5) | BR4 in Java: `Br4MaintenanceLog`, `Br4RepairPlan`, unit tests | Same logic as the reviewed Python version; validated with unit tests and a Docker run |
 | 2026-10-29 | @vutranquangminh | Claude Code (Anthropic, Claude Opus 5.5) | Getting started guide, architecture overview, delivery plan, milestone and issue schedule for the 7 Nov team deadline | Deadline and roles set by the team |
 | 2026-10-29 | @vutranquangminh | Claude Code (Anthropic, Claude Opus 5.5) | Gold layer: `GoldDaily` star schema job and unit tests | Validated with unit tests and a run on the raw Parquet |
+| 2026-10-29 | @vutranquangminh | Claude Code (Anthropic, Claude Opus 5.5) | `make demo-maintenance` scenario and the BR3/BR4 recording plan | Validated by running the scenario |
+| 2026-10-29 | @vutranquangminh | Claude Code (Anthropic, Claude Opus 5.5) | Section 3 notes: outline, figures, worked examples, measured numbers (not report text) | Prose of section 3 written by @vutranquangminh |
 
 ## 2. Citing It in the Report
 
