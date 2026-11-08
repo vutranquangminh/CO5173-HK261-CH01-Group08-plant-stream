@@ -1,6 +1,8 @@
 # eval
 
 Evaluation of solutions A and B on the three criteria. Plan first, then measure (issue #32).
+The definitions, methods and proposed targets are in `docs/reference/04-evaluation-plan.md`.
+Team approval of the targets on the #32 PR is required before collecting measurements.
 
 | Script | Criterion | Owner | Issue |
 |---|---|---|---|
