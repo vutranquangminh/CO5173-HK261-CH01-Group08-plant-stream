@@ -130,6 +130,16 @@ services:
       TRIGGER_SECONDS: ${TRIGGER_SECONDS:-5}
       CHECKPOINT_ROOT: /opt/app/checkpoints
       PARQUET_ROOT: /opt/app/data/raw
+      # Passed through from the host when set, e.g. `make job JOB=br3_baseline SEED_PATH=data/seed/seed.parquet`.
+      SEED_PATH:
+      HEALTH_K:
+      MAINT_PATH:
+      SLOPE_FULL:
+      MAINT_FULL_DAYS:
+      RISK_STOP:
+      GOLD_FROM:
+      GOLD_TO:
+      RATED_SPEED:
     volumes:
       - .:/opt/app
       - ivy-cache:/root/.ivy2
