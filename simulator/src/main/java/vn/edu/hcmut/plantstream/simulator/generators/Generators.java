@@ -19,7 +19,7 @@ public final class Generators {
   private static Map<String, Function<Random, Generator>> all() {
     Map<String, Function<Random, Generator>> all = new LinkedHashMap<>();
     all.put("sensor", SensorGenerator::new); // sensor-readings, Trịnh Hoàng Anh (#3)
-    // all.put("quality", QualityGenerator::new); // qc-results, mes-batches, @banhca02 (#15)
+    all.put("quality", QualityGenerator::new); // qc-results, mes-batches, @banhca02 (#15)
     // all.put("supply", SupplyGenerator::new);   // erp-inventory, production-plan, @thien-nhat (#24)
     return Collections.unmodifiableMap(all);
   }

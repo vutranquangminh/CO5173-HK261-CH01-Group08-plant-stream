@@ -7,7 +7,7 @@ one clock drives the plant and every topic generator, one tick per simulated sec
 |---|---|---|
 | Core simulator, `sensor-readings`, YAML demo scenarios, plugin interface | Trịnh Hoàng Anh | #3 |
 | Seed processing (Azure PdM to `seed.parquet`) | Trịnh Hoàng Anh | #2 |
-| `qc-results` and `mes-batches` generators | @banhca02 | #15 |
+| `qc-results` and `mes-batches` generators | @banhca02 | #15 (Java `QualityGenerator`) |
 | `erp-inventory` and `production-plan` generators | @thien-nhat | #24 |
 
 ## 1. Run
@@ -70,7 +70,24 @@ events:
   - {at: 420, duration: 180, type: param, key: qc.defect_multiplier, value: 5}   # read by a generator
 ```
 
-## 4. Write a Generator (plugin)
+## 4. Quality and MES generator (#15)
+
+`generators/QualityGenerator.java` is registered alongside `sensor` in `Generators.java`.
+Each simulated second it inspects exactly the bottles that left each line (`bottlesThisTick`),
+so a stopped line emits no QC inspections. The same one-minute batch ID appears in the
+MES open/close records and every QC inspection. On minute boundaries the simulator flushes
+previous sensor/QC records before the MES close. The `demo` scenario multiplies the L2
+defect probability using `qc.defect_multiplier`; a separate `rising-defects` scenario name
+forces a visible L1 spike. To inspect records without Kafka:
+
+```bash
+docker compose -f docker-compose.dev.yml run --rm simulator --scenario simulator/scenarios/demo.yaml --seconds 125 --fast --state none --profile none --out-dir data/qc-demo
+```
+
+The older `simulator/quality.py` and `quality_fixture.py` remain as historical
+PySpark-era reference code; `make sim` runs the Java generator, not those files.
+
+## 5. Write a Generator (plugin)
 
 1. Add a class in `simulator/src/main/java/vn/edu/hcmut/plantstream/simulator/generators/` that implements
    `Generator`, with a constructor taking its own seeded `java.util.Random`:
