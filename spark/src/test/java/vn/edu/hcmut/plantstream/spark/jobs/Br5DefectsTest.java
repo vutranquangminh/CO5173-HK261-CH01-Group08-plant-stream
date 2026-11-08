@@ -3,7 +3,9 @@ package vn.edu.hcmut.plantstream.spark.jobs;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.sql.Timestamp;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import org.apache.spark.sql.Dataset;
 import org.apache.spark.sql.Row;
 import org.apache.spark.sql.RowFactory;
@@ -52,12 +54,28 @@ class Br5DefectsTest {
     Row alert = Br5Defects.alerts(Br5Defects.defectRates(qc)).first();
     assertEquals("DEFECT_RATE_HIGH", alert.getAs("kind"));
     assertEquals("L1", alert.getAs("target"));
+    assertEquals(Timestamp.valueOf("2026-11-02 10:00:00"), alert.getAs("ts"));
   }
 
   @Test
   void noDefectsMeansNoAlert() {
     Dataset<Row> ok = inspections().where("result = 'OK'");
+    Row rate = Br5Defects.defectRates(ok).first();
+    assertEquals(Map.of(), rate.getJavaMap(rate.fieldIndex("defects_by_type")));
     assertEquals(0, Br5Defects.defectiveBottles(ok).count());
     assertEquals(0, Br5Defects.alerts(Br5Defects.defectRates(ok)).count());
+  }
+
+  @Test
+  void rateExactlyAtThresholdDoesNotAlert() {
+    List<Row> rows = new ArrayList<>();
+    Timestamp ts = Timestamp.valueOf("2026-11-02 10:00:00");
+    for (int i = 0; i < 20; i++) {
+      rows.add(RowFactory.create(ts, "L1", (long) i, "b" + i, "batch",
+          i == 0 ? "CAP" : "OK", 0.9));
+    }
+    Dataset<Row> qc = spark.createDataFrame(rows, Schemas.QC_SCHEMA);
+    assertEquals(0.05, (Double) Br5Defects.defectRates(qc).first().getAs("defect_rate"));
+    assertEquals(0, Br5Defects.alerts(Br5Defects.defectRates(qc)).count());
   }
 }
