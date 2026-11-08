@@ -155,3 +155,16 @@ How the seed is built:
 
 Lines beyond the seed (`--lines 12`, `--lines 30`) reuse the machine of the same type on lines 1-3, one hour later
 per round.
+
+## Supply plugin (#24)
+
+`SupplyGenerator` is registered as `supply`: `--generators sensor,supply`. It uses
+the shared clock/sequence emitter, produces inventory snapshots every five minutes
+and seven days of shift plans, subtracts actual LABELER output, and checkpoints
+stock and receipt state alongside core simulator state. `erp.receipt_cut` disables
+receipts; `supply.shift_target` overrides planned bottles per eight-hour shift.
+Product is `WATER_500ML`, with the committed BOM of one BOTTLE/CAP/LABEL per bottle.
+
+`SupplyFixture` is a separate Java producer for controlled complete-day history;
+`tools/demo_supply.py` runs it for the supply web demo. It preserves the previous
+fixture event shapes and date-based identities. It is not a live core replacement.

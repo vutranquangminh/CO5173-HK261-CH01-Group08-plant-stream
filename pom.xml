@@ -10,11 +10,12 @@
   <packaging>pom</packaging>
   <name>plant-stream</name>
 
-  <!-- Each team surface is one module; add simulator, eval and app here as they land. -->
+  <!-- Pipeline modules and the read-only web backend share the Java 17 build. -->
   <modules>
     <module>spark</module>
     <module>tools</module>
     <module>simulator</module>
+    <module>app/backend</module>
   </modules>
 
   <properties>

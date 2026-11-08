@@ -39,6 +39,7 @@ public final class SupplyRegression implements Job {
   @Override public void run(SparkSession spark) throws Exception {
     String ks=Config.env("SUPPLY_TEST_KEYSPACE","");
     if(!ks.matches("supply_it_[a-f0-9]{12}")) throw new IllegalArgumentException("requires disposable SUPPLY_TEST_KEYSPACE");
+    Files.createDirectories(Path.of(Config.CHECKPOINT_ROOT));
     Path root=Files.createTempDirectory(Path.of(Config.CHECKPOINT_ROOT),"supply-regression-");
     List<SupplyJournal.Event> batch=new ArrayList<>();
     for(int day=0;day<8;day++) {

@@ -1,51 +1,27 @@
-# BR8 material forecast and hourly runner
+# BR8: material forecast (Java)
 
-Depends on #25's common calculations/journal and #24's BOM. Merge #24, then
-#25, then #26. The #26 branch currently includes the #25 commit so it can be
-tested independently before that dependency is merged.
+Entry point: `MaterialForecast`, registered as `material_forecast`.
 
 ```sh
-make job JOB=material_forecast RUN_MODE=batch KEYSPACE=plant
 make job JOB=material_forecast RUN_MODE=batch KEYSPACE=plant_b
-PYTHONPATH=spark python -m unittest common.test_material_forecast tools.test_supply_schedule -v
 python tools/supply_schedule.py --once
-python tools/supply_schedule.py --interval-seconds 3600 --keyspaces plant plant_b
 ```
 
-Initialize infrastructure and publish the generator fixtures first. The runner
-is a foreground hourly scheduler, separate from Spark's availableNow trigger.
-It runs keyspaces sequentially without overlapping its own passes, preserves
-offsets and reports failures. `--once` exits nonzero if either keyspace fails.
-Repeated mode retries on the next pass. Run one scheduler instance per repo;
-do not run another manual forecast job against its checkpoints. A service
-manager must supervise/restart it if an always-on schedule is needed. After an
-unclean crash, verify no runner remains before removing only the scheduler
-lock file. Keep journal and offset data.
+Uses the BR7 Java ingestion/journal and per-line executor calculations, with its
+own offsets for each keyspace. Seven complete plant days form MA7; the next three
+daily forecast quantities are that mean. Missing coverage remains null and an
+observed zero day is zero. Daily intervals include all 86,400 seconds. Only short
+bracketed (at most two seconds), same-product, non-reset daily boundaries can be
+interpolated; no future sample beyond the calculation clock is used.
 
-Each material uses the previous seven **complete local days**, excluding today,
-from representative LABELER counter deltas and the day's planned product/BOM.
-All known planned lines need boundary samples at 00:00:00 and 23:59:59. Missing
-days/lines are unknown, not zero; a complete observed zero-production day is a
-valid zero. Counter samples cannot prove that an unobserved reset never occurred.
-Synthetic boundary fixtures are controlled history, not production-quality
-evidence of sensor completeness. Late historical plan corrections are applied
-using the latest version known at calculation time.
+Reorder date is today if stock is at or below reserve. Otherwise it is today plus
+max(0, floor((stock-reserve)/MA7 - lead_time_days)). Unknown stock/history produces
+unknown reorder date; zero use above reserve has no reorder date.
 
-For [1000,1100,1200,1000,1300,1100,1000], MA7 = 1100 pieces/day. Forecasts for
-tomorrow and the following two days each equal that mean. Missing history
-writes three rows with null forecast/reorder fields to replace stale values.
-Unknown stock also gives an unknown reorder date. With positive consumption:
+Writes `material_forecast`, explicitly writing nulls to retract obsolete known
+values after corrections. The host's standard-library scheduler runs a batch
+pass in `plant` and `plant_b` each hour and prevents overlapping scheduler
+instances. Run continuously under a service manager when required.
 
-`order_days = max(0, floor((stock - reorder_point) / MA7 - lead_time_days))`
-
-Order today if stock is at/below the reserve; with zero consumption and stock
-above reserve there is no projected reorder date. This is an explicit reserve
-and lead-time policy, not machine learning. The demo 10000/2000/1100/2 case
-orders five days after the calculation date.
-
-The forecast job owns only `material_forecast`; it does not overwrite BR7
-inventory/alerts. Its input journal/checkpoint is separate from BR7 and from the
-other keyspace. A/B use identical formulas and fixtures; their trigger cadence
-must be coordinated with the group's overall comparison. The single-host,
-eight-day correction/driver-state limits from BR7 also apply. No throughput
-claim for this job follows from the separate Kafka-only load test.
+`python tools/check_supply_java.py` verifies real Spark/Cassandra replay,
+corrections and known-to-null-to-known behavior in a disposable keyspace.
