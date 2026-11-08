@@ -1,6 +1,6 @@
 # Documentation Index
 
-**Document version:** 1.0
+**Document version:** 1.1
 
 **Last updated:** 2026-10-29
 
@@ -22,9 +22,13 @@ report in `report/`. When prose conflicts with the code, verify the code, then c
 | Document                                                                         | Read when                                        |
 | -------------------------------------------------------------------------------- | ------------------------------------------------ |
 | [`onboarding/01-reviewable-delivery.md`](onboarding/01-reviewable-delivery.md)   | Before your first issue, branch or PR            |
+| [`onboarding/02-getting-started.md`](onboarding/02-getting-started.md)           | Setting up a machine; first `make demo`          |
+| [`onboarding/03-delivery-plan.md`](onboarding/03-delivery-plan.md)               | Checking owners, dates and dependencies          |
+| [`reference/00-architecture.md`](reference/00-architecture.md)                   | Understanding how the components fit together   |
 | [`reference/01-spark-jobs.md`](reference/01-spark-jobs.md)                       | Writing or running a Spark job                   |
 | [`reference/02-cassandra-data-model.md`](reference/02-cassandra-data-model.md)   | Adding or reading a Cassandra table              |
 | [`reference/03-ai-usage.md`](reference/03-ai-usage.md)                           | After using an AI tool; when writing references |
+| [`reference/04-evaluation-plan.md`](reference/04-evaluation-plan.md)             | Before correctness checks, benchmarks or A/B experiments |
 | [`course/README.md`](course/README.md)                                           | Checking requirements, rubric or deadlines       |
 
 Folder guides live next to the code: `contracts/`, `simulator/`, `app/`, `eval/`, `report/`.

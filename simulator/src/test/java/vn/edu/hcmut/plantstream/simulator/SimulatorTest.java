@@ -45,6 +45,7 @@ class SimulatorTest {
   void productionScenarioPublishesOneRecordPerMachinePerSecond(@TempDir Path dir) throws Exception {
     Scenario scenario = Scenario.load(Path.of("scenarios/production.yaml"));
     scenario.seconds = 120;
+    scenario.generators = List.of("sensor");
     Manifest manifest = runFast(scenario, dir, SimState.load("none"), START);
 
     List<JsonNode> records = read(dir.resolve("sensor-readings.jsonl"));
@@ -123,6 +124,7 @@ class SimulatorTest {
   void jsonlLimitKeepsTheFirstRecordsOfEachTopic(@TempDir Path dir) throws Exception {
     Scenario scenario = new Scenario();
     scenario.seconds = 100;
+    scenario.generators = List.of("sensor");
     Simulator simulator = new Simulator(scenario, ZONE);
     Manifest manifest;
     try (JsonlSink sink = new JsonlSink(dir, 1000)) {

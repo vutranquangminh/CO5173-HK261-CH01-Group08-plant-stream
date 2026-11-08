@@ -1,6 +1,6 @@
 # Spark Jobs
 
-**Document version:** 2.0
+**Document version:** 2.3
 
 **Last updated:** 2026-10-29
 
@@ -171,3 +171,121 @@ make sim SCENARIO=production                          # in another terminal
 make job JOB=br2_stop_alerts RUN_MODE=stream TRIGGER_SECONDS=1
 make check TABLE=alerts
 ```
+
+## 10. Job Catalog
+
+| Job (`make job JOB=`) | Class                | Mode            | Reads                                     | Writes             |
+| --------------------- | -------------------- | --------------- | ----------------------------------------- | ------------------ |
+| `template_job`        | `TemplateJob`        | stream or batch | `sensor-readings`                         | `sensor_minute`    |
+| `raw_to_parquet`      | `RawToParquet`       | stream or batch | the five topics                           | `data/raw/<topic>` |
+| `br3_baseline`        | `Br3Baseline`        | batch only      | `SEED_PATH` or `data/raw/sensor-readings` | `machine_baseline` |
+| `br3_machine_health`  | `Br3MachineHealth`   | stream or batch | `sensor-readings`, `machine_baseline`     | `machine_health`   |
+| `br4_maintenance_log` | `Br4MaintenanceLog`  | batch only      | `MAINT_PATH` (CSV or Parquet)             | `maintenance_log`  |
+| `br4_repair_plan`     | `Br4RepairPlan`      | batch, hourly   | `machine_health` (24 h), `maintenance_log` | `repair_plan`     |
+| `br5_defects`         | `Br5Defects`        | stream or batch | `qc-results` | `defect_rate`, `defective_bottles`, `alerts` |
+| `br6_batch_trace`     | `Br6BatchTrace`     | stream or batch | `mes-batches`, `qc-results`, `sensor-readings` | `batch_trace` |
+| `gold_daily`          | `GoldDaily`          | batch, daily    | `data/raw/<topic>` (Bronze)               | `data/gold/<table>` |
+
+BR3 from scratch, with a degrading machine to see the health fall:
+
+```bash
+make up
+make sample DURATION=120                                   # normal behavior
+make job JOB=raw_to_parquet
+make job JOB=br3_baseline                                  # or add SEED_PATH=data/seed/seed.parquet once the seed exists
+make sample DURATION=150 SAMPLE_ARGS="--degrade L1-CAPPER"
+make job JOB=br3_machine_health                            # HEALTH_K=<k> changes the slope of the score (default 10)
+make check TABLE=machine_health
+```
+
+`br3_baseline` runs once per keyspace (add `KEYSPACE=plant_b` for solution B). `br3_machine_health` reads the
+baseline at start; restart it after rebuilding the baseline.
+
+BR4 on top of BR3 data:
+
+```bash
+make job JOB=br4_maintenance_log MAINT_PATH=data/seed/maintenance.csv   # machine_id,maint_ts,component,note
+make job JOB=br4_repair_plan                                             # hourly in the demo stack (#1)
+make check TABLE=repair_plan
+```
+
+`risk = 0.5 x (100 - health_now) / 100 + 0.3 x min(1, max(0, -slope) / SLOPE_FULL) + 0.2 x min(1, days_since_maint /
+MAINT_FULL_DAYS)`, with the maintenance term at 0.5 when a machine has no record. Machines with `risk >= RISK_STOP`
+get the next shift change (06:00, 14:00, 22:00 plant time) as `next_stop_ts`. Defaults: `SLOPE_FULL=10` points per
+hour, `MAINT_FULL_DAYS=90`, `RISK_STOP=0.4`.
+
+The slope is meant for 24 hours of history. With only minutes of data, sampling noise gives slopes of 10-20 points
+per hour and pushes normal machines over the threshold; for short demos run with `SLOPE_FULL=50`.
+
+## 11. BR5 Defective Bottles
+
+The Java job `Br5Defects` reads `qc-results` and writes one-minute per-line counts, rates and counts by defect
+type to `defect_rate`, individual failed inspections to `defective_bottles`, and `DEFECT_RATE_HIGH` rows to `alerts`
+when the current rate is **greater than** `DEFECT_RATE_THRESHOLD` (default 0.05). All three tables already exist
+in `cassandra/tables.cql`. A rate exactly equal to the threshold does not produce an alert.
+
+```bash
+make up
+make sim SCENARIO=demo # run in another terminal; the Java quality generator publishes qc-results
+make job JOB=br5_defects RUN_MODE=stream
+# In another terminal, after QC records have arrived:
+make check TABLE=defect_rate
+make check TABLE=defective_bottles
+make check TABLE=alerts
+```
+
+For a run that drains available events and exits, use `make job JOB=br5_defects RUN_MODE=batch` instead.
+`make sample` only publishes `sensor-readings` and cannot exercise BR5. Run Java unit tests with
+`docker compose -f docker-compose.dev.yml run --rm maven -pl spark -am test`.
+The QA page and its screenshot depend on the app skeleton (issue #22) and are not supplied by this Spark job.
+
+## 12. BR6 Completed Batch Trace (`br6_batch_trace`)
+
+The Java job `Br6BatchTrace` listens to completed `mes-batches` events. For each completed
+MES micro-batch it reads bounded `qc-results` and `sensor-readings` snapshots, joins by
+batch ID, line and the half-open `[start_ts, end_ts)` interval, then upserts `batch_trace`.
+Lots, total/defective inspected bottles, signal averages and the machine with highest
+mean vibration are stored per batch. The simulator flushes preceding QC and sensor
+events before publishing the MES close. Late arrivals after that close do not by
+themselves trigger a recomputation. Bounded snapshots still scan Kafka retention on
+each completion; use a persisted indexed source for high-volume benchmarks.
+
+```bash
+make up
+make sim SCENARIO=demo # in another terminal; run beyond the first batch boundary
+make job JOB=br6_batch_trace RUN_MODE=batch
+make check TABLE=batch_trace
+```
+
+`make demo` only runs `template_job`; it does not launch BR6.
+
+## 13. Gold Layer
+
+`gold_daily` turns the raw Parquet (Bronze) into a daily star schema under `data/gold/` (Parquet). Dimensions are
+rewritten on every run; facts are partitioned by `date`, and a run replaces only the dates in its range, so
+re-running is safe.
+
+```mermaid
+erDiagram
+  dim_date ||--o{ fact_machine_daily : date
+  dim_date ||--o{ fact_line_daily : date
+  dim_date ||--o{ fact_material_daily : date
+  dim_machine ||--o{ fact_machine_daily : machine_id
+  dim_material ||--o{ fact_material_daily : material
+  dim_machine { string machine_id string line string machine_type double rated_line_speed }
+  dim_material { string material int lead_time_days double reorder_point }
+  dim_date { date date string weekday int week boolean is_weekend }
+  fact_machine_daily { date date string machine_id long readings long run_seconds long stops long bottles double vibration_avg }
+  fact_line_daily { date date string line double run_share long bottles_total long bottles_ok double defect_rate }
+  fact_material_daily { date date string material double on_hand_start double received double on_hand_end double consumed }
+```
+
+```bash
+make job JOB=gold_daily                                         # all dates in data/raw
+make job JOB=gold_daily GOLD_FROM=2026-10-29 GOLD_TO=2026-10-29  # rebuild one day
+```
+
+Bottles per machine are the sum of counter increases; quality columns of `fact_line_daily` stay empty until
+`qc-results` arrives (#15). Material consumption balances the `erp-inventory` snapshots:
+`consumed = on_hand_start + received - on_hand_end`, where `on_hand_start` is the first snapshot's stock before its
+receipt. BR8 (#26) reads `fact_material_daily`.
