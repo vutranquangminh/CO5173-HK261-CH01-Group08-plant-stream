@@ -1,0 +1,4 @@
+# Optional runtime replacement for the normal demo; --no-build uses a source-matched local image.
+services:
+  backend:
+    image: ${API_CHECK_BACKEND_IMAGE:?Set API_CHECK_BACKEND_IMAGE to a locally built backend image}

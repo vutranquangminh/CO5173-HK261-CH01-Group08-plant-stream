@@ -26,7 +26,7 @@ mvn spring-boot:run -Dspring-boot.run.profiles=dev
 PowerShell (select a JDK 17 installed on your machine):
 
 ```powershell
-$env:JAVA_HOME = 'C:\Program Files (x86)\BellSoft\LibericaJDK-21'
+$env:JAVA_HOME = 'C:\path\to\your\jdk-17'
 mvn -version
 mvn -B -ntp test
 mvn spring-boot:run '-Dspring-boot.run.profiles=dev'

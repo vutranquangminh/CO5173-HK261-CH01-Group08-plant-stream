@@ -1,0 +1,5 @@
+# Optional offline check: run Maven package first, then reuse a locally built Java 17 backend runtime.
+# The replacement jar contains the current source and dependencies.
+ARG BACKEND_RUNTIME
+FROM ${BACKEND_RUNTIME}
+COPY app/backend/target/plant-stream-backend-0.1.0-SNAPSHOT.jar /app/app.jar

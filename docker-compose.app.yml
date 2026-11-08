@@ -10,7 +10,7 @@ services:
       CASSANDRA_PORT: 9042
       CASSANDRA_LOCAL_DATACENTER: datacenter1
     ports:
-      - "8081:8080"
+      - "${BACKEND_PORT:-8081}:8080"
     depends_on:
       cassandra:
         condition: service_healthy

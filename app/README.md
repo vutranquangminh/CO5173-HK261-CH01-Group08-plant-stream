@@ -20,6 +20,10 @@ runs BR7/BR8 in both `plant` and `plant_b`, and starts Spring and Angular.
 
 Open **http://127.0.0.1:8088/supply**, select the day printed by the command and
 use Spring API as the source. Backend health: http://127.0.0.1:8081/actuator/health.
+The direct backend host port can be selected with `BACKEND_PORT` (default 8081).
+For example, in PowerShell set `$env:BACKEND_PORT='18081'` before starting the
+demo if the default host port is unavailable. Nginx continues to reach the
+backend internally on port 8080; the web URL stays on 8088.
 For a fixed repeatable date:
 
 ```sh
@@ -39,6 +43,9 @@ results of the jobs owned by other members; starting those jobs and validating
 BR1-BR6 are separate from this supply demo.
 
 ## Build and checks
+
+For live request matrices, invalid-input cases and concurrent HTTP load, see
+[`tools/api_checks/README.md`](../tools/api_checks/README.md).
 
 ```sh
 docker compose -f docker-compose.dev.yml run --rm --no-deps maven verify
