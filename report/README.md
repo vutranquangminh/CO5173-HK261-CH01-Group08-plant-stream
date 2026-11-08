@@ -1,6 +1,6 @@
 # report
 
-Due **Fri 13 Nov 2026**. One file per section, written by the section owner and merged through PRs;
+Team deadline **Sat 7 Nov 2026** (drafts by Fri 6 Nov); official submission Fri 13 Nov 2026. One file per section, written by the section owner and merged through PRs;
 @thien-nhat assembles the final PDF (issue #28).
 
 | Section | Owner | Issue |
