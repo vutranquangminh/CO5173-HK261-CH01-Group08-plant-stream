@@ -130,8 +130,8 @@ files are in `data/seed/azure-pdm/` and no profile exists yet, then starts in th
 | `demo-batch`   | Batch jobs on a schedule (`spark/schedule.sh`): `DEMO_ONCE_JOBS` at the start, `DEMO_HOURLY_JOBS`, `DEMO_DAILY_JOBS` |
 | `backend`, `frontend` | The web app, once `docker-compose.app.yml` is in the repository (#22)                 |
 
-The job lists name jobs that are not merged yet (`br3_baseline`, `br4_repair_plan`, `gold_daily`, ...); missing ones
-are skipped with a log line, so each job joins the demo when its PR is merged. Add a new streaming job to the default
+A listed job that is not in the jar is skipped with a log line, so a job joins the demo as soon as its PR is merged
+and listed. Add a new streaming job to the default
 of `DEMO_STREAM_JOBS` in `docker-compose.dev.yml` in your BR's PR. Measured on Windows 11, Docker Desktop with 5 GB:
 the first OEE rows less than 30 s after `make demo` returns; Spark 1.1 GB, Cassandra 1.5 GB, Kafka 0.4 GB,
 simulator 0.2 GB.
