@@ -25,6 +25,7 @@ public final class SimState {
     public long nextEpochSecond;
     public TreeMap<String, Long> seq = new TreeMap<>();
     public TreeMap<String, Long> counters = new TreeMap<>();
+    public TreeMap<String, java.util.Map<String, Double>> plugins = new TreeMap<>();
   }
 
   private final Path path;
@@ -67,6 +68,14 @@ public final class SimState {
         machine.restoreCounter(count);
       }
     }
+  }
+
+  void restorePlugins(java.util.Map<String, Generator> generators) {
+    generators.forEach((name, generator) -> generator.restore(data.plugins.getOrDefault(name, java.util.Map.of())));
+  }
+
+  void checkpointPlugins(java.util.Map<String, Generator> generators) {
+    generators.forEach((name, generator) -> data.plugins.put(name, new TreeMap<>(generator.checkpoint())));
   }
 
   /** Records the plant counters and the next second, then writes the file atomically. */
