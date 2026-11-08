@@ -1,6 +1,6 @@
 # Reviewable Delivery Workflow
 
-**Document version:** 1.0
+**Document version:** 1.1
 
 **Last updated:** 2026-10-29
 
@@ -68,8 +68,8 @@ Examples:
 
 ```text
 plant-stream/vutranquangminh/feat/12-machine-health-score
-plant-stream/thien-nhat/feat/16-defect-detection
-plant-stream/banhca02/docs/28-final-report
+plant-stream/banhca02/feat/16-defect-detection
+plant-stream/thien-nhat/docs/28-final-report
 ```
 
 Work types: `feat`, `bugfix`, `docs`, `chore`, `refactor`, `test`, `infra`. One issue, one branch, one PR.

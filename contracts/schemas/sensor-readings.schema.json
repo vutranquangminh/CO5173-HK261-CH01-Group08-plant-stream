@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "sensor-readings",
+  "description": "One reading per machine per second. Kafka key: machine_id (12 partitions, ordered per machine). Producer: simulator sensor generator (#3).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["ts", "seq_no", "line", "machine_id", "state", "bottle_count", "vibration", "temp", "pressure", "current"],
+  "properties": {
+    "ts": {
+      "description": "Event time: ISO-8601 with milliseconds and the plant offset (+07:00).",
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}(Z|[+-][0-9]{2}:[0-9]{2})$"
+    },
+    "seq_no": {
+      "description": "1, 2, 3, ... per Kafka key (machine_id), continued across simulator restarts.",
+      "type": "integer",
+      "minimum": 1
+    },
+    "line": {"type": "string", "pattern": "^L[0-9]+$"},
+    "machine_id": {"type": "string", "pattern": "^L[0-9]+-(MIXER|FILLER|CAPPER|LABELER)$"},
+    "state": {"enum": ["RUN", "STOP"]},
+    "bottle_count": {
+      "description": "Cumulative bottles handled by the machine; never decreases. Per-minute bottles are differences of it.",
+      "type": "integer",
+      "minimum": 0
+    },
+    "vibration": {"description": "mm/s RMS", "type": "number", "minimum": 0},
+    "temp": {"description": "degrees Celsius", "type": "number"},
+    "pressure": {"description": "bar (fill pressure on the FILLER)", "type": "number", "minimum": 0},
+    "current": {"description": "motor current, A", "type": "number", "minimum": 0}
+  }
+}

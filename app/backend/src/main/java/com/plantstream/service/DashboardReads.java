@@ -24,7 +24,7 @@ public class DashboardReads {
     }
     public RepairPlan repairPlan(Solution solution, LocalDate day, Instant planTs) {
         var rows=repository.repairPlan(solution,day,planTs);
-        return new RepairPlan(day,rows.isEmpty()?null:(Instant)rows.getFirst().get("plan_ts"),
+        return new RepairPlan(day,rows.isEmpty()?null:(Instant)rows.get(0).get("plan_ts"),
             rows.stream().limit(500).map(r->mapper.toDto(r,Repair.class)).toList(),rows.size()>500);
     }
     public BatchTrace trace(Solution solution, String batchId) {

@@ -1,0 +1,26 @@
+# Full demo of the 8 BRs, 15 minutes: the four stories of the team plan on one clock.
+#   make sim SCENARIO=demo
+#
+#   0-120 s   healthy plant (BR3 baseline, BR1 OEE around 95 %)
+#   120 s     L1-FILLER stops for 45 s                  BR1, BR2
+#   200 s     line L2 jams for 20 s                     BR2 LINE_STALL
+#   300 s     L3-MIXER vibration rises until the end    BR3, BR4
+#   420 s     L2-FILLER pressure drops by 0.8 bar and   BR5, BR6 (qc generator reads both)
+#             qc.defect_multiplier = 5 for 3 minutes
+#   600 s     erp.receipt_cut = 1 until the end         BR7, BR8 (supply generator stops receipts)
+#
+# The param keys are read by the qc and supply generators; their owners may rename them in their PRs.
+name: demo
+description: The four demo stories (machine stop, rising vibration, rising defects, material shortage).
+seconds: 900
+plant:
+  random_stops: true
+  mtbf_seconds: 14400
+  mttr_seconds: 30
+events:
+  - {at: 120, duration: 45, type: stop, machine: L1-FILLER}
+  - {at: 200, duration: 20, type: jam, line: L2}
+  - {at: 300, duration: 0, type: degrade, machine: L3-MIXER, rate: 0.002}
+  - {at: 420, duration: 180, type: shift, machine: L2-FILLER, signal: pressure, delta: -0.8}
+  - {at: 420, duration: 180, type: param, key: qc.defect_multiplier, value: 5}
+  - {at: 600, duration: 0, type: param, key: erp.receipt_cut, value: 1}

@@ -1,19 +1,19 @@
 # Cassandra Data Model
 
-**Document version:** 1.0
+**Document version:** 1.1
 
 **Last updated:** 2026-10-29
 
 **Audience:** Every member adding or reading a Cassandra table
 
-Cassandra stores the result of every BR for the Streamlit app. Tables are designed from the app's queries, not
+Cassandra stores the result of every BR for the web app. Tables are designed from the app's queries, not
 from the entities.
 
 ## 1. Keyspaces
 
 | Keyspace  | Used by                                                                |
 | --------- | ---------------------------------------------------------------------- |
-| `plant`   | Solution A (continuous streaming); the Streamlit app reads it by default |
+| `plant`   | Solution A (continuous streaming); the web app reads it by default      |
 | `plant_b` | Solution B (scheduled batch), same tables for the comparison           |
 
 `cassandra/keyspaces.cql` creates the keyspaces, `cassandra/tables.cql` creates the tables without a keyspace
@@ -31,7 +31,7 @@ question the screen answers, then choose the partition key and the clustering ke
   day: 1440 rows at one row per minute).
 - Clustering `ts DESC` returns the newest rows first without sorting.
 - `day` is the date in the plant time zone (`PLANT_TZ`, default `Asia/Ho_Chi_Minh`). Spark computes it with
-  `day_of()`; the app computes it in the same time zone.
+  `Streams.dayOf()`; the app computes it in the same time zone.
 
 The Production page reads the last 60 minutes of OEE for line L1:
 
@@ -52,7 +52,7 @@ one entity per row; Spark upserts overwrite it.
 | Column          | Meaning                                                           |
 | --------------- | ----------------------------------------------------------------- |
 | `last_event_ts` | Latest event time contributing to the row (time series tables)   |
-| `write_ts`      | When Spark wrote the row, added by `cassandra_writer()`           |
+| `write_ts`      | When Spark wrote the row, added by `Streams.writeCassandra()`           |
 
 End-to-end latency of a row is `write_ts - last_event_ts`; the performance benchmark reports p50 and p95 per
 table.
