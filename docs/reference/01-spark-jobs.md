@@ -1,6 +1,6 @@
 # Spark Jobs
 
-**Document version:** 2.0
+**Document version:** 2.3
 
 **Last updated:** 2026-10-29
 
@@ -168,3 +168,77 @@ make sim SCENARIO=production                          # in another terminal
 make job JOB=br2_stop_alerts RUN_MODE=stream TRIGGER_SECONDS=1
 make check TABLE=alerts
 ```
+
+## 10. Job Catalog
+
+| Job (`make job JOB=`) | Class                | Mode            | Reads                                     | Writes             |
+| --------------------- | -------------------- | --------------- | ----------------------------------------- | ------------------ |
+| `template_job`        | `TemplateJob`        | stream or batch | `sensor-readings`                         | `sensor_minute`    |
+| `raw_to_parquet`      | `RawToParquet`       | stream or batch | the five topics                           | `data/raw/<topic>` |
+| `br3_baseline`        | `Br3Baseline`        | batch only      | `SEED_PATH` or `data/raw/sensor-readings` | `machine_baseline` |
+| `br3_machine_health`  | `Br3MachineHealth`   | stream or batch | `sensor-readings`, `machine_baseline`     | `machine_health`   |
+| `br4_maintenance_log` | `Br4MaintenanceLog`  | batch only      | `MAINT_PATH` (CSV or Parquet)             | `maintenance_log`  |
+| `br4_repair_plan`     | `Br4RepairPlan`      | batch, hourly   | `machine_health` (24 h), `maintenance_log` | `repair_plan`     |
+| `gold_daily`          | `GoldDaily`          | batch, daily    | `data/raw/<topic>` (Bronze)               | `data/gold/<table>` |
+
+BR3 from scratch, with a degrading machine to see the health fall:
+
+```bash
+make up
+make sample DURATION=120                                   # normal behavior
+make job JOB=raw_to_parquet
+make job JOB=br3_baseline                                  # or add SEED_PATH=data/seed/seed.parquet once the seed exists
+make sample DURATION=150 SAMPLE_ARGS="--degrade L1-CAPPER"
+make job JOB=br3_machine_health                            # HEALTH_K=<k> changes the slope of the score (default 10)
+make check TABLE=machine_health
+```
+
+`br3_baseline` runs once per keyspace (add `KEYSPACE=plant_b` for solution B). `br3_machine_health` reads the
+baseline at start; restart it after rebuilding the baseline.
+
+BR4 on top of BR3 data:
+
+```bash
+make job JOB=br4_maintenance_log MAINT_PATH=data/seed/maintenance.csv   # machine_id,maint_ts,component,note
+make job JOB=br4_repair_plan                                             # hourly in the demo stack (#1)
+make check TABLE=repair_plan
+```
+
+`risk = 0.5 x (100 - health_now) / 100 + 0.3 x min(1, max(0, -slope) / SLOPE_FULL) + 0.2 x min(1, days_since_maint /
+MAINT_FULL_DAYS)`, with the maintenance term at 0.5 when a machine has no record. Machines with `risk >= RISK_STOP`
+get the next shift change (06:00, 14:00, 22:00 plant time) as `next_stop_ts`. Defaults: `SLOPE_FULL=10` points per
+hour, `MAINT_FULL_DAYS=90`, `RISK_STOP=0.4`.
+
+The slope is meant for 24 hours of history. With only minutes of data, sampling noise gives slopes of 10-20 points
+per hour and pushes normal machines over the threshold; for short demos run with `SLOPE_FULL=50`.
+
+## 9. Gold Layer
+
+`gold_daily` turns the raw Parquet (Bronze) into a daily star schema under `data/gold/` (Parquet). Dimensions are
+rewritten on every run; facts are partitioned by `date`, and a run replaces only the dates in its range, so
+re-running is safe.
+
+```mermaid
+erDiagram
+  dim_date ||--o{ fact_machine_daily : date
+  dim_date ||--o{ fact_line_daily : date
+  dim_date ||--o{ fact_material_daily : date
+  dim_machine ||--o{ fact_machine_daily : machine_id
+  dim_material ||--o{ fact_material_daily : material
+  dim_machine { string machine_id string line string machine_type double rated_line_speed }
+  dim_material { string material int lead_time_days double reorder_point }
+  dim_date { date date string weekday int week boolean is_weekend }
+  fact_machine_daily { date date string machine_id long readings long run_seconds long stops long bottles double vibration_avg }
+  fact_line_daily { date date string line double run_share long bottles_total long bottles_ok double defect_rate }
+  fact_material_daily { date date string material double on_hand_start double received double on_hand_end double consumed }
+```
+
+```bash
+make job JOB=gold_daily                                         # all dates in data/raw
+make job JOB=gold_daily GOLD_FROM=2026-10-29 GOLD_TO=2026-10-29  # rebuild one day
+```
+
+Bottles per machine are the sum of counter increases; quality columns of `fact_line_daily` stay empty until
+`qc-results` arrives (#15). Material consumption balances the `erp-inventory` snapshots:
+`consumed = on_hand_start + received - on_hand_end`, where `on_hand_start` is the first snapshot's stock before its
+receipt. BR8 (#26) reads `fact_material_daily`.
