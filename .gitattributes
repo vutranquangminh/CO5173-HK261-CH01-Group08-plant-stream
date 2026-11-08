@@ -1,1 +1,14 @@
-*.sh text eol=lf
+# Files mounted into Linux containers must keep LF, even on a Windows checkout with core.autocrlf=true;
+# a CRLF shell script fails in bash with "$'\r': command not found".
+* text=auto
+*.sh      text eol=lf
+Makefile  text eol=lf
+*.cql     text eol=lf
+*.yml     text eol=lf
+*.yaml    text eol=lf
+*.jsonl   text eol=lf
+
+*.pdf     binary
+*.pptx    binary
+*.docx    binary
+*.parquet binary

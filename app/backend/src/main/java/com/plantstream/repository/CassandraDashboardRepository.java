@@ -43,7 +43,7 @@ public class CassandraDashboardRepository implements DashboardRepository {
         if (planTs==null) {
             var latest=read("SELECT plan_ts FROM "+solution.keyspace()+".repair_plan WHERE day=? LIMIT 1",day);
             if (latest.isEmpty()) return List.of();
-            planTs=(Instant)latest.getFirst().get("plan_ts");
+            planTs=(Instant)latest.get(0).get("plan_ts");
         }
         return read(cql+" AND plan_ts=? LIMIT 501",day,planTs);
     }

@@ -15,7 +15,7 @@
     <name>Plant Stream Backend</name>
     <description>Read-only API for the plant-stream dashboards</description>
     <properties>
-        <java.version>21</java.version>
+        <java.version>17</java.version>
         <springdoc.version>2.8.17</springdoc.version>
         <jacoco.version>0.8.14</jacoco.version>
         <jacoco.line.minimum>0.90</jacoco.line.minimum>

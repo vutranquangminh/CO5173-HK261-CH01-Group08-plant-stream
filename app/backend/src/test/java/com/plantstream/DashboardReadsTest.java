@@ -42,8 +42,8 @@ class DashboardReadsTest {
         // Then
         assertThat(result.hasMore()).isTrue();
         assertThat(result.items()).hasSize(1);
-        assertThat(result.items().getFirst().oee()).isEqualTo(0.85);
-        assertThat(result.items().getFirst().availability()).isNull();
+        assertThat(result.items().get(0).oee()).isEqualTo(0.85);
+        assertThat(result.items().get(0).availability()).isNull();
     }
 
     @Test
@@ -57,7 +57,7 @@ class DashboardReadsTest {
 
         // Then
         assertThat(result.missingMaterials()).containsExactly("UNKNOWN");
-        assertThat(result.items().getFirst().qtyOnHand()).isEqualTo(123.0);
+        assertThat(result.items().get(0).qtyOnHand()).isEqualTo(123.0);
         then(repository).should().point(QueryTable.INVENTORY,Solution.B,"UNKNOWN");
         then(repository).should().point(QueryTable.INVENTORY,Solution.B,"CAP");
         then(repository).shouldHaveNoMoreInteractions();

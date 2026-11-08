@@ -8,7 +8,7 @@
 
 ## 1. Scope
 
-Read-only API for BR1–BR8: Spring Boot 3.5.14, Java 21, Maven, MVC, Actuator and springdoc 2.8.17.
+Read-only API for BR1–BR8: Spring Boot 3.5.14, Java 17, Maven, MVC, Actuator and springdoc 2.8.17.
 Four controller/service groups expose eleven routes for BR1–BR8; explore their schemas through Swagger UI.
 The Cassandra repository uses the Apache Java driver with prepared queries and fixed table/keyspace names.
 It does not compute BR metrics, write data or create tables. Schema initialization remains owned by
@@ -16,14 +16,14 @@ the existing repository scripts. `/actuator/health` reports application status, 
 
 ## 2. Run locally
 
-Run from `app/backend/`, with JDK 21 selected by `JAVA_HOME` (`mvn -version` must report Java 21).
+Run from `app/backend/`, with JDK 17 selected by `JAVA_HOME` (`mvn -version` must report Java 17).
 
 ```bash
 mvn -B -ntp test
 mvn spring-boot:run -Dspring-boot.run.profiles=dev
 ```
 
-PowerShell (select a JDK 21 installed on your machine):
+PowerShell (select a JDK 17 installed on your machine):
 
 ```powershell
 $env:JAVA_HOME = 'C:\Program Files (x86)\BellSoft\LibericaJDK-21'
