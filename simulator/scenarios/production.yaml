@@ -1,0 +1,17 @@
+# BR1 (Live OEE) and BR2 (machine stop alerts) demo, 10 minutes, no random stops so every run looks the same.
+#   make sim SCENARIO=production
+#
+#   60 s   L1-FILLER stops for 45 s       MACHINE_STOP on L1-FILLER; L1 availability drops for that minute
+#   150 s  line L2 jams for 20 s          every machine still reports RUN, no bottle moves: LINE_STALL after 10 s
+#   240 s  L3 runs at 70 % for 2 minutes  performance loss on L3, availability unchanged
+#   420 s  L2-CAPPER stops for 30 s       second MACHINE_STOP, on another line
+name: production
+description: Stop, silent jam and speed loss on the three lines for the BR1 and BR2 demo.
+seconds: 600
+plant:
+  random_stops: false
+events:
+  - {at: 60, duration: 45, type: stop, machine: L1-FILLER}
+  - {at: 150, duration: 20, type: jam, line: L2}
+  - {at: 240, duration: 120, type: slow, line: L3, factor: 0.7}
+  - {at: 420, duration: 30, type: stop, machine: L2-CAPPER}
