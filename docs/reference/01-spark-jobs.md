@@ -180,6 +180,7 @@ make check TABLE=alerts
 | `br4_maintenance_log` | `Br4MaintenanceLog`  | batch only      | `MAINT_PATH` (CSV or Parquet)             | `maintenance_log`  |
 | `br4_repair_plan`     | `Br4RepairPlan`      | batch, hourly   | `machine_health` (24 h), `maintenance_log` | `repair_plan`     |
 | `br5_defects`         | `Br5Defects`        | stream or batch | `qc-results` | `defect_rate`, `defective_bottles`, `alerts` |
+| `br6_batch_trace`     | `Br6BatchTrace`     | stream or batch | `mes-batches`, `qc-results`, `sensor-readings` | `batch_trace` |
 | `gold_daily`          | `GoldDaily`          | batch, daily    | `data/raw/<topic>` (Bronze)               | `data/gold/<table>` |
 
 BR3 from scratch, with a degrading machine to see the health fall:
@@ -235,7 +236,27 @@ For a run that drains available events and exits, use `make job JOB=br5_defects 
 `docker compose -f docker-compose.dev.yml run --rm maven -pl spark -am test`.
 The QA page and its screenshot depend on the app skeleton (issue #22) and are not supplied by this Spark job.
 
-## 12. Gold Layer
+## 12. BR6 Completed Batch Trace (`br6_batch_trace`)
+
+The Java job `Br6BatchTrace` listens to completed `mes-batches` events. For each completed
+MES micro-batch it reads bounded `qc-results` and `sensor-readings` snapshots, joins by
+batch ID, line and the half-open `[start_ts, end_ts)` interval, then upserts `batch_trace`.
+Lots, total/defective inspected bottles, signal averages and the machine with highest
+mean vibration are stored per batch. The simulator flushes preceding QC and sensor
+events before publishing the MES close. Late arrivals after that close do not by
+themselves trigger a recomputation. Bounded snapshots still scan Kafka retention on
+each completion; use a persisted indexed source for high-volume benchmarks.
+
+```bash
+make up
+make sim SCENARIO=demo # in another terminal; run beyond the first batch boundary
+make job JOB=br6_batch_trace RUN_MODE=batch
+make check TABLE=batch_trace
+```
+
+`make demo` only runs `template_job`; it does not launch BR6.
+
+## 13. Gold Layer
 
 `gold_daily` turns the raw Parquet (Bronze) into a daily star schema under `data/gold/` (Parquet). Dimensions are
 rewritten on every run; facts are partitioned by `date`, and a run replaces only the dates in its range, so

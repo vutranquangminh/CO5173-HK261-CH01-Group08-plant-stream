@@ -10,6 +10,7 @@ import vn.edu.hcmut.plantstream.spark.jobs.Br4RepairPlan;
 import vn.edu.hcmut.plantstream.spark.jobs.Br1Oee;
 import vn.edu.hcmut.plantstream.spark.jobs.Br2StopAlerts;
 import vn.edu.hcmut.plantstream.spark.jobs.Br5Defects;
+import vn.edu.hcmut.plantstream.spark.jobs.Br6BatchTrace;
 import vn.edu.hcmut.plantstream.spark.jobs.CorrectnessCheck;
 import vn.edu.hcmut.plantstream.spark.jobs.GoldDaily;
 import vn.edu.hcmut.plantstream.spark.jobs.RawToParquet;
@@ -31,6 +32,7 @@ public final class Main {
       Map.entry(Br4MaintenanceLog.NAME, Br4MaintenanceLog::new),
       Map.entry(Br4RepairPlan.NAME, Br4RepairPlan::new),
       Map.entry(Br5Defects.NAME, Br5Defects::new),
+      Map.entry(Br6BatchTrace.NAME, Br6BatchTrace::new),
       Map.entry(GoldDaily.NAME, GoldDaily::new));
 
   private Main() {}
