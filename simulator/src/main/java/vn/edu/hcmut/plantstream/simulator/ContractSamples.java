@@ -8,7 +8,7 @@ import java.util.Map;
 import java.util.Random;
 import java.util.concurrent.atomic.AtomicBoolean;
 import vn.edu.hcmut.plantstream.simulator.contract.ExampleQuality;
-import vn.edu.hcmut.plantstream.simulator.contract.ExampleSupply;
+import vn.edu.hcmut.plantstream.simulator.generators.SupplyGenerator;
 import vn.edu.hcmut.plantstream.simulator.generators.SensorGenerator;
 
 /**
@@ -39,7 +39,7 @@ public final class ContractSamples {
     Map<String, Generator> generators = new LinkedHashMap<>();
     generators.put("sensor", new SensorGenerator(new Random(scenario.seed)));
     generators.put("quality", new ExampleQuality(new Random(scenario.seed + 1)));
-    generators.put("supply", new ExampleSupply(new Random(scenario.seed + 2)));
+    generators.put("supply", new SupplyGenerator(new Random(scenario.seed + 2)));
     Simulator simulator = new Simulator(scenario, ZoneId.of("Asia/Ho_Chi_Minh"), generators);
     try (JsonlSink sink = new JsonlSink(dir, LIMIT)) {
       return simulator.run(sink, SimState.load("none"), START, true, new AtomicBoolean());

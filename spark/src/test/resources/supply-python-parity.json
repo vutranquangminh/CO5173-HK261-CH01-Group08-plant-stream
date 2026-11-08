@@ -1,0 +1,6336 @@
+[
+  {
+    "name": "shortage 2000",
+    "asOf": "2026-10-30T00:00:00+07:00",
+    "bom": {
+      "WATER": {
+        "CAP": {
+          "qty_per_bottle": 1.0,
+          "unit": "piece"
+        }
+      }
+    },
+    "events": [
+      {
+        "topic": "erp-inventory",
+        "key": "CAP",
+        "value": {
+          "ts": "2026-10-30T00:00:00+07:00",
+          "seq_no": 1,
+          "material": "CAP",
+          "qty_on_hand": 10000,
+          "qty_received": 0,
+          "reorder_point": 2000,
+          "lead_time_days": 2
+        }
+      },
+      {
+        "topic": "production-plan",
+        "key": "L1",
+        "value": {
+          "ts": "2026-10-30T00:00:00+07:00",
+          "seq_no": 2,
+          "shift_date": "2026-10-30",
+          "shift": "A",
+          "line": "L1",
+          "product": "WATER",
+          "target_bottles": 12000
+        }
+      }
+    ],
+    "expected": {
+      "inventory": [
+        {
+          "material": "CAP",
+          "qty_on_hand": 10000.0,
+          "consumed_last_min": 0.0,
+          "demand_next_8h": 12000.0,
+          "hours_left": 6.666666666666667,
+          "reorder_point": 2000.0,
+          "lead_time_days": 2,
+          "last_event_ts": "2026-10-29T17:00:00Z"
+        }
+      ],
+      "alerts": [
+        {
+          "target": "CAP",
+          "day": "2026-10-30",
+          "ts": "2026-10-29T17:00:00Z",
+          "kind": "MATERIAL_SHORTAGE",
+          "br": "BR7",
+          "severity": "CRITICAL",
+          "message": "CAP: shortage 2000; stock 10000; planned 8h demand 12000",
+          "value": 2000.0,
+          "threshold": 0.0
+        }
+      ],
+      "forecast": [
+        {
+          "material": "CAP",
+          "forecast_date": "2026-10-31",
+          "forecast_qty": null,
+          "ma7_daily": null,
+          "qty_on_hand": 10000.0,
+          "reorder_date": null,
+          "lead_time_days": 2,
+          "generated_ts": "2026-10-29T17:00:00Z"
+        },
+        {
+          "material": "CAP",
+          "forecast_date": "2026-11-01",
+          "forecast_qty": null,
+          "ma7_daily": null,
+          "qty_on_hand": 10000.0,
+          "reorder_date": null,
+          "lead_time_days": 2,
+          "generated_ts": "2026-10-29T17:00:00Z"
+        },
+        {
+          "material": "CAP",
+          "forecast_date": "2026-11-02",
+          "forecast_qty": null,
+          "ma7_daily": null,
+          "qty_on_hand": 10000.0,
+          "reorder_date": null,
+          "lead_time_days": 2,
+          "generated_ts": "2026-10-29T17:00:00Z"
+        }
+      ]
+    }
+  },
+  {
+    "name": "receipt included once",
+    "asOf": "2026-10-30T00:00:00+07:00",
+    "bom": {
+      "WATER": {
+        "CAP": {
+          "qty_per_bottle": 1.0,
+          "unit": "piece"
+        }
+      }
+    },
+    "events": [
+      {
+        "topic": "erp-inventory",
+        "key": "CAP",
+        "value": {
+          "ts": "2026-10-30T00:00:00+07:00",
+          "seq_no": 1,
+          "material": "CAP",
+          "qty_on_hand": 15000,
+          "qty_received": 5000,
+          "reorder_point": 2000,
+          "lead_time_days": 2
+        }
+      },
+      {
+        "topic": "production-plan",
+        "key": "L1",
+        "value": {
+          "ts": "2026-10-30T00:00:00+07:00",
+          "seq_no": 2,
+          "shift_date": "2026-10-30",
+          "shift": "A",
+          "line": "L1",
+          "product": "WATER",
+          "target_bottles": 12000
+        }
+      }
+    ],
+    "expected": {
+      "inventory": [
+        {
+          "material": "CAP",
+          "qty_on_hand": 15000.0,
+          "consumed_last_min": 0.0,
+          "demand_next_8h": 12000.0,
+          "hours_left": 10.0,
+          "reorder_point": 2000.0,
+          "lead_time_days": 2,
+          "last_event_ts": "2026-10-29T17:00:00Z"
+        }
+      ],
+      "alerts": [
+        {
+          "target": "CAP",
+          "day": "2026-10-30",
+          "ts": "2026-10-29T17:00:00Z",
+          "kind": "MATERIAL_SHORTAGE",
+          "br": "BR7",
+          "severity": "INFO",
+          "message": "CAP: shortage 0; stock 15000; planned 8h demand 12000",
+          "value": 0.0,
+          "threshold": 0.0
+        }
+      ],
+      "forecast": [
+        {
+          "material": "CAP",
+          "forecast_date": "2026-10-31",
+          "forecast_qty": null,
+          "ma7_daily": null,
+          "qty_on_hand": 15000.0,
+          "reorder_date": null,
+          "lead_time_days": 2,
+          "generated_ts": "2026-10-29T17:00:00Z"
+        },
+        {
+          "material": "CAP",
+          "forecast_date": "2026-11-01",
+          "forecast_qty": null,
+          "ma7_daily": null,
+          "qty_on_hand": 15000.0,
+          "reorder_date": null,
+          "lead_time_days": 2,
+          "generated_ts": "2026-10-29T17:00:00Z"
+        },
+        {
+          "material": "CAP",
+          "forecast_date": "2026-11-02",
+          "forecast_qty": null,
+          "ma7_daily": null,
+          "qty_on_hand": 15000.0,
+          "reorder_date": null,
+          "lead_time_days": 2,
+          "generated_ts": "2026-10-29T17:00:00Z"
+        }
+      ]
+    }
+  },
+  {
+    "name": "late older snapshot",
+    "asOf": "2026-10-30T00:00:00+07:00",
+    "bom": {
+      "WATER": {
+        "CAP": {
+          "qty_per_bottle": 1.0,
+          "unit": "piece"
+        }
+      }
+    },
+    "events": [
+      {
+        "topic": "erp-inventory",
+        "key": "CAP",
+        "value": {
+          "ts": "2026-10-30T00:00:00+07:00",
+          "seq_no": 1,
+          "material": "CAP",
+          "qty_on_hand": 10000,
+          "qty_received": 0,
+          "reorder_point": 2000,
+          "lead_time_days": 2
+        }
+      },
+      {
+        "topic": "erp-inventory",
+        "key": "CAP",
+        "value": {
+          "ts": "2026-10-29T23:59:59+07:00",
+          "seq_no": 99,
+          "material": "CAP",
+          "qty_on_hand": 1,
+          "qty_received": 0,
+          "reorder_point": 2000,
+          "lead_time_days": 2
+        }
+      }
+    ],
+    "expected": {
+      "inventory": [
+        {
+          "material": "CAP",
+          "qty_on_hand": 10000.0,
+          "consumed_last_min": 0.0,
+          "demand_next_8h": 0.0,
+          "hours_left": null,
+          "reorder_point": 2000.0,
+          "lead_time_days": 2,
+          "last_event_ts": "2026-10-29T17:00:00Z"
+        }
+      ],
+      "alerts": [
+        {
+          "target": "CAP",
+          "day": "2026-10-30",
+          "ts": "2026-10-29T17:00:00Z",
+          "kind": "MATERIAL_SHORTAGE",
+          "br": "BR7",
+          "severity": "INFO",
+          "message": "CAP: shortage 0; stock 10000; planned 8h demand 0",
+          "value": 0.0,
+          "threshold": 0.0
+        }
+      ],
+      "forecast": [
+        {
+          "material": "CAP",
+          "forecast_date": "2026-10-31",
+          "forecast_qty": null,
+          "ma7_daily": null,
+          "qty_on_hand": 10000.0,
+          "reorder_date": null,
+          "lead_time_days": 2,
+          "generated_ts": "2026-10-29T17:00:00Z"
+        },
+        {
+          "material": "CAP",
+          "forecast_date": "2026-11-01",
+          "forecast_qty": null,
+          "ma7_daily": null,
+          "qty_on_hand": 10000.0,
+          "reorder_date": null,
+          "lead_time_days": 2,
+          "generated_ts": "2026-10-29T17:00:00Z"
+        },
+        {
+          "material": "CAP",
+          "forecast_date": "2026-11-02",
+          "forecast_qty": null,
+          "ma7_daily": null,
+          "qty_on_hand": 10000.0,
+          "reorder_date": null,
+          "lead_time_days": 2,
+          "generated_ts": "2026-10-29T17:00:00Z"
+        }
+      ]
+    }
+  },
+  {
+    "name": "snapshot sequence tie",
+    "asOf": "2026-10-30T00:00:00+07:00",
+    "bom": {
+      "WATER": {
+        "CAP": {
+          "qty_per_bottle": 1.0,
+          "unit": "piece"
+        }
+      }
+    },
+    "events": [
+      {
+        "topic": "erp-inventory",
+        "key": "CAP",
+        "value": {
+          "ts": "2026-10-30T00:00:00+07:00",
+          "seq_no": 1,
+          "material": "CAP",
+          "qty_on_hand": 10000,
+          "qty_received": 0,
+          "reorder_point": 2000,
+          "lead_time_days": 2
+        }
+      },
+      {
+        "topic": "erp-inventory",
+        "key": "CAP",
+        "value": {
+          "ts": "2026-10-30T00:00:00+07:00",
+          "seq_no": 2,
+          "material": "CAP",
+          "qty_on_hand": 15000,
+          "qty_received": 0,
+          "reorder_point": 2000,
+          "lead_time_days": 2
+        }
+      }
+    ],
+    "expected": {
+      "inventory": [
+        {
+          "material": "CAP",
+          "qty_on_hand": 15000.0,
+          "consumed_last_min": 0.0,
+          "demand_next_8h": 0.0,
+          "hours_left": null,
+          "reorder_point": 2000.0,
+          "lead_time_days": 2,
+          "last_event_ts": "2026-10-29T17:00:00Z"
+        }
+      ],
+      "alerts": [
+        {
+          "target": "CAP",
+          "day": "2026-10-30",
+          "ts": "2026-10-29T17:00:00Z",
+          "kind": "MATERIAL_SHORTAGE",
+          "br": "BR7",
+          "severity": "INFO",
+          "message": "CAP: shortage 0; stock 15000; planned 8h demand 0",
+          "value": 0.0,
+          "threshold": 0.0
+        }
+      ],
+      "forecast": [
+        {
+          "material": "CAP",
+          "forecast_date": "2026-10-31",
+          "forecast_qty": null,
+          "ma7_daily": null,
+          "qty_on_hand": 15000.0,
+          "reorder_date": null,
+          "lead_time_days": 2,
+          "generated_ts": "2026-10-29T17:00:00Z"
+        },
+        {
+          "material": "CAP",
+          "forecast_date": "2026-11-01",
+          "forecast_qty": null,
+          "ma7_daily": null,
+          "qty_on_hand": 15000.0,
+          "reorder_date": null,
+          "lead_time_days": 2,
+          "generated_ts": "2026-10-29T17:00:00Z"
+        },
+        {
+          "material": "CAP",
+          "forecast_date": "2026-11-02",
+          "forecast_qty": null,
+          "ma7_daily": null,
+          "qty_on_hand": 15000.0,
+          "reorder_date": null,
+          "lead_time_days": 2,
+          "generated_ts": "2026-10-29T17:00:00Z"
+        }
+      ]
+    }
+  },
+  {
+    "name": "cancel plan",
+    "asOf": "2026-10-30T00:00:00+07:00",
+    "bom": {
+      "WATER": {
+        "CAP": {
+          "qty_per_bottle": 1.0,
+          "unit": "piece"
+        }
+      }
+    },
+    "events": [
+      {
+        "topic": "erp-inventory",
+        "key": "CAP",
+        "value": {
+          "ts": "2026-10-30T00:00:00+07:00",
+          "seq_no": 1,
+          "material": "CAP",
+          "qty_on_hand": 10000,
+          "qty_received": 0,
+          "reorder_point": 2000,
+          "lead_time_days": 2
+        }
+      },
+      {
+        "topic": "production-plan",
+        "key": "L1",
+        "value": {
+          "ts": "2026-10-30T00:00:00+07:00",
+          "seq_no": 2,
+          "shift_date": "2026-10-30",
+          "shift": "A",
+          "line": "L1",
+          "product": "WATER",
+          "target_bottles": 12000
+        }
+      },
+      {
+        "topic": "production-plan",
+        "key": "L1",
+        "value": {
+          "ts": "2026-10-30T00:00:00+07:00",
+          "seq_no": 3,
+          "shift_date": "2026-10-30",
+          "shift": "A",
+          "line": "L1",
+          "product": "WATER",
+          "target_bottles": 0
+        }
+      }
+    ],
+    "expected": {
+      "inventory": [
+        {
+          "material": "CAP",
+          "qty_on_hand": 10000.0,
+          "consumed_last_min": 0.0,
+          "demand_next_8h": 0.0,
+          "hours_left": null,
+          "reorder_point": 2000.0,
+          "lead_time_days": 2,
+          "last_event_ts": "2026-10-29T17:00:00Z"
+        }
+      ],
+      "alerts": [
+        {
+          "target": "CAP",
+          "day": "2026-10-30",
+          "ts": "2026-10-29T17:00:00Z",
+          "kind": "MATERIAL_SHORTAGE",
+          "br": "BR7",
+          "severity": "INFO",
+          "message": "CAP: shortage 0; stock 10000; planned 8h demand 0",
+          "value": 0.0,
+          "threshold": 0.0
+        }
+      ],
+      "forecast": [
+        {
+          "material": "CAP",
+          "forecast_date": "2026-10-31",
+          "forecast_qty": null,
+          "ma7_daily": null,
+          "qty_on_hand": 10000.0,
+          "reorder_date": null,
+          "lead_time_days": 2,
+          "generated_ts": "2026-10-29T17:00:00Z"
+        },
+        {
+          "material": "CAP",
+          "forecast_date": "2026-11-01",
+          "forecast_qty": null,
+          "ma7_daily": null,
+          "qty_on_hand": 10000.0,
+          "reorder_date": null,
+          "lead_time_days": 2,
+          "generated_ts": "2026-10-29T17:00:00Z"
+        },
+        {
+          "material": "CAP",
+          "forecast_date": "2026-11-02",
+          "forecast_qty": null,
+          "ma7_daily": null,
+          "qty_on_hand": 10000.0,
+          "reorder_date": null,
+          "lead_time_days": 2,
+          "generated_ts": "2026-10-29T17:00:00Z"
+        }
+      ]
+    }
+  },
+  {
+    "name": "next shift multiline",
+    "asOf": "2026-10-30T04:00:00+07:00",
+    "bom": {
+      "WATER": {
+        "CAP": {
+          "qty_per_bottle": 1.0,
+          "unit": "piece"
+        }
+      }
+    },
+    "events": [
+      {
+        "topic": "erp-inventory",
+        "key": "CAP",
+        "value": {
+          "ts": "2026-10-30T04:00:00+07:00",
+          "seq_no": 1,
+          "material": "CAP",
+          "qty_on_hand": 10000,
+          "qty_received": 0,
+          "reorder_point": 2000,
+          "lead_time_days": 2
+        }
+      },
+      {
+        "topic": "production-plan",
+        "key": "L1",
+        "value": {
+          "ts": "2026-10-30T00:00:00+07:00",
+          "seq_no": 2,
+          "shift_date": "2026-10-30",
+          "shift": "A",
+          "line": "L1",
+          "product": "WATER",
+          "target_bottles": 12000
+        }
+      },
+      {
+        "topic": "production-plan",
+        "key": "L2",
+        "value": {
+          "ts": "2026-10-30T00:00:00+07:00",
+          "seq_no": 2,
+          "shift_date": "2026-10-30",
+          "shift": "A",
+          "line": "L2",
+          "product": "WATER",
+          "target_bottles": 12000
+        }
+      },
+      {
+        "topic": "production-plan",
+        "key": "L1",
+        "value": {
+          "ts": "2026-10-30T00:00:00+07:00",
+          "seq_no": 3,
+          "shift_date": "2026-10-30",
+          "shift": "B",
+          "line": "L1",
+          "product": "WATER",
+          "target_bottles": 8000
+        }
+      }
+    ],
+    "expected": {
+      "inventory": [
+        {
+          "material": "CAP",
+          "qty_on_hand": 10000.0,
+          "consumed_last_min": null,
+          "demand_next_8h": 16000.0,
+          "hours_left": 5.0,
+          "reorder_point": 2000.0,
+          "lead_time_days": 2,
+          "last_event_ts": "2026-10-29T21:00:00Z"
+        }
+      ],
+      "alerts": [
+        {
+          "target": "CAP",
+          "day": "2026-10-30",
+          "ts": "2026-10-29T21:00:00Z",
+          "kind": "MATERIAL_SHORTAGE",
+          "br": "BR7",
+          "severity": "CRITICAL",
+          "message": "CAP: shortage 6000; stock 10000; planned 8h demand 16000",
+          "value": 6000.0,
+          "threshold": 0.0
+        }
+      ],
+      "forecast": [
+        {
+          "material": "CAP",
+          "forecast_date": "2026-10-31",
+          "forecast_qty": null,
+          "ma7_daily": null,
+          "qty_on_hand": 10000.0,
+          "reorder_date": null,
+          "lead_time_days": 2,
+          "generated_ts": "2026-10-29T21:00:00Z"
+        },
+        {
+          "material": "CAP",
+          "forecast_date": "2026-11-01",
+          "forecast_qty": null,
+          "ma7_daily": null,
+          "qty_on_hand": 10000.0,
+          "reorder_date": null,
+          "lead_time_days": 2,
+          "generated_ts": "2026-10-29T21:00:00Z"
+        },
+        {
+          "material": "CAP",
+          "forecast_date": "2026-11-02",
+          "forecast_qty": null,
+          "ma7_daily": null,
+          "qty_on_hand": 10000.0,
+          "reorder_date": null,
+          "lead_time_days": 2,
+          "generated_ts": "2026-10-29T21:00:00Z"
+        }
+      ]
+    }
+  },
+  {
+    "name": "future publication ignored",
+    "asOf": "2026-10-30T00:00:00+07:00",
+    "bom": {
+      "WATER": {
+        "CAP": {
+          "qty_per_bottle": 1.0,
+          "unit": "piece"
+        }
+      }
+    },
+    "events": [
+      {
+        "topic": "erp-inventory",
+        "key": "CAP",
+        "value": {
+          "ts": "2026-10-30T00:00:00+07:00",
+          "seq_no": 1,
+          "material": "CAP",
+          "qty_on_hand": 10000,
+          "qty_received": 0,
+          "reorder_point": 2000,
+          "lead_time_days": 2
+        }
+      },
+      {
+        "topic": "production-plan",
+        "key": "L1",
+        "value": {
+          "ts": "2026-10-30T00:00:01+07:00",
+          "seq_no": 2,
+          "shift_date": "2026-10-30",
+          "shift": "A",
+          "line": "L1",
+          "product": "WATER",
+          "target_bottles": 12000
+        }
+      }
+    ],
+    "expected": {
+      "inventory": [
+        {
+          "material": "CAP",
+          "qty_on_hand": 10000.0,
+          "consumed_last_min": 0.0,
+          "demand_next_8h": 0.0,
+          "hours_left": null,
+          "reorder_point": 2000.0,
+          "lead_time_days": 2,
+          "last_event_ts": "2026-10-29T17:00:00Z"
+        }
+      ],
+      "alerts": [
+        {
+          "target": "CAP",
+          "day": "2026-10-30",
+          "ts": "2026-10-29T17:00:00Z",
+          "kind": "MATERIAL_SHORTAGE",
+          "br": "BR7",
+          "severity": "INFO",
+          "message": "CAP: shortage 0; stock 10000; planned 8h demand 0",
+          "value": 0.0,
+          "threshold": 0.0
+        }
+      ],
+      "forecast": [
+        {
+          "material": "CAP",
+          "forecast_date": "2026-10-31",
+          "forecast_qty": null,
+          "ma7_daily": null,
+          "qty_on_hand": 10000.0,
+          "reorder_date": null,
+          "lead_time_days": 2,
+          "generated_ts": "2026-10-29T17:00:00Z"
+        },
+        {
+          "material": "CAP",
+          "forecast_date": "2026-11-01",
+          "forecast_qty": null,
+          "ma7_daily": null,
+          "qty_on_hand": 10000.0,
+          "reorder_date": null,
+          "lead_time_days": 2,
+          "generated_ts": "2026-10-29T17:00:00Z"
+        },
+        {
+          "material": "CAP",
+          "forecast_date": "2026-11-02",
+          "forecast_qty": null,
+          "ma7_daily": null,
+          "qty_on_hand": 10000.0,
+          "reorder_date": null,
+          "lead_time_days": 2,
+          "generated_ts": "2026-10-29T17:00:00Z"
+        }
+      ]
+    }
+  },
+  {
+    "name": "deduplicate LABELER only",
+    "asOf": "2026-10-30T00:01:00+07:00",
+    "bom": {
+      "WATER": {
+        "CAP": {
+          "qty_per_bottle": 1.0,
+          "unit": "piece"
+        }
+      }
+    },
+    "events": [
+      {
+        "topic": "erp-inventory",
+        "key": "CAP",
+        "value": {
+          "ts": "2026-10-30T00:00:00+07:00",
+          "seq_no": 1,
+          "material": "CAP",
+          "qty_on_hand": 10000,
+          "qty_received": 0,
+          "reorder_point": 2000,
+          "lead_time_days": 2
+        }
+      },
+      {
+        "topic": "production-plan",
+        "key": "L1",
+        "value": {
+          "ts": "2026-10-30T00:00:00+07:00",
+          "seq_no": 2,
+          "shift_date": "2026-10-30",
+          "shift": "A",
+          "line": "L1",
+          "product": "WATER",
+          "target_bottles": 12000
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-30T00:00:00+07:00",
+          "seq_no": 1,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 0
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-30T00:01:00+07:00",
+          "seq_no": 2,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 100
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-30T00:00:00+07:00",
+          "seq_no": 1,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 0
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-30T00:01:00+07:00",
+          "seq_no": 2,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 100
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-FILLER",
+        "value": {
+          "ts": "2026-10-30T00:00:00+07:00",
+          "seq_no": 1,
+          "line": "L1",
+          "machine_id": "L1-FILLER",
+          "bottle_count": 0
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-FILLER",
+        "value": {
+          "ts": "2026-10-30T00:01:00+07:00",
+          "seq_no": 2,
+          "line": "L1",
+          "machine_id": "L1-FILLER",
+          "bottle_count": 100
+        }
+      }
+    ],
+    "expected": {
+      "inventory": [
+        {
+          "material": "CAP",
+          "qty_on_hand": 9900.0,
+          "consumed_last_min": 100.0,
+          "demand_next_8h": 11975.0,
+          "hours_left": 6.613778705636744,
+          "reorder_point": 2000.0,
+          "lead_time_days": 2,
+          "last_event_ts": "2026-10-29T17:01:00Z"
+        }
+      ],
+      "alerts": [
+        {
+          "target": "CAP",
+          "day": "2026-10-30",
+          "ts": "2026-10-29T17:01:00Z",
+          "kind": "MATERIAL_SHORTAGE",
+          "br": "BR7",
+          "severity": "CRITICAL",
+          "message": "CAP: shortage 2075; stock 9900; planned 8h demand 11975",
+          "value": 2075.0,
+          "threshold": 0.0
+        }
+      ],
+      "forecast": [
+        {
+          "material": "CAP",
+          "forecast_date": "2026-10-31",
+          "forecast_qty": null,
+          "ma7_daily": null,
+          "qty_on_hand": 9900.0,
+          "reorder_date": null,
+          "lead_time_days": 2,
+          "generated_ts": "2026-10-29T17:01:00Z"
+        },
+        {
+          "material": "CAP",
+          "forecast_date": "2026-11-01",
+          "forecast_qty": null,
+          "ma7_daily": null,
+          "qty_on_hand": 9900.0,
+          "reorder_date": null,
+          "lead_time_days": 2,
+          "generated_ts": "2026-10-29T17:01:00Z"
+        },
+        {
+          "material": "CAP",
+          "forecast_date": "2026-11-02",
+          "forecast_qty": null,
+          "ma7_daily": null,
+          "qty_on_hand": 9900.0,
+          "reorder_date": null,
+          "lead_time_days": 2,
+          "generated_ts": "2026-10-29T17:01:00Z"
+        }
+      ]
+    }
+  },
+  {
+    "name": "observed reset",
+    "asOf": "2026-10-30T00:00:30+07:00",
+    "bom": {
+      "WATER": {
+        "CAP": {
+          "qty_per_bottle": 1.0,
+          "unit": "piece"
+        }
+      }
+    },
+    "events": [
+      {
+        "topic": "erp-inventory",
+        "key": "CAP",
+        "value": {
+          "ts": "2026-10-30T00:00:00+07:00",
+          "seq_no": 1,
+          "material": "CAP",
+          "qty_on_hand": 10000,
+          "qty_received": 0,
+          "reorder_point": 2000,
+          "lead_time_days": 2
+        }
+      },
+      {
+        "topic": "production-plan",
+        "key": "L1",
+        "value": {
+          "ts": "2026-10-30T00:00:00+07:00",
+          "seq_no": 2,
+          "shift_date": "2026-10-30",
+          "shift": "A",
+          "line": "L1",
+          "product": "WATER",
+          "target_bottles": 12000
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-30T00:00:00+07:00",
+          "seq_no": 1,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 1000
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-30T00:00:10+07:00",
+          "seq_no": 2,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 1100
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-30T00:00:20+07:00",
+          "seq_no": 3,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 0
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-30T00:00:30+07:00",
+          "seq_no": 4,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 50
+        }
+      }
+    ],
+    "expected": {
+      "inventory": [
+        {
+          "material": "CAP",
+          "qty_on_hand": 9850.0,
+          "consumed_last_min": null,
+          "demand_next_8h": 11987.5,
+          "hours_left": 6.573514077163712,
+          "reorder_point": 2000.0,
+          "lead_time_days": 2,
+          "last_event_ts": "2026-10-29T17:00:30Z"
+        }
+      ],
+      "alerts": [
+        {
+          "target": "CAP",
+          "day": "2026-10-30",
+          "ts": "2026-10-29T17:00:30Z",
+          "kind": "MATERIAL_SHORTAGE",
+          "br": "BR7",
+          "severity": "CRITICAL",
+          "message": "CAP: shortage 2137.5; stock 9850; planned 8h demand 11987.5",
+          "value": 2137.5,
+          "threshold": 0.0
+        }
+      ],
+      "forecast": [
+        {
+          "material": "CAP",
+          "forecast_date": "2026-10-31",
+          "forecast_qty": null,
+          "ma7_daily": null,
+          "qty_on_hand": 9850.0,
+          "reorder_date": null,
+          "lead_time_days": 2,
+          "generated_ts": "2026-10-29T17:00:30Z"
+        },
+        {
+          "material": "CAP",
+          "forecast_date": "2026-11-01",
+          "forecast_qty": null,
+          "ma7_daily": null,
+          "qty_on_hand": 9850.0,
+          "reorder_date": null,
+          "lead_time_days": 2,
+          "generated_ts": "2026-10-29T17:00:30Z"
+        },
+        {
+          "material": "CAP",
+          "forecast_date": "2026-11-02",
+          "forecast_qty": null,
+          "ma7_daily": null,
+          "qty_on_hand": 9850.0,
+          "reorder_date": null,
+          "lead_time_days": 2,
+          "generated_ts": "2026-10-29T17:00:30Z"
+        }
+      ]
+    }
+  },
+  {
+    "name": "correct counter point",
+    "asOf": "2026-10-30T00:00:10+07:00",
+    "bom": {
+      "WATER": {
+        "CAP": {
+          "qty_per_bottle": 1.0,
+          "unit": "piece"
+        }
+      }
+    },
+    "events": [
+      {
+        "topic": "erp-inventory",
+        "key": "CAP",
+        "value": {
+          "ts": "2026-10-30T00:00:00+07:00",
+          "seq_no": 1,
+          "material": "CAP",
+          "qty_on_hand": 10000,
+          "qty_received": 0,
+          "reorder_point": 2000,
+          "lead_time_days": 2
+        }
+      },
+      {
+        "topic": "production-plan",
+        "key": "L1",
+        "value": {
+          "ts": "2026-10-30T00:00:00+07:00",
+          "seq_no": 2,
+          "shift_date": "2026-10-30",
+          "shift": "A",
+          "line": "L1",
+          "product": "WATER",
+          "target_bottles": 12000
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-30T00:00:00+07:00",
+          "seq_no": 1,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 0
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-30T00:00:10+07:00",
+          "seq_no": 2,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 100
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-30T00:00:10+07:00",
+          "seq_no": 3,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 120
+        }
+      }
+    ],
+    "expected": {
+      "inventory": [
+        {
+          "material": "CAP",
+          "qty_on_hand": 9880.0,
+          "consumed_last_min": null,
+          "demand_next_8h": 11995.833333333334,
+          "hours_left": 6.588954498089614,
+          "reorder_point": 2000.0,
+          "lead_time_days": 2,
+          "last_event_ts": "2026-10-29T17:00:10Z"
+        }
+      ],
+      "alerts": [
+        {
+          "target": "CAP",
+          "day": "2026-10-30",
+          "ts": "2026-10-29T17:00:10Z",
+          "kind": "MATERIAL_SHORTAGE",
+          "br": "BR7",
+          "severity": "CRITICAL",
+          "message": "CAP: shortage 2115.83; stock 9880; planned 8h demand 11995.8",
+          "value": 2115.833333333334,
+          "threshold": 0.0
+        }
+      ],
+      "forecast": [
+        {
+          "material": "CAP",
+          "forecast_date": "2026-10-31",
+          "forecast_qty": null,
+          "ma7_daily": null,
+          "qty_on_hand": 9880.0,
+          "reorder_date": null,
+          "lead_time_days": 2,
+          "generated_ts": "2026-10-29T17:00:10Z"
+        },
+        {
+          "material": "CAP",
+          "forecast_date": "2026-11-01",
+          "forecast_qty": null,
+          "ma7_daily": null,
+          "qty_on_hand": 9880.0,
+          "reorder_date": null,
+          "lead_time_days": 2,
+          "generated_ts": "2026-10-29T17:00:10Z"
+        },
+        {
+          "material": "CAP",
+          "forecast_date": "2026-11-02",
+          "forecast_qty": null,
+          "ma7_daily": null,
+          "qty_on_hand": 9880.0,
+          "reorder_date": null,
+          "lead_time_days": 2,
+          "generated_ts": "2026-10-29T17:00:10Z"
+        }
+      ]
+    }
+  },
+  {
+    "name": "ambiguous snapshot boundary",
+    "asOf": "2026-10-30T00:01:00+07:00",
+    "bom": {
+      "WATER": {
+        "CAP": {
+          "qty_per_bottle": 1.0,
+          "unit": "piece"
+        }
+      }
+    },
+    "events": [
+      {
+        "topic": "erp-inventory",
+        "key": "CAP",
+        "value": {
+          "ts": "2026-10-30T00:00:30+07:00",
+          "seq_no": 1,
+          "material": "CAP",
+          "qty_on_hand": 10000,
+          "qty_received": 0,
+          "reorder_point": 2000,
+          "lead_time_days": 2
+        }
+      },
+      {
+        "topic": "production-plan",
+        "key": "L1",
+        "value": {
+          "ts": "2026-10-30T00:00:00+07:00",
+          "seq_no": 2,
+          "shift_date": "2026-10-30",
+          "shift": "A",
+          "line": "L1",
+          "product": "WATER",
+          "target_bottles": 12000
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-30T00:00:00+07:00",
+          "seq_no": 1,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 0
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-30T00:01:00+07:00",
+          "seq_no": 2,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 100
+        }
+      }
+    ],
+    "expected": {
+      "inventory": [
+        {
+          "material": "CAP",
+          "qty_on_hand": null,
+          "consumed_last_min": 100.0,
+          "demand_next_8h": 11975.0,
+          "hours_left": null,
+          "reorder_point": 2000.0,
+          "lead_time_days": 2,
+          "last_event_ts": "2026-10-29T17:01:00Z"
+        }
+      ],
+      "alerts": [],
+      "forecast": [
+        {
+          "material": "CAP",
+          "forecast_date": "2026-10-31",
+          "forecast_qty": null,
+          "ma7_daily": null,
+          "qty_on_hand": null,
+          "reorder_date": null,
+          "lead_time_days": 2,
+          "generated_ts": "2026-10-29T17:01:00Z"
+        },
+        {
+          "material": "CAP",
+          "forecast_date": "2026-11-01",
+          "forecast_qty": null,
+          "ma7_daily": null,
+          "qty_on_hand": null,
+          "reorder_date": null,
+          "lead_time_days": 2,
+          "generated_ts": "2026-10-29T17:01:00Z"
+        },
+        {
+          "material": "CAP",
+          "forecast_date": "2026-11-02",
+          "forecast_qty": null,
+          "ma7_daily": null,
+          "qty_on_hand": null,
+          "reorder_date": null,
+          "lead_time_days": 2,
+          "generated_ts": "2026-10-29T17:01:00Z"
+        }
+      ]
+    }
+  },
+  {
+    "name": "snapshot includes earlier production",
+    "asOf": "2026-10-30T00:01:00+07:00",
+    "bom": {
+      "WATER": {
+        "CAP": {
+          "qty_per_bottle": 1.0,
+          "unit": "piece"
+        }
+      }
+    },
+    "events": [
+      {
+        "topic": "erp-inventory",
+        "key": "CAP",
+        "value": {
+          "ts": "2026-10-30T00:00:30+07:00",
+          "seq_no": 1,
+          "material": "CAP",
+          "qty_on_hand": 9900,
+          "qty_received": 0,
+          "reorder_point": 2000,
+          "lead_time_days": 2
+        }
+      },
+      {
+        "topic": "production-plan",
+        "key": "L1",
+        "value": {
+          "ts": "2026-10-30T00:00:00+07:00",
+          "seq_no": 2,
+          "shift_date": "2026-10-30",
+          "shift": "A",
+          "line": "L1",
+          "product": "WATER",
+          "target_bottles": 12000
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-30T00:00:00+07:00",
+          "seq_no": 1,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 0
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-30T00:00:30+07:00",
+          "seq_no": 2,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 100
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-30T00:01:00+07:00",
+          "seq_no": 3,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 150
+        }
+      }
+    ],
+    "expected": {
+      "inventory": [
+        {
+          "material": "CAP",
+          "qty_on_hand": 9850.0,
+          "consumed_last_min": 150.0,
+          "demand_next_8h": 11975.0,
+          "hours_left": 6.580375782881002,
+          "reorder_point": 2000.0,
+          "lead_time_days": 2,
+          "last_event_ts": "2026-10-29T17:01:00Z"
+        }
+      ],
+      "alerts": [
+        {
+          "target": "CAP",
+          "day": "2026-10-30",
+          "ts": "2026-10-29T17:01:00Z",
+          "kind": "MATERIAL_SHORTAGE",
+          "br": "BR7",
+          "severity": "CRITICAL",
+          "message": "CAP: shortage 2125; stock 9850; planned 8h demand 11975",
+          "value": 2125.0,
+          "threshold": 0.0
+        }
+      ],
+      "forecast": [
+        {
+          "material": "CAP",
+          "forecast_date": "2026-10-31",
+          "forecast_qty": null,
+          "ma7_daily": null,
+          "qty_on_hand": 9850.0,
+          "reorder_date": null,
+          "lead_time_days": 2,
+          "generated_ts": "2026-10-29T17:01:00Z"
+        },
+        {
+          "material": "CAP",
+          "forecast_date": "2026-11-01",
+          "forecast_qty": null,
+          "ma7_daily": null,
+          "qty_on_hand": 9850.0,
+          "reorder_date": null,
+          "lead_time_days": 2,
+          "generated_ts": "2026-10-29T17:01:00Z"
+        },
+        {
+          "material": "CAP",
+          "forecast_date": "2026-11-02",
+          "forecast_qty": null,
+          "ma7_daily": null,
+          "qty_on_hand": 9850.0,
+          "reorder_date": null,
+          "lead_time_days": 2,
+          "generated_ts": "2026-10-29T17:01:00Z"
+        }
+      ]
+    }
+  },
+  {
+    "name": "missing product remains unknown",
+    "asOf": "2026-10-30T00:01:00+07:00",
+    "bom": {
+      "WATER": {
+        "CAP": {
+          "qty_per_bottle": 1.0,
+          "unit": "piece"
+        }
+      }
+    },
+    "events": [
+      {
+        "topic": "erp-inventory",
+        "key": "CAP",
+        "value": {
+          "ts": "2026-10-30T00:00:00+07:00",
+          "seq_no": 1,
+          "material": "CAP",
+          "qty_on_hand": 10000,
+          "qty_received": 0,
+          "reorder_point": 2000,
+          "lead_time_days": 2
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-30T00:00:00+07:00",
+          "seq_no": 1,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 0
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-30T00:01:00+07:00",
+          "seq_no": 2,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 100
+        }
+      }
+    ],
+    "expected": {
+      "inventory": [
+        {
+          "material": "CAP",
+          "qty_on_hand": null,
+          "consumed_last_min": null,
+          "demand_next_8h": 0.0,
+          "hours_left": null,
+          "reorder_point": 2000.0,
+          "lead_time_days": 2,
+          "last_event_ts": "2026-10-29T17:01:00Z"
+        }
+      ],
+      "alerts": [],
+      "forecast": [
+        {
+          "material": "CAP",
+          "forecast_date": "2026-10-31",
+          "forecast_qty": null,
+          "ma7_daily": null,
+          "qty_on_hand": null,
+          "reorder_date": null,
+          "lead_time_days": 2,
+          "generated_ts": "2026-10-29T17:01:00Z"
+        },
+        {
+          "material": "CAP",
+          "forecast_date": "2026-11-01",
+          "forecast_qty": null,
+          "ma7_daily": null,
+          "qty_on_hand": null,
+          "reorder_date": null,
+          "lead_time_days": 2,
+          "generated_ts": "2026-10-29T17:01:00Z"
+        },
+        {
+          "material": "CAP",
+          "forecast_date": "2026-11-02",
+          "forecast_qty": null,
+          "ma7_daily": null,
+          "qty_on_hand": null,
+          "reorder_date": null,
+          "lead_time_days": 2,
+          "generated_ts": "2026-10-29T17:01:00Z"
+        }
+      ]
+    }
+  },
+  {
+    "name": "missing telemetry remains unknown",
+    "asOf": "2026-10-30T00:01:00+07:00",
+    "bom": {
+      "WATER": {
+        "CAP": {
+          "qty_per_bottle": 1.0,
+          "unit": "piece"
+        }
+      }
+    },
+    "events": [
+      {
+        "topic": "erp-inventory",
+        "key": "CAP",
+        "value": {
+          "ts": "2026-10-30T00:00:00+07:00",
+          "seq_no": 1,
+          "material": "CAP",
+          "qty_on_hand": 10000,
+          "qty_received": 0,
+          "reorder_point": 2000,
+          "lead_time_days": 2
+        }
+      },
+      {
+        "topic": "production-plan",
+        "key": "L1",
+        "value": {
+          "ts": "2026-10-30T00:00:00+07:00",
+          "seq_no": 2,
+          "shift_date": "2026-10-30",
+          "shift": "A",
+          "line": "L1",
+          "product": "WATER",
+          "target_bottles": 12000
+        }
+      }
+    ],
+    "expected": {
+      "inventory": [
+        {
+          "material": "CAP",
+          "qty_on_hand": null,
+          "consumed_last_min": null,
+          "demand_next_8h": 11975.0,
+          "hours_left": null,
+          "reorder_point": 2000.0,
+          "lead_time_days": 2,
+          "last_event_ts": "2026-10-29T17:01:00Z"
+        }
+      ],
+      "alerts": [],
+      "forecast": [
+        {
+          "material": "CAP",
+          "forecast_date": "2026-10-31",
+          "forecast_qty": null,
+          "ma7_daily": null,
+          "qty_on_hand": null,
+          "reorder_date": null,
+          "lead_time_days": 2,
+          "generated_ts": "2026-10-29T17:01:00Z"
+        },
+        {
+          "material": "CAP",
+          "forecast_date": "2026-11-01",
+          "forecast_qty": null,
+          "ma7_daily": null,
+          "qty_on_hand": null,
+          "reorder_date": null,
+          "lead_time_days": 2,
+          "generated_ts": "2026-10-29T17:01:00Z"
+        },
+        {
+          "material": "CAP",
+          "forecast_date": "2026-11-02",
+          "forecast_qty": null,
+          "ma7_daily": null,
+          "qty_on_hand": null,
+          "reorder_date": null,
+          "lead_time_days": 2,
+          "generated_ts": "2026-10-29T17:01:00Z"
+        }
+      ]
+    }
+  },
+  {
+    "name": "no demand",
+    "asOf": "2026-10-30T00:00:00+07:00",
+    "bom": {
+      "WATER": {
+        "CAP": {
+          "qty_per_bottle": 1.0,
+          "unit": "piece"
+        }
+      }
+    },
+    "events": [
+      {
+        "topic": "erp-inventory",
+        "key": "CAP",
+        "value": {
+          "ts": "2026-10-30T00:00:00+07:00",
+          "seq_no": 1,
+          "material": "CAP",
+          "qty_on_hand": 10000,
+          "qty_received": 0,
+          "reorder_point": 2000,
+          "lead_time_days": 2
+        }
+      }
+    ],
+    "expected": {
+      "inventory": [
+        {
+          "material": "CAP",
+          "qty_on_hand": 10000.0,
+          "consumed_last_min": 0.0,
+          "demand_next_8h": 0.0,
+          "hours_left": null,
+          "reorder_point": 2000.0,
+          "lead_time_days": 2,
+          "last_event_ts": "2026-10-29T17:00:00Z"
+        }
+      ],
+      "alerts": [
+        {
+          "target": "CAP",
+          "day": "2026-10-30",
+          "ts": "2026-10-29T17:00:00Z",
+          "kind": "MATERIAL_SHORTAGE",
+          "br": "BR7",
+          "severity": "INFO",
+          "message": "CAP: shortage 0; stock 10000; planned 8h demand 0",
+          "value": 0.0,
+          "threshold": 0.0
+        }
+      ],
+      "forecast": [
+        {
+          "material": "CAP",
+          "forecast_date": "2026-10-31",
+          "forecast_qty": null,
+          "ma7_daily": null,
+          "qty_on_hand": 10000.0,
+          "reorder_date": null,
+          "lead_time_days": 2,
+          "generated_ts": "2026-10-29T17:00:00Z"
+        },
+        {
+          "material": "CAP",
+          "forecast_date": "2026-11-01",
+          "forecast_qty": null,
+          "ma7_daily": null,
+          "qty_on_hand": 10000.0,
+          "reorder_date": null,
+          "lead_time_days": 2,
+          "generated_ts": "2026-10-29T17:00:00Z"
+        },
+        {
+          "material": "CAP",
+          "forecast_date": "2026-11-02",
+          "forecast_qty": null,
+          "ma7_daily": null,
+          "qty_on_hand": 10000.0,
+          "reorder_date": null,
+          "lead_time_days": 2,
+          "generated_ts": "2026-10-29T17:00:00Z"
+        }
+      ]
+    }
+  },
+  {
+    "name": "MA7 1100",
+    "asOf": "2026-10-30T00:00:00+07:00",
+    "bom": {
+      "WATER": {
+        "CAP": {
+          "qty_per_bottle": 1.0,
+          "unit": "piece"
+        }
+      }
+    },
+    "events": [
+      {
+        "topic": "erp-inventory",
+        "key": "CAP",
+        "value": {
+          "ts": "2026-10-30T00:00:00+07:00",
+          "seq_no": 1,
+          "material": "CAP",
+          "qty_on_hand": 10000,
+          "qty_received": 0,
+          "reorder_point": 2000,
+          "lead_time_days": 2
+        }
+      },
+      {
+        "topic": "production-plan",
+        "key": "L1",
+        "value": {
+          "ts": "2026-10-23T00:00:00+07:00",
+          "seq_no": 1,
+          "shift_date": "2026-10-23",
+          "shift": "A",
+          "line": "L1",
+          "product": "WATER",
+          "target_bottles": 1000
+        }
+      },
+      {
+        "topic": "production-plan",
+        "key": "L1",
+        "value": {
+          "ts": "2026-10-24T00:00:00+07:00",
+          "seq_no": 2,
+          "shift_date": "2026-10-24",
+          "shift": "A",
+          "line": "L1",
+          "product": "WATER",
+          "target_bottles": 1100
+        }
+      },
+      {
+        "topic": "production-plan",
+        "key": "L1",
+        "value": {
+          "ts": "2026-10-25T00:00:00+07:00",
+          "seq_no": 3,
+          "shift_date": "2026-10-25",
+          "shift": "A",
+          "line": "L1",
+          "product": "WATER",
+          "target_bottles": 1200
+        }
+      },
+      {
+        "topic": "production-plan",
+        "key": "L1",
+        "value": {
+          "ts": "2026-10-26T00:00:00+07:00",
+          "seq_no": 4,
+          "shift_date": "2026-10-26",
+          "shift": "A",
+          "line": "L1",
+          "product": "WATER",
+          "target_bottles": 1000
+        }
+      },
+      {
+        "topic": "production-plan",
+        "key": "L1",
+        "value": {
+          "ts": "2026-10-27T00:00:00+07:00",
+          "seq_no": 5,
+          "shift_date": "2026-10-27",
+          "shift": "A",
+          "line": "L1",
+          "product": "WATER",
+          "target_bottles": 1300
+        }
+      },
+      {
+        "topic": "production-plan",
+        "key": "L1",
+        "value": {
+          "ts": "2026-10-28T00:00:00+07:00",
+          "seq_no": 6,
+          "shift_date": "2026-10-28",
+          "shift": "A",
+          "line": "L1",
+          "product": "WATER",
+          "target_bottles": 1100
+        }
+      },
+      {
+        "topic": "production-plan",
+        "key": "L1",
+        "value": {
+          "ts": "2026-10-29T00:00:00+07:00",
+          "seq_no": 7,
+          "shift_date": "2026-10-29",
+          "shift": "A",
+          "line": "L1",
+          "product": "WATER",
+          "target_bottles": 1000
+        }
+      },
+      {
+        "topic": "production-plan",
+        "key": "L1",
+        "value": {
+          "ts": "2026-10-30T00:00:00+07:00",
+          "seq_no": 100,
+          "shift_date": "2026-10-30",
+          "shift": "A",
+          "line": "L1",
+          "product": "WATER",
+          "target_bottles": 12000
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-23T00:00:00+07:00",
+          "seq_no": 1,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 0
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-24T00:00:00+07:00",
+          "seq_no": 2,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 1000
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-24T00:00:00+07:00",
+          "seq_no": 3,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 1000
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-25T00:00:00+07:00",
+          "seq_no": 4,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 2100
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-25T00:00:00+07:00",
+          "seq_no": 5,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 2100
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-26T00:00:00+07:00",
+          "seq_no": 6,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 3300
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-26T00:00:00+07:00",
+          "seq_no": 7,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 3300
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-27T00:00:00+07:00",
+          "seq_no": 8,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 4300
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-27T00:00:00+07:00",
+          "seq_no": 9,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 4300
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-28T00:00:00+07:00",
+          "seq_no": 10,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 5600
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-28T00:00:00+07:00",
+          "seq_no": 11,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 5600
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-29T00:00:00+07:00",
+          "seq_no": 12,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 6700
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-29T00:00:00+07:00",
+          "seq_no": 13,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 6700
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-30T00:00:00+07:00",
+          "seq_no": 14,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 7700
+        }
+      }
+    ],
+    "expected": {
+      "inventory": [
+        {
+          "material": "CAP",
+          "qty_on_hand": 10000.0,
+          "consumed_last_min": null,
+          "demand_next_8h": 12000.0,
+          "hours_left": 6.666666666666667,
+          "reorder_point": 2000.0,
+          "lead_time_days": 2,
+          "last_event_ts": "2026-10-29T17:00:00Z"
+        }
+      ],
+      "alerts": [
+        {
+          "target": "CAP",
+          "day": "2026-10-30",
+          "ts": "2026-10-29T17:00:00Z",
+          "kind": "MATERIAL_SHORTAGE",
+          "br": "BR7",
+          "severity": "CRITICAL",
+          "message": "CAP: shortage 2000; stock 10000; planned 8h demand 12000",
+          "value": 2000.0,
+          "threshold": 0.0
+        }
+      ],
+      "forecast": [
+        {
+          "material": "CAP",
+          "forecast_date": "2026-10-31",
+          "forecast_qty": 1100.0,
+          "ma7_daily": 1100.0,
+          "qty_on_hand": 10000.0,
+          "reorder_date": "2026-11-04",
+          "lead_time_days": 2,
+          "generated_ts": "2026-10-29T17:00:00Z"
+        },
+        {
+          "material": "CAP",
+          "forecast_date": "2026-11-01",
+          "forecast_qty": 1100.0,
+          "ma7_daily": 1100.0,
+          "qty_on_hand": 10000.0,
+          "reorder_date": "2026-11-04",
+          "lead_time_days": 2,
+          "generated_ts": "2026-10-29T17:00:00Z"
+        },
+        {
+          "material": "CAP",
+          "forecast_date": "2026-11-02",
+          "forecast_qty": 1100.0,
+          "ma7_daily": 1100.0,
+          "qty_on_hand": 10000.0,
+          "reorder_date": "2026-11-04",
+          "lead_time_days": 2,
+          "generated_ts": "2026-10-29T17:00:00Z"
+        }
+      ]
+    }
+  },
+  {
+    "name": "observed zero days",
+    "asOf": "2026-10-30T00:00:00+07:00",
+    "bom": {
+      "WATER": {
+        "CAP": {
+          "qty_per_bottle": 1.0,
+          "unit": "piece"
+        }
+      }
+    },
+    "events": [
+      {
+        "topic": "erp-inventory",
+        "key": "CAP",
+        "value": {
+          "ts": "2026-10-30T00:00:00+07:00",
+          "seq_no": 1,
+          "material": "CAP",
+          "qty_on_hand": 10000,
+          "qty_received": 0,
+          "reorder_point": 2000,
+          "lead_time_days": 2
+        }
+      },
+      {
+        "topic": "production-plan",
+        "key": "L1",
+        "value": {
+          "ts": "2026-10-23T00:00:00+07:00",
+          "seq_no": 1,
+          "shift_date": "2026-10-23",
+          "shift": "A",
+          "line": "L1",
+          "product": "WATER",
+          "target_bottles": 0
+        }
+      },
+      {
+        "topic": "production-plan",
+        "key": "L1",
+        "value": {
+          "ts": "2026-10-24T00:00:00+07:00",
+          "seq_no": 2,
+          "shift_date": "2026-10-24",
+          "shift": "A",
+          "line": "L1",
+          "product": "WATER",
+          "target_bottles": 0
+        }
+      },
+      {
+        "topic": "production-plan",
+        "key": "L1",
+        "value": {
+          "ts": "2026-10-25T00:00:00+07:00",
+          "seq_no": 3,
+          "shift_date": "2026-10-25",
+          "shift": "A",
+          "line": "L1",
+          "product": "WATER",
+          "target_bottles": 0
+        }
+      },
+      {
+        "topic": "production-plan",
+        "key": "L1",
+        "value": {
+          "ts": "2026-10-26T00:00:00+07:00",
+          "seq_no": 4,
+          "shift_date": "2026-10-26",
+          "shift": "A",
+          "line": "L1",
+          "product": "WATER",
+          "target_bottles": 0
+        }
+      },
+      {
+        "topic": "production-plan",
+        "key": "L1",
+        "value": {
+          "ts": "2026-10-27T00:00:00+07:00",
+          "seq_no": 5,
+          "shift_date": "2026-10-27",
+          "shift": "A",
+          "line": "L1",
+          "product": "WATER",
+          "target_bottles": 0
+        }
+      },
+      {
+        "topic": "production-plan",
+        "key": "L1",
+        "value": {
+          "ts": "2026-10-28T00:00:00+07:00",
+          "seq_no": 6,
+          "shift_date": "2026-10-28",
+          "shift": "A",
+          "line": "L1",
+          "product": "WATER",
+          "target_bottles": 0
+        }
+      },
+      {
+        "topic": "production-plan",
+        "key": "L1",
+        "value": {
+          "ts": "2026-10-29T00:00:00+07:00",
+          "seq_no": 7,
+          "shift_date": "2026-10-29",
+          "shift": "A",
+          "line": "L1",
+          "product": "WATER",
+          "target_bottles": 0
+        }
+      },
+      {
+        "topic": "production-plan",
+        "key": "L1",
+        "value": {
+          "ts": "2026-10-30T00:00:00+07:00",
+          "seq_no": 100,
+          "shift_date": "2026-10-30",
+          "shift": "A",
+          "line": "L1",
+          "product": "WATER",
+          "target_bottles": 12000
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-23T00:00:00+07:00",
+          "seq_no": 1,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 0
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-24T00:00:00+07:00",
+          "seq_no": 2,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 0
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-24T00:00:00+07:00",
+          "seq_no": 3,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 0
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-25T00:00:00+07:00",
+          "seq_no": 4,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 0
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-25T00:00:00+07:00",
+          "seq_no": 5,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 0
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-26T00:00:00+07:00",
+          "seq_no": 6,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 0
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-26T00:00:00+07:00",
+          "seq_no": 7,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 0
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-27T00:00:00+07:00",
+          "seq_no": 8,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 0
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-27T00:00:00+07:00",
+          "seq_no": 9,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 0
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-28T00:00:00+07:00",
+          "seq_no": 10,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 0
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-28T00:00:00+07:00",
+          "seq_no": 11,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 0
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-29T00:00:00+07:00",
+          "seq_no": 12,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 0
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-29T00:00:00+07:00",
+          "seq_no": 13,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 0
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-30T00:00:00+07:00",
+          "seq_no": 14,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 0
+        }
+      }
+    ],
+    "expected": {
+      "inventory": [
+        {
+          "material": "CAP",
+          "qty_on_hand": 10000.0,
+          "consumed_last_min": null,
+          "demand_next_8h": 12000.0,
+          "hours_left": 6.666666666666667,
+          "reorder_point": 2000.0,
+          "lead_time_days": 2,
+          "last_event_ts": "2026-10-29T17:00:00Z"
+        }
+      ],
+      "alerts": [
+        {
+          "target": "CAP",
+          "day": "2026-10-30",
+          "ts": "2026-10-29T17:00:00Z",
+          "kind": "MATERIAL_SHORTAGE",
+          "br": "BR7",
+          "severity": "CRITICAL",
+          "message": "CAP: shortage 2000; stock 10000; planned 8h demand 12000",
+          "value": 2000.0,
+          "threshold": 0.0
+        }
+      ],
+      "forecast": [
+        {
+          "material": "CAP",
+          "forecast_date": "2026-10-31",
+          "forecast_qty": 0.0,
+          "ma7_daily": 0.0,
+          "qty_on_hand": 10000.0,
+          "reorder_date": null,
+          "lead_time_days": 2,
+          "generated_ts": "2026-10-29T17:00:00Z"
+        },
+        {
+          "material": "CAP",
+          "forecast_date": "2026-11-01",
+          "forecast_qty": 0.0,
+          "ma7_daily": 0.0,
+          "qty_on_hand": 10000.0,
+          "reorder_date": null,
+          "lead_time_days": 2,
+          "generated_ts": "2026-10-29T17:00:00Z"
+        },
+        {
+          "material": "CAP",
+          "forecast_date": "2026-11-02",
+          "forecast_qty": 0.0,
+          "ma7_daily": 0.0,
+          "qty_on_hand": 10000.0,
+          "reorder_date": null,
+          "lead_time_days": 2,
+          "generated_ts": "2026-10-29T17:00:00Z"
+        }
+      ]
+    }
+  },
+  {
+    "name": "full 86400 seconds",
+    "asOf": "2026-10-30T00:00:00+07:00",
+    "bom": {
+      "WATER": {
+        "CAP": {
+          "qty_per_bottle": 1.0,
+          "unit": "piece"
+        }
+      }
+    },
+    "events": [
+      {
+        "topic": "erp-inventory",
+        "key": "CAP",
+        "value": {
+          "ts": "2026-10-30T00:00:00+07:00",
+          "seq_no": 1,
+          "material": "CAP",
+          "qty_on_hand": 10000,
+          "qty_received": 0,
+          "reorder_point": 2000,
+          "lead_time_days": 2
+        }
+      },
+      {
+        "topic": "production-plan",
+        "key": "L1",
+        "value": {
+          "ts": "2026-10-23T00:00:00+07:00",
+          "seq_no": 1,
+          "shift_date": "2026-10-23",
+          "shift": "A",
+          "line": "L1",
+          "product": "WATER",
+          "target_bottles": 86400
+        }
+      },
+      {
+        "topic": "production-plan",
+        "key": "L1",
+        "value": {
+          "ts": "2026-10-24T00:00:00+07:00",
+          "seq_no": 2,
+          "shift_date": "2026-10-24",
+          "shift": "A",
+          "line": "L1",
+          "product": "WATER",
+          "target_bottles": 86400
+        }
+      },
+      {
+        "topic": "production-plan",
+        "key": "L1",
+        "value": {
+          "ts": "2026-10-25T00:00:00+07:00",
+          "seq_no": 3,
+          "shift_date": "2026-10-25",
+          "shift": "A",
+          "line": "L1",
+          "product": "WATER",
+          "target_bottles": 86400
+        }
+      },
+      {
+        "topic": "production-plan",
+        "key": "L1",
+        "value": {
+          "ts": "2026-10-26T00:00:00+07:00",
+          "seq_no": 4,
+          "shift_date": "2026-10-26",
+          "shift": "A",
+          "line": "L1",
+          "product": "WATER",
+          "target_bottles": 86400
+        }
+      },
+      {
+        "topic": "production-plan",
+        "key": "L1",
+        "value": {
+          "ts": "2026-10-27T00:00:00+07:00",
+          "seq_no": 5,
+          "shift_date": "2026-10-27",
+          "shift": "A",
+          "line": "L1",
+          "product": "WATER",
+          "target_bottles": 86400
+        }
+      },
+      {
+        "topic": "production-plan",
+        "key": "L1",
+        "value": {
+          "ts": "2026-10-28T00:00:00+07:00",
+          "seq_no": 6,
+          "shift_date": "2026-10-28",
+          "shift": "A",
+          "line": "L1",
+          "product": "WATER",
+          "target_bottles": 86400
+        }
+      },
+      {
+        "topic": "production-plan",
+        "key": "L1",
+        "value": {
+          "ts": "2026-10-29T00:00:00+07:00",
+          "seq_no": 7,
+          "shift_date": "2026-10-29",
+          "shift": "A",
+          "line": "L1",
+          "product": "WATER",
+          "target_bottles": 86400
+        }
+      },
+      {
+        "topic": "production-plan",
+        "key": "L1",
+        "value": {
+          "ts": "2026-10-30T00:00:00+07:00",
+          "seq_no": 100,
+          "shift_date": "2026-10-30",
+          "shift": "A",
+          "line": "L1",
+          "product": "WATER",
+          "target_bottles": 12000
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-23T00:00:00+07:00",
+          "seq_no": 1,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 0
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-24T00:00:00+07:00",
+          "seq_no": 2,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 86400
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-24T00:00:00+07:00",
+          "seq_no": 3,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 86400
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-25T00:00:00+07:00",
+          "seq_no": 4,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 172800
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-25T00:00:00+07:00",
+          "seq_no": 5,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 172800
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-26T00:00:00+07:00",
+          "seq_no": 6,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 259200
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-26T00:00:00+07:00",
+          "seq_no": 7,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 259200
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-27T00:00:00+07:00",
+          "seq_no": 8,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 345600
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-27T00:00:00+07:00",
+          "seq_no": 9,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 345600
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-28T00:00:00+07:00",
+          "seq_no": 10,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 432000
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-28T00:00:00+07:00",
+          "seq_no": 11,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 432000
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-29T00:00:00+07:00",
+          "seq_no": 12,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 518400
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-29T00:00:00+07:00",
+          "seq_no": 13,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 518400
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-30T00:00:00+07:00",
+          "seq_no": 14,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 604800
+        }
+      }
+    ],
+    "expected": {
+      "inventory": [
+        {
+          "material": "CAP",
+          "qty_on_hand": 10000.0,
+          "consumed_last_min": null,
+          "demand_next_8h": 12000.0,
+          "hours_left": 6.666666666666667,
+          "reorder_point": 2000.0,
+          "lead_time_days": 2,
+          "last_event_ts": "2026-10-29T17:00:00Z"
+        }
+      ],
+      "alerts": [
+        {
+          "target": "CAP",
+          "day": "2026-10-30",
+          "ts": "2026-10-29T17:00:00Z",
+          "kind": "MATERIAL_SHORTAGE",
+          "br": "BR7",
+          "severity": "CRITICAL",
+          "message": "CAP: shortage 2000; stock 10000; planned 8h demand 12000",
+          "value": 2000.0,
+          "threshold": 0.0
+        }
+      ],
+      "forecast": [
+        {
+          "material": "CAP",
+          "forecast_date": "2026-10-31",
+          "forecast_qty": 86400.0,
+          "ma7_daily": 86400.0,
+          "qty_on_hand": 10000.0,
+          "reorder_date": "2026-10-30",
+          "lead_time_days": 2,
+          "generated_ts": "2026-10-29T17:00:00Z"
+        },
+        {
+          "material": "CAP",
+          "forecast_date": "2026-11-01",
+          "forecast_qty": 86400.0,
+          "ma7_daily": 86400.0,
+          "qty_on_hand": 10000.0,
+          "reorder_date": "2026-10-30",
+          "lead_time_days": 2,
+          "generated_ts": "2026-10-29T17:00:00Z"
+        },
+        {
+          "material": "CAP",
+          "forecast_date": "2026-11-02",
+          "forecast_qty": 86400.0,
+          "ma7_daily": 86400.0,
+          "qty_on_hand": 10000.0,
+          "reorder_date": "2026-10-30",
+          "lead_time_days": 2,
+          "generated_ts": "2026-10-29T17:00:00Z"
+        }
+      ]
+    }
+  },
+  {
+    "name": "missing history day",
+    "asOf": "2026-10-30T00:00:00+07:00",
+    "bom": {
+      "WATER": {
+        "CAP": {
+          "qty_per_bottle": 1.0,
+          "unit": "piece"
+        }
+      }
+    },
+    "events": [
+      {
+        "topic": "erp-inventory",
+        "key": "CAP",
+        "value": {
+          "ts": "2026-10-30T00:00:00+07:00",
+          "seq_no": 1,
+          "material": "CAP",
+          "qty_on_hand": 10000,
+          "qty_received": 0,
+          "reorder_point": 2000,
+          "lead_time_days": 2
+        }
+      },
+      {
+        "topic": "production-plan",
+        "key": "L1",
+        "value": {
+          "ts": "2026-10-23T00:00:00+07:00",
+          "seq_no": 1,
+          "shift_date": "2026-10-23",
+          "shift": "A",
+          "line": "L1",
+          "product": "WATER",
+          "target_bottles": 1000
+        }
+      },
+      {
+        "topic": "production-plan",
+        "key": "L1",
+        "value": {
+          "ts": "2026-10-24T00:00:00+07:00",
+          "seq_no": 2,
+          "shift_date": "2026-10-24",
+          "shift": "A",
+          "line": "L1",
+          "product": "WATER",
+          "target_bottles": 1100
+        }
+      },
+      {
+        "topic": "production-plan",
+        "key": "L1",
+        "value": {
+          "ts": "2026-10-25T00:00:00+07:00",
+          "seq_no": 3,
+          "shift_date": "2026-10-25",
+          "shift": "A",
+          "line": "L1",
+          "product": "WATER",
+          "target_bottles": 1200
+        }
+      },
+      {
+        "topic": "production-plan",
+        "key": "L1",
+        "value": {
+          "ts": "2026-10-26T00:00:00+07:00",
+          "seq_no": 4,
+          "shift_date": "2026-10-26",
+          "shift": "A",
+          "line": "L1",
+          "product": "WATER",
+          "target_bottles": 1000
+        }
+      },
+      {
+        "topic": "production-plan",
+        "key": "L1",
+        "value": {
+          "ts": "2026-10-27T00:00:00+07:00",
+          "seq_no": 5,
+          "shift_date": "2026-10-27",
+          "shift": "A",
+          "line": "L1",
+          "product": "WATER",
+          "target_bottles": 1300
+        }
+      },
+      {
+        "topic": "production-plan",
+        "key": "L1",
+        "value": {
+          "ts": "2026-10-28T00:00:00+07:00",
+          "seq_no": 6,
+          "shift_date": "2026-10-28",
+          "shift": "A",
+          "line": "L1",
+          "product": "WATER",
+          "target_bottles": 1100
+        }
+      },
+      {
+        "topic": "production-plan",
+        "key": "L1",
+        "value": {
+          "ts": "2026-10-29T00:00:00+07:00",
+          "seq_no": 7,
+          "shift_date": "2026-10-29",
+          "shift": "A",
+          "line": "L1",
+          "product": "WATER",
+          "target_bottles": 1000
+        }
+      },
+      {
+        "topic": "production-plan",
+        "key": "L1",
+        "value": {
+          "ts": "2026-10-30T00:00:00+07:00",
+          "seq_no": 100,
+          "shift_date": "2026-10-30",
+          "shift": "A",
+          "line": "L1",
+          "product": "WATER",
+          "target_bottles": 12000
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-24T00:00:00+07:00",
+          "seq_no": 3,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 1000
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-25T00:00:00+07:00",
+          "seq_no": 4,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 2100
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-25T00:00:00+07:00",
+          "seq_no": 5,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 2100
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-26T00:00:00+07:00",
+          "seq_no": 6,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 3300
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-26T00:00:00+07:00",
+          "seq_no": 7,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 3300
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-27T00:00:00+07:00",
+          "seq_no": 8,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 4300
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-27T00:00:00+07:00",
+          "seq_no": 9,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 4300
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-28T00:00:00+07:00",
+          "seq_no": 10,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 5600
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-28T00:00:00+07:00",
+          "seq_no": 11,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 5600
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-29T00:00:00+07:00",
+          "seq_no": 12,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 6700
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-29T00:00:00+07:00",
+          "seq_no": 13,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 6700
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-30T00:00:00+07:00",
+          "seq_no": 14,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 7700
+        }
+      }
+    ],
+    "expected": {
+      "inventory": [
+        {
+          "material": "CAP",
+          "qty_on_hand": 10000.0,
+          "consumed_last_min": null,
+          "demand_next_8h": 12000.0,
+          "hours_left": 6.666666666666667,
+          "reorder_point": 2000.0,
+          "lead_time_days": 2,
+          "last_event_ts": "2026-10-29T17:00:00Z"
+        }
+      ],
+      "alerts": [
+        {
+          "target": "CAP",
+          "day": "2026-10-30",
+          "ts": "2026-10-29T17:00:00Z",
+          "kind": "MATERIAL_SHORTAGE",
+          "br": "BR7",
+          "severity": "CRITICAL",
+          "message": "CAP: shortage 2000; stock 10000; planned 8h demand 12000",
+          "value": 2000.0,
+          "threshold": 0.0
+        }
+      ],
+      "forecast": [
+        {
+          "material": "CAP",
+          "forecast_date": "2026-10-31",
+          "forecast_qty": null,
+          "ma7_daily": null,
+          "qty_on_hand": 10000.0,
+          "reorder_date": null,
+          "lead_time_days": 2,
+          "generated_ts": "2026-10-29T17:00:00Z"
+        },
+        {
+          "material": "CAP",
+          "forecast_date": "2026-11-01",
+          "forecast_qty": null,
+          "ma7_daily": null,
+          "qty_on_hand": 10000.0,
+          "reorder_date": null,
+          "lead_time_days": 2,
+          "generated_ts": "2026-10-29T17:00:00Z"
+        },
+        {
+          "material": "CAP",
+          "forecast_date": "2026-11-02",
+          "forecast_qty": null,
+          "ma7_daily": null,
+          "qty_on_hand": 10000.0,
+          "reorder_date": null,
+          "lead_time_days": 2,
+          "generated_ts": "2026-10-29T17:00:00Z"
+        }
+      ]
+    }
+  },
+  {
+    "name": "missing final boundary",
+    "asOf": "2026-10-30T00:00:00+07:00",
+    "bom": {
+      "WATER": {
+        "CAP": {
+          "qty_per_bottle": 1.0,
+          "unit": "piece"
+        }
+      }
+    },
+    "events": [
+      {
+        "topic": "erp-inventory",
+        "key": "CAP",
+        "value": {
+          "ts": "2026-10-30T00:00:00+07:00",
+          "seq_no": 1,
+          "material": "CAP",
+          "qty_on_hand": 10000,
+          "qty_received": 0,
+          "reorder_point": 2000,
+          "lead_time_days": 2
+        }
+      },
+      {
+        "topic": "production-plan",
+        "key": "L1",
+        "value": {
+          "ts": "2026-10-23T00:00:00+07:00",
+          "seq_no": 1,
+          "shift_date": "2026-10-23",
+          "shift": "A",
+          "line": "L1",
+          "product": "WATER",
+          "target_bottles": 1000
+        }
+      },
+      {
+        "topic": "production-plan",
+        "key": "L1",
+        "value": {
+          "ts": "2026-10-24T00:00:00+07:00",
+          "seq_no": 2,
+          "shift_date": "2026-10-24",
+          "shift": "A",
+          "line": "L1",
+          "product": "WATER",
+          "target_bottles": 1100
+        }
+      },
+      {
+        "topic": "production-plan",
+        "key": "L1",
+        "value": {
+          "ts": "2026-10-25T00:00:00+07:00",
+          "seq_no": 3,
+          "shift_date": "2026-10-25",
+          "shift": "A",
+          "line": "L1",
+          "product": "WATER",
+          "target_bottles": 1200
+        }
+      },
+      {
+        "topic": "production-plan",
+        "key": "L1",
+        "value": {
+          "ts": "2026-10-26T00:00:00+07:00",
+          "seq_no": 4,
+          "shift_date": "2026-10-26",
+          "shift": "A",
+          "line": "L1",
+          "product": "WATER",
+          "target_bottles": 1000
+        }
+      },
+      {
+        "topic": "production-plan",
+        "key": "L1",
+        "value": {
+          "ts": "2026-10-27T00:00:00+07:00",
+          "seq_no": 5,
+          "shift_date": "2026-10-27",
+          "shift": "A",
+          "line": "L1",
+          "product": "WATER",
+          "target_bottles": 1300
+        }
+      },
+      {
+        "topic": "production-plan",
+        "key": "L1",
+        "value": {
+          "ts": "2026-10-28T00:00:00+07:00",
+          "seq_no": 6,
+          "shift_date": "2026-10-28",
+          "shift": "A",
+          "line": "L1",
+          "product": "WATER",
+          "target_bottles": 1100
+        }
+      },
+      {
+        "topic": "production-plan",
+        "key": "L1",
+        "value": {
+          "ts": "2026-10-29T00:00:00+07:00",
+          "seq_no": 7,
+          "shift_date": "2026-10-29",
+          "shift": "A",
+          "line": "L1",
+          "product": "WATER",
+          "target_bottles": 1000
+        }
+      },
+      {
+        "topic": "production-plan",
+        "key": "L1",
+        "value": {
+          "ts": "2026-10-30T00:00:00+07:00",
+          "seq_no": 100,
+          "shift_date": "2026-10-30",
+          "shift": "A",
+          "line": "L1",
+          "product": "WATER",
+          "target_bottles": 12000
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-23T00:00:00+07:00",
+          "seq_no": 1,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 0
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-24T00:00:00+07:00",
+          "seq_no": 2,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 1000
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-24T00:00:00+07:00",
+          "seq_no": 3,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 1000
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-25T00:00:00+07:00",
+          "seq_no": 4,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 2100
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-25T00:00:00+07:00",
+          "seq_no": 5,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 2100
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-26T00:00:00+07:00",
+          "seq_no": 6,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 3300
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-26T00:00:00+07:00",
+          "seq_no": 7,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 3300
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-27T00:00:00+07:00",
+          "seq_no": 8,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 4300
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-27T00:00:00+07:00",
+          "seq_no": 9,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 4300
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-28T00:00:00+07:00",
+          "seq_no": 10,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 5600
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-28T00:00:00+07:00",
+          "seq_no": 11,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 5600
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-29T00:00:00+07:00",
+          "seq_no": 12,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 6700
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-29T00:00:00+07:00",
+          "seq_no": 13,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 6700
+        }
+      }
+    ],
+    "expected": {
+      "inventory": [
+        {
+          "material": "CAP",
+          "qty_on_hand": 10000.0,
+          "consumed_last_min": 0.0,
+          "demand_next_8h": 12000.0,
+          "hours_left": 6.666666666666667,
+          "reorder_point": 2000.0,
+          "lead_time_days": 2,
+          "last_event_ts": "2026-10-29T17:00:00Z"
+        }
+      ],
+      "alerts": [
+        {
+          "target": "CAP",
+          "day": "2026-10-30",
+          "ts": "2026-10-29T17:00:00Z",
+          "kind": "MATERIAL_SHORTAGE",
+          "br": "BR7",
+          "severity": "CRITICAL",
+          "message": "CAP: shortage 2000; stock 10000; planned 8h demand 12000",
+          "value": 2000.0,
+          "threshold": 0.0
+        }
+      ],
+      "forecast": [
+        {
+          "material": "CAP",
+          "forecast_date": "2026-10-31",
+          "forecast_qty": null,
+          "ma7_daily": null,
+          "qty_on_hand": 10000.0,
+          "reorder_date": null,
+          "lead_time_days": 2,
+          "generated_ts": "2026-10-29T17:00:00Z"
+        },
+        {
+          "material": "CAP",
+          "forecast_date": "2026-11-01",
+          "forecast_qty": null,
+          "ma7_daily": null,
+          "qty_on_hand": 10000.0,
+          "reorder_date": null,
+          "lead_time_days": 2,
+          "generated_ts": "2026-10-29T17:00:00Z"
+        },
+        {
+          "material": "CAP",
+          "forecast_date": "2026-11-02",
+          "forecast_qty": null,
+          "ma7_daily": null,
+          "qty_on_hand": 10000.0,
+          "reorder_date": null,
+          "lead_time_days": 2,
+          "generated_ts": "2026-10-29T17:00:00Z"
+        }
+      ]
+    }
+  },
+  {
+    "name": "missing second line",
+    "asOf": "2026-10-30T00:00:00+07:00",
+    "bom": {
+      "WATER": {
+        "CAP": {
+          "qty_per_bottle": 1.0,
+          "unit": "piece"
+        }
+      }
+    },
+    "events": [
+      {
+        "topic": "erp-inventory",
+        "key": "CAP",
+        "value": {
+          "ts": "2026-10-30T00:00:00+07:00",
+          "seq_no": 1,
+          "material": "CAP",
+          "qty_on_hand": 10000,
+          "qty_received": 0,
+          "reorder_point": 2000,
+          "lead_time_days": 2
+        }
+      },
+      {
+        "topic": "production-plan",
+        "key": "L1",
+        "value": {
+          "ts": "2026-10-23T00:00:00+07:00",
+          "seq_no": 1,
+          "shift_date": "2026-10-23",
+          "shift": "A",
+          "line": "L1",
+          "product": "WATER",
+          "target_bottles": 1000
+        }
+      },
+      {
+        "topic": "production-plan",
+        "key": "L1",
+        "value": {
+          "ts": "2026-10-24T00:00:00+07:00",
+          "seq_no": 2,
+          "shift_date": "2026-10-24",
+          "shift": "A",
+          "line": "L1",
+          "product": "WATER",
+          "target_bottles": 1100
+        }
+      },
+      {
+        "topic": "production-plan",
+        "key": "L1",
+        "value": {
+          "ts": "2026-10-25T00:00:00+07:00",
+          "seq_no": 3,
+          "shift_date": "2026-10-25",
+          "shift": "A",
+          "line": "L1",
+          "product": "WATER",
+          "target_bottles": 1200
+        }
+      },
+      {
+        "topic": "production-plan",
+        "key": "L1",
+        "value": {
+          "ts": "2026-10-26T00:00:00+07:00",
+          "seq_no": 4,
+          "shift_date": "2026-10-26",
+          "shift": "A",
+          "line": "L1",
+          "product": "WATER",
+          "target_bottles": 1000
+        }
+      },
+      {
+        "topic": "production-plan",
+        "key": "L1",
+        "value": {
+          "ts": "2026-10-27T00:00:00+07:00",
+          "seq_no": 5,
+          "shift_date": "2026-10-27",
+          "shift": "A",
+          "line": "L1",
+          "product": "WATER",
+          "target_bottles": 1300
+        }
+      },
+      {
+        "topic": "production-plan",
+        "key": "L1",
+        "value": {
+          "ts": "2026-10-28T00:00:00+07:00",
+          "seq_no": 6,
+          "shift_date": "2026-10-28",
+          "shift": "A",
+          "line": "L1",
+          "product": "WATER",
+          "target_bottles": 1100
+        }
+      },
+      {
+        "topic": "production-plan",
+        "key": "L1",
+        "value": {
+          "ts": "2026-10-29T00:00:00+07:00",
+          "seq_no": 7,
+          "shift_date": "2026-10-29",
+          "shift": "A",
+          "line": "L1",
+          "product": "WATER",
+          "target_bottles": 1000
+        }
+      },
+      {
+        "topic": "production-plan",
+        "key": "L2",
+        "value": {
+          "ts": "2026-10-23T00:00:00+07:00",
+          "seq_no": 1,
+          "shift_date": "2026-10-23",
+          "shift": "A",
+          "line": "L2",
+          "product": "WATER",
+          "target_bottles": 1000
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-23T00:00:00+07:00",
+          "seq_no": 1,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 0
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-24T00:00:00+07:00",
+          "seq_no": 2,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 1000
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-24T00:00:00+07:00",
+          "seq_no": 3,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 1000
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-25T00:00:00+07:00",
+          "seq_no": 4,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 2100
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-25T00:00:00+07:00",
+          "seq_no": 5,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 2100
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-26T00:00:00+07:00",
+          "seq_no": 6,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 3300
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-26T00:00:00+07:00",
+          "seq_no": 7,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 3300
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-27T00:00:00+07:00",
+          "seq_no": 8,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 4300
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-27T00:00:00+07:00",
+          "seq_no": 9,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 4300
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-28T00:00:00+07:00",
+          "seq_no": 10,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 5600
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-28T00:00:00+07:00",
+          "seq_no": 11,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 5600
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-29T00:00:00+07:00",
+          "seq_no": 12,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 6700
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-29T00:00:00+07:00",
+          "seq_no": 13,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 6700
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-30T00:00:00+07:00",
+          "seq_no": 14,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 7700
+        }
+      }
+    ],
+    "expected": {
+      "inventory": [
+        {
+          "material": "CAP",
+          "qty_on_hand": 10000.0,
+          "consumed_last_min": null,
+          "demand_next_8h": 0.0,
+          "hours_left": null,
+          "reorder_point": 2000.0,
+          "lead_time_days": 2,
+          "last_event_ts": "2026-10-29T17:00:00Z"
+        }
+      ],
+      "alerts": [
+        {
+          "target": "CAP",
+          "day": "2026-10-30",
+          "ts": "2026-10-29T17:00:00Z",
+          "kind": "MATERIAL_SHORTAGE",
+          "br": "BR7",
+          "severity": "INFO",
+          "message": "CAP: shortage 0; stock 10000; planned 8h demand 0",
+          "value": 0.0,
+          "threshold": 0.0
+        }
+      ],
+      "forecast": [
+        {
+          "material": "CAP",
+          "forecast_date": "2026-10-31",
+          "forecast_qty": null,
+          "ma7_daily": null,
+          "qty_on_hand": 10000.0,
+          "reorder_date": null,
+          "lead_time_days": 2,
+          "generated_ts": "2026-10-29T17:00:00Z"
+        },
+        {
+          "material": "CAP",
+          "forecast_date": "2026-11-01",
+          "forecast_qty": null,
+          "ma7_daily": null,
+          "qty_on_hand": 10000.0,
+          "reorder_date": null,
+          "lead_time_days": 2,
+          "generated_ts": "2026-10-29T17:00:00Z"
+        },
+        {
+          "material": "CAP",
+          "forecast_date": "2026-11-02",
+          "forecast_qty": null,
+          "ma7_daily": null,
+          "qty_on_hand": 10000.0,
+          "reorder_date": null,
+          "lead_time_days": 2,
+          "generated_ts": "2026-10-29T17:00:00Z"
+        }
+      ]
+    }
+  },
+  {
+    "name": "late product correction",
+    "asOf": "2026-10-30T00:00:00+07:00",
+    "bom": {
+      "WATER": {
+        "CAP": {
+          "qty_per_bottle": 1.0,
+          "unit": "piece"
+        }
+      },
+      "OTHER": {
+        "CAP": {
+          "qty_per_bottle": 2,
+          "unit": "piece"
+        }
+      }
+    },
+    "events": [
+      {
+        "topic": "erp-inventory",
+        "key": "CAP",
+        "value": {
+          "ts": "2026-10-30T00:00:00+07:00",
+          "seq_no": 1,
+          "material": "CAP",
+          "qty_on_hand": 10000,
+          "qty_received": 0,
+          "reorder_point": 2000,
+          "lead_time_days": 2
+        }
+      },
+      {
+        "topic": "production-plan",
+        "key": "L1",
+        "value": {
+          "ts": "2026-10-23T00:00:00+07:00",
+          "seq_no": 1,
+          "shift_date": "2026-10-23",
+          "shift": "A",
+          "line": "L1",
+          "product": "WATER",
+          "target_bottles": 1000
+        }
+      },
+      {
+        "topic": "production-plan",
+        "key": "L1",
+        "value": {
+          "ts": "2026-10-24T00:00:00+07:00",
+          "seq_no": 2,
+          "shift_date": "2026-10-24",
+          "shift": "A",
+          "line": "L1",
+          "product": "WATER",
+          "target_bottles": 1100
+        }
+      },
+      {
+        "topic": "production-plan",
+        "key": "L1",
+        "value": {
+          "ts": "2026-10-25T00:00:00+07:00",
+          "seq_no": 3,
+          "shift_date": "2026-10-25",
+          "shift": "A",
+          "line": "L1",
+          "product": "WATER",
+          "target_bottles": 1200
+        }
+      },
+      {
+        "topic": "production-plan",
+        "key": "L1",
+        "value": {
+          "ts": "2026-10-26T00:00:00+07:00",
+          "seq_no": 4,
+          "shift_date": "2026-10-26",
+          "shift": "A",
+          "line": "L1",
+          "product": "WATER",
+          "target_bottles": 1000
+        }
+      },
+      {
+        "topic": "production-plan",
+        "key": "L1",
+        "value": {
+          "ts": "2026-10-27T00:00:00+07:00",
+          "seq_no": 5,
+          "shift_date": "2026-10-27",
+          "shift": "A",
+          "line": "L1",
+          "product": "WATER",
+          "target_bottles": 1300
+        }
+      },
+      {
+        "topic": "production-plan",
+        "key": "L1",
+        "value": {
+          "ts": "2026-10-28T00:00:00+07:00",
+          "seq_no": 6,
+          "shift_date": "2026-10-28",
+          "shift": "A",
+          "line": "L1",
+          "product": "WATER",
+          "target_bottles": 1100
+        }
+      },
+      {
+        "topic": "production-plan",
+        "key": "L1",
+        "value": {
+          "ts": "2026-10-29T00:00:00+07:00",
+          "seq_no": 7,
+          "shift_date": "2026-10-29",
+          "shift": "A",
+          "line": "L1",
+          "product": "WATER",
+          "target_bottles": 1000
+        }
+      },
+      {
+        "topic": "production-plan",
+        "key": "L1",
+        "value": {
+          "ts": "2026-10-30T00:00:00+07:00",
+          "seq_no": 99,
+          "shift_date": "2026-10-23",
+          "shift": "A",
+          "line": "L1",
+          "product": "OTHER",
+          "target_bottles": 1000
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-23T00:00:00+07:00",
+          "seq_no": 1,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 0
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-24T00:00:00+07:00",
+          "seq_no": 2,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 1000
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-24T00:00:00+07:00",
+          "seq_no": 3,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 1000
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-25T00:00:00+07:00",
+          "seq_no": 4,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 2100
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-25T00:00:00+07:00",
+          "seq_no": 5,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 2100
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-26T00:00:00+07:00",
+          "seq_no": 6,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 3300
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-26T00:00:00+07:00",
+          "seq_no": 7,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 3300
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-27T00:00:00+07:00",
+          "seq_no": 8,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 4300
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-27T00:00:00+07:00",
+          "seq_no": 9,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 4300
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-28T00:00:00+07:00",
+          "seq_no": 10,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 5600
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-28T00:00:00+07:00",
+          "seq_no": 11,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 5600
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-29T00:00:00+07:00",
+          "seq_no": 12,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 6700
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-29T00:00:00+07:00",
+          "seq_no": 13,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 6700
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-30T00:00:00+07:00",
+          "seq_no": 14,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 7700
+        }
+      }
+    ],
+    "expected": {
+      "inventory": [
+        {
+          "material": "CAP",
+          "qty_on_hand": 10000.0,
+          "consumed_last_min": null,
+          "demand_next_8h": 0.0,
+          "hours_left": null,
+          "reorder_point": 2000.0,
+          "lead_time_days": 2,
+          "last_event_ts": "2026-10-29T17:00:00Z"
+        }
+      ],
+      "alerts": [
+        {
+          "target": "CAP",
+          "day": "2026-10-30",
+          "ts": "2026-10-29T17:00:00Z",
+          "kind": "MATERIAL_SHORTAGE",
+          "br": "BR7",
+          "severity": "INFO",
+          "message": "CAP: shortage 0; stock 10000; planned 8h demand 0",
+          "value": 0.0,
+          "threshold": 0.0
+        }
+      ],
+      "forecast": [
+        {
+          "material": "CAP",
+          "forecast_date": "2026-10-31",
+          "forecast_qty": 1242.857142857143,
+          "ma7_daily": 1242.857142857143,
+          "qty_on_hand": 10000.0,
+          "reorder_date": "2026-11-03",
+          "lead_time_days": 2,
+          "generated_ts": "2026-10-29T17:00:00Z"
+        },
+        {
+          "material": "CAP",
+          "forecast_date": "2026-11-01",
+          "forecast_qty": 1242.857142857143,
+          "ma7_daily": 1242.857142857143,
+          "qty_on_hand": 10000.0,
+          "reorder_date": "2026-11-03",
+          "lead_time_days": 2,
+          "generated_ts": "2026-10-29T17:00:00Z"
+        },
+        {
+          "material": "CAP",
+          "forecast_date": "2026-11-02",
+          "forecast_qty": 1242.857142857143,
+          "ma7_daily": 1242.857142857143,
+          "qty_on_hand": 10000.0,
+          "reorder_date": "2026-11-03",
+          "lead_time_days": 2,
+          "generated_ts": "2026-10-29T17:00:00Z"
+        }
+      ]
+    }
+  },
+  {
+    "name": "replayed complete history",
+    "asOf": "2026-10-30T00:00:00+07:00",
+    "bom": {
+      "WATER": {
+        "CAP": {
+          "qty_per_bottle": 1.0,
+          "unit": "piece"
+        }
+      }
+    },
+    "events": [
+      {
+        "topic": "erp-inventory",
+        "key": "CAP",
+        "value": {
+          "ts": "2026-10-30T00:00:00+07:00",
+          "seq_no": 1,
+          "material": "CAP",
+          "qty_on_hand": 10000,
+          "qty_received": 0,
+          "reorder_point": 2000,
+          "lead_time_days": 2
+        }
+      },
+      {
+        "topic": "erp-inventory",
+        "key": "CAP",
+        "value": {
+          "ts": "2026-10-30T00:00:00+07:00",
+          "seq_no": 1,
+          "material": "CAP",
+          "qty_on_hand": 10000,
+          "qty_received": 0,
+          "reorder_point": 2000,
+          "lead_time_days": 2
+        }
+      },
+      {
+        "topic": "production-plan",
+        "key": "L1",
+        "value": {
+          "ts": "2026-10-23T00:00:00+07:00",
+          "seq_no": 1,
+          "shift_date": "2026-10-23",
+          "shift": "A",
+          "line": "L1",
+          "product": "WATER",
+          "target_bottles": 1000
+        }
+      },
+      {
+        "topic": "production-plan",
+        "key": "L1",
+        "value": {
+          "ts": "2026-10-24T00:00:00+07:00",
+          "seq_no": 2,
+          "shift_date": "2026-10-24",
+          "shift": "A",
+          "line": "L1",
+          "product": "WATER",
+          "target_bottles": 1100
+        }
+      },
+      {
+        "topic": "production-plan",
+        "key": "L1",
+        "value": {
+          "ts": "2026-10-25T00:00:00+07:00",
+          "seq_no": 3,
+          "shift_date": "2026-10-25",
+          "shift": "A",
+          "line": "L1",
+          "product": "WATER",
+          "target_bottles": 1200
+        }
+      },
+      {
+        "topic": "production-plan",
+        "key": "L1",
+        "value": {
+          "ts": "2026-10-26T00:00:00+07:00",
+          "seq_no": 4,
+          "shift_date": "2026-10-26",
+          "shift": "A",
+          "line": "L1",
+          "product": "WATER",
+          "target_bottles": 1000
+        }
+      },
+      {
+        "topic": "production-plan",
+        "key": "L1",
+        "value": {
+          "ts": "2026-10-27T00:00:00+07:00",
+          "seq_no": 5,
+          "shift_date": "2026-10-27",
+          "shift": "A",
+          "line": "L1",
+          "product": "WATER",
+          "target_bottles": 1300
+        }
+      },
+      {
+        "topic": "production-plan",
+        "key": "L1",
+        "value": {
+          "ts": "2026-10-28T00:00:00+07:00",
+          "seq_no": 6,
+          "shift_date": "2026-10-28",
+          "shift": "A",
+          "line": "L1",
+          "product": "WATER",
+          "target_bottles": 1100
+        }
+      },
+      {
+        "topic": "production-plan",
+        "key": "L1",
+        "value": {
+          "ts": "2026-10-29T00:00:00+07:00",
+          "seq_no": 7,
+          "shift_date": "2026-10-29",
+          "shift": "A",
+          "line": "L1",
+          "product": "WATER",
+          "target_bottles": 1000
+        }
+      },
+      {
+        "topic": "production-plan",
+        "key": "L1",
+        "value": {
+          "ts": "2026-10-23T00:00:00+07:00",
+          "seq_no": 1,
+          "shift_date": "2026-10-23",
+          "shift": "A",
+          "line": "L1",
+          "product": "WATER",
+          "target_bottles": 1000
+        }
+      },
+      {
+        "topic": "production-plan",
+        "key": "L1",
+        "value": {
+          "ts": "2026-10-24T00:00:00+07:00",
+          "seq_no": 2,
+          "shift_date": "2026-10-24",
+          "shift": "A",
+          "line": "L1",
+          "product": "WATER",
+          "target_bottles": 1100
+        }
+      },
+      {
+        "topic": "production-plan",
+        "key": "L1",
+        "value": {
+          "ts": "2026-10-25T00:00:00+07:00",
+          "seq_no": 3,
+          "shift_date": "2026-10-25",
+          "shift": "A",
+          "line": "L1",
+          "product": "WATER",
+          "target_bottles": 1200
+        }
+      },
+      {
+        "topic": "production-plan",
+        "key": "L1",
+        "value": {
+          "ts": "2026-10-26T00:00:00+07:00",
+          "seq_no": 4,
+          "shift_date": "2026-10-26",
+          "shift": "A",
+          "line": "L1",
+          "product": "WATER",
+          "target_bottles": 1000
+        }
+      },
+      {
+        "topic": "production-plan",
+        "key": "L1",
+        "value": {
+          "ts": "2026-10-27T00:00:00+07:00",
+          "seq_no": 5,
+          "shift_date": "2026-10-27",
+          "shift": "A",
+          "line": "L1",
+          "product": "WATER",
+          "target_bottles": 1300
+        }
+      },
+      {
+        "topic": "production-plan",
+        "key": "L1",
+        "value": {
+          "ts": "2026-10-28T00:00:00+07:00",
+          "seq_no": 6,
+          "shift_date": "2026-10-28",
+          "shift": "A",
+          "line": "L1",
+          "product": "WATER",
+          "target_bottles": 1100
+        }
+      },
+      {
+        "topic": "production-plan",
+        "key": "L1",
+        "value": {
+          "ts": "2026-10-29T00:00:00+07:00",
+          "seq_no": 7,
+          "shift_date": "2026-10-29",
+          "shift": "A",
+          "line": "L1",
+          "product": "WATER",
+          "target_bottles": 1000
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-23T00:00:00+07:00",
+          "seq_no": 1,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 0
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-24T00:00:00+07:00",
+          "seq_no": 2,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 1000
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-24T00:00:00+07:00",
+          "seq_no": 3,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 1000
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-25T00:00:00+07:00",
+          "seq_no": 4,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 2100
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-25T00:00:00+07:00",
+          "seq_no": 5,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 2100
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-26T00:00:00+07:00",
+          "seq_no": 6,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 3300
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-26T00:00:00+07:00",
+          "seq_no": 7,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 3300
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-27T00:00:00+07:00",
+          "seq_no": 8,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 4300
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-27T00:00:00+07:00",
+          "seq_no": 9,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 4300
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-28T00:00:00+07:00",
+          "seq_no": 10,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 5600
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-28T00:00:00+07:00",
+          "seq_no": 11,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 5600
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-29T00:00:00+07:00",
+          "seq_no": 12,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 6700
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-29T00:00:00+07:00",
+          "seq_no": 13,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 6700
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-30T00:00:00+07:00",
+          "seq_no": 14,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 7700
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-23T00:00:00+07:00",
+          "seq_no": 1,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 0
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-24T00:00:00+07:00",
+          "seq_no": 2,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 1000
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-24T00:00:00+07:00",
+          "seq_no": 3,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 1000
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-25T00:00:00+07:00",
+          "seq_no": 4,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 2100
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-25T00:00:00+07:00",
+          "seq_no": 5,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 2100
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-26T00:00:00+07:00",
+          "seq_no": 6,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 3300
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-26T00:00:00+07:00",
+          "seq_no": 7,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 3300
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-27T00:00:00+07:00",
+          "seq_no": 8,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 4300
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-27T00:00:00+07:00",
+          "seq_no": 9,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 4300
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-28T00:00:00+07:00",
+          "seq_no": 10,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 5600
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-28T00:00:00+07:00",
+          "seq_no": 11,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 5600
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-29T00:00:00+07:00",
+          "seq_no": 12,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 6700
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-29T00:00:00+07:00",
+          "seq_no": 13,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 6700
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-30T00:00:00+07:00",
+          "seq_no": 14,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 7700
+        }
+      }
+    ],
+    "expected": {
+      "inventory": [
+        {
+          "material": "CAP",
+          "qty_on_hand": 10000.0,
+          "consumed_last_min": null,
+          "demand_next_8h": 0.0,
+          "hours_left": null,
+          "reorder_point": 2000.0,
+          "lead_time_days": 2,
+          "last_event_ts": "2026-10-29T17:00:00Z"
+        }
+      ],
+      "alerts": [
+        {
+          "target": "CAP",
+          "day": "2026-10-30",
+          "ts": "2026-10-29T17:00:00Z",
+          "kind": "MATERIAL_SHORTAGE",
+          "br": "BR7",
+          "severity": "INFO",
+          "message": "CAP: shortage 0; stock 10000; planned 8h demand 0",
+          "value": 0.0,
+          "threshold": 0.0
+        }
+      ],
+      "forecast": [
+        {
+          "material": "CAP",
+          "forecast_date": "2026-10-31",
+          "forecast_qty": 1100.0,
+          "ma7_daily": 1100.0,
+          "qty_on_hand": 10000.0,
+          "reorder_date": "2026-11-04",
+          "lead_time_days": 2,
+          "generated_ts": "2026-10-29T17:00:00Z"
+        },
+        {
+          "material": "CAP",
+          "forecast_date": "2026-11-01",
+          "forecast_qty": 1100.0,
+          "ma7_daily": 1100.0,
+          "qty_on_hand": 10000.0,
+          "reorder_date": "2026-11-04",
+          "lead_time_days": 2,
+          "generated_ts": "2026-10-29T17:00:00Z"
+        },
+        {
+          "material": "CAP",
+          "forecast_date": "2026-11-02",
+          "forecast_qty": 1100.0,
+          "ma7_daily": 1100.0,
+          "qty_on_hand": 10000.0,
+          "reorder_date": "2026-11-04",
+          "lead_time_days": 2,
+          "generated_ts": "2026-10-29T17:00:00Z"
+        }
+      ]
+    }
+  },
+  {
+    "name": "reorder stock 0",
+    "asOf": "2026-10-30T00:00:00+07:00",
+    "bom": {
+      "WATER": {
+        "CAP": {
+          "qty_per_bottle": 1.0,
+          "unit": "piece"
+        }
+      }
+    },
+    "events": [
+      {
+        "topic": "erp-inventory",
+        "key": "CAP",
+        "value": {
+          "ts": "2026-10-30T00:00:00+07:00",
+          "seq_no": 1,
+          "material": "CAP",
+          "qty_on_hand": 0,
+          "qty_received": 0,
+          "reorder_point": 2000,
+          "lead_time_days": 2
+        }
+      },
+      {
+        "topic": "production-plan",
+        "key": "L1",
+        "value": {
+          "ts": "2026-10-23T00:00:00+07:00",
+          "seq_no": 1,
+          "shift_date": "2026-10-23",
+          "shift": "A",
+          "line": "L1",
+          "product": "WATER",
+          "target_bottles": 1000
+        }
+      },
+      {
+        "topic": "production-plan",
+        "key": "L1",
+        "value": {
+          "ts": "2026-10-24T00:00:00+07:00",
+          "seq_no": 2,
+          "shift_date": "2026-10-24",
+          "shift": "A",
+          "line": "L1",
+          "product": "WATER",
+          "target_bottles": 1100
+        }
+      },
+      {
+        "topic": "production-plan",
+        "key": "L1",
+        "value": {
+          "ts": "2026-10-25T00:00:00+07:00",
+          "seq_no": 3,
+          "shift_date": "2026-10-25",
+          "shift": "A",
+          "line": "L1",
+          "product": "WATER",
+          "target_bottles": 1200
+        }
+      },
+      {
+        "topic": "production-plan",
+        "key": "L1",
+        "value": {
+          "ts": "2026-10-26T00:00:00+07:00",
+          "seq_no": 4,
+          "shift_date": "2026-10-26",
+          "shift": "A",
+          "line": "L1",
+          "product": "WATER",
+          "target_bottles": 1000
+        }
+      },
+      {
+        "topic": "production-plan",
+        "key": "L1",
+        "value": {
+          "ts": "2026-10-27T00:00:00+07:00",
+          "seq_no": 5,
+          "shift_date": "2026-10-27",
+          "shift": "A",
+          "line": "L1",
+          "product": "WATER",
+          "target_bottles": 1300
+        }
+      },
+      {
+        "topic": "production-plan",
+        "key": "L1",
+        "value": {
+          "ts": "2026-10-28T00:00:00+07:00",
+          "seq_no": 6,
+          "shift_date": "2026-10-28",
+          "shift": "A",
+          "line": "L1",
+          "product": "WATER",
+          "target_bottles": 1100
+        }
+      },
+      {
+        "topic": "production-plan",
+        "key": "L1",
+        "value": {
+          "ts": "2026-10-29T00:00:00+07:00",
+          "seq_no": 7,
+          "shift_date": "2026-10-29",
+          "shift": "A",
+          "line": "L1",
+          "product": "WATER",
+          "target_bottles": 1000
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-23T00:00:00+07:00",
+          "seq_no": 1,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 0
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-24T00:00:00+07:00",
+          "seq_no": 2,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 1000
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-24T00:00:00+07:00",
+          "seq_no": 3,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 1000
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-25T00:00:00+07:00",
+          "seq_no": 4,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 2100
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-25T00:00:00+07:00",
+          "seq_no": 5,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 2100
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-26T00:00:00+07:00",
+          "seq_no": 6,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 3300
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-26T00:00:00+07:00",
+          "seq_no": 7,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 3300
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-27T00:00:00+07:00",
+          "seq_no": 8,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 4300
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-27T00:00:00+07:00",
+          "seq_no": 9,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 4300
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-28T00:00:00+07:00",
+          "seq_no": 10,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 5600
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-28T00:00:00+07:00",
+          "seq_no": 11,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 5600
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-29T00:00:00+07:00",
+          "seq_no": 12,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 6700
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-29T00:00:00+07:00",
+          "seq_no": 13,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 6700
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-30T00:00:00+07:00",
+          "seq_no": 14,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 7700
+        }
+      }
+    ],
+    "expected": {
+      "inventory": [
+        {
+          "material": "CAP",
+          "qty_on_hand": 0.0,
+          "consumed_last_min": null,
+          "demand_next_8h": 0.0,
+          "hours_left": null,
+          "reorder_point": 2000.0,
+          "lead_time_days": 2,
+          "last_event_ts": "2026-10-29T17:00:00Z"
+        }
+      ],
+      "alerts": [
+        {
+          "target": "CAP",
+          "day": "2026-10-30",
+          "ts": "2026-10-29T17:00:00Z",
+          "kind": "MATERIAL_SHORTAGE",
+          "br": "BR7",
+          "severity": "INFO",
+          "message": "CAP: shortage 0; stock 0; planned 8h demand 0",
+          "value": 0.0,
+          "threshold": 0.0
+        }
+      ],
+      "forecast": [
+        {
+          "material": "CAP",
+          "forecast_date": "2026-10-31",
+          "forecast_qty": 1100.0,
+          "ma7_daily": 1100.0,
+          "qty_on_hand": 0.0,
+          "reorder_date": "2026-10-30",
+          "lead_time_days": 2,
+          "generated_ts": "2026-10-29T17:00:00Z"
+        },
+        {
+          "material": "CAP",
+          "forecast_date": "2026-11-01",
+          "forecast_qty": 1100.0,
+          "ma7_daily": 1100.0,
+          "qty_on_hand": 0.0,
+          "reorder_date": "2026-10-30",
+          "lead_time_days": 2,
+          "generated_ts": "2026-10-29T17:00:00Z"
+        },
+        {
+          "material": "CAP",
+          "forecast_date": "2026-11-02",
+          "forecast_qty": 1100.0,
+          "ma7_daily": 1100.0,
+          "qty_on_hand": 0.0,
+          "reorder_date": "2026-10-30",
+          "lead_time_days": 2,
+          "generated_ts": "2026-10-29T17:00:00Z"
+        }
+      ]
+    }
+  },
+  {
+    "name": "reorder stock 2000",
+    "asOf": "2026-10-30T00:00:00+07:00",
+    "bom": {
+      "WATER": {
+        "CAP": {
+          "qty_per_bottle": 1.0,
+          "unit": "piece"
+        }
+      }
+    },
+    "events": [
+      {
+        "topic": "erp-inventory",
+        "key": "CAP",
+        "value": {
+          "ts": "2026-10-30T00:00:00+07:00",
+          "seq_no": 1,
+          "material": "CAP",
+          "qty_on_hand": 2000,
+          "qty_received": 0,
+          "reorder_point": 2000,
+          "lead_time_days": 2
+        }
+      },
+      {
+        "topic": "production-plan",
+        "key": "L1",
+        "value": {
+          "ts": "2026-10-23T00:00:00+07:00",
+          "seq_no": 1,
+          "shift_date": "2026-10-23",
+          "shift": "A",
+          "line": "L1",
+          "product": "WATER",
+          "target_bottles": 1000
+        }
+      },
+      {
+        "topic": "production-plan",
+        "key": "L1",
+        "value": {
+          "ts": "2026-10-24T00:00:00+07:00",
+          "seq_no": 2,
+          "shift_date": "2026-10-24",
+          "shift": "A",
+          "line": "L1",
+          "product": "WATER",
+          "target_bottles": 1100
+        }
+      },
+      {
+        "topic": "production-plan",
+        "key": "L1",
+        "value": {
+          "ts": "2026-10-25T00:00:00+07:00",
+          "seq_no": 3,
+          "shift_date": "2026-10-25",
+          "shift": "A",
+          "line": "L1",
+          "product": "WATER",
+          "target_bottles": 1200
+        }
+      },
+      {
+        "topic": "production-plan",
+        "key": "L1",
+        "value": {
+          "ts": "2026-10-26T00:00:00+07:00",
+          "seq_no": 4,
+          "shift_date": "2026-10-26",
+          "shift": "A",
+          "line": "L1",
+          "product": "WATER",
+          "target_bottles": 1000
+        }
+      },
+      {
+        "topic": "production-plan",
+        "key": "L1",
+        "value": {
+          "ts": "2026-10-27T00:00:00+07:00",
+          "seq_no": 5,
+          "shift_date": "2026-10-27",
+          "shift": "A",
+          "line": "L1",
+          "product": "WATER",
+          "target_bottles": 1300
+        }
+      },
+      {
+        "topic": "production-plan",
+        "key": "L1",
+        "value": {
+          "ts": "2026-10-28T00:00:00+07:00",
+          "seq_no": 6,
+          "shift_date": "2026-10-28",
+          "shift": "A",
+          "line": "L1",
+          "product": "WATER",
+          "target_bottles": 1100
+        }
+      },
+      {
+        "topic": "production-plan",
+        "key": "L1",
+        "value": {
+          "ts": "2026-10-29T00:00:00+07:00",
+          "seq_no": 7,
+          "shift_date": "2026-10-29",
+          "shift": "A",
+          "line": "L1",
+          "product": "WATER",
+          "target_bottles": 1000
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-23T00:00:00+07:00",
+          "seq_no": 1,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 0
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-24T00:00:00+07:00",
+          "seq_no": 2,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 1000
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-24T00:00:00+07:00",
+          "seq_no": 3,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 1000
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-25T00:00:00+07:00",
+          "seq_no": 4,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 2100
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-25T00:00:00+07:00",
+          "seq_no": 5,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 2100
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-26T00:00:00+07:00",
+          "seq_no": 6,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 3300
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-26T00:00:00+07:00",
+          "seq_no": 7,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 3300
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-27T00:00:00+07:00",
+          "seq_no": 8,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 4300
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-27T00:00:00+07:00",
+          "seq_no": 9,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 4300
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-28T00:00:00+07:00",
+          "seq_no": 10,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 5600
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-28T00:00:00+07:00",
+          "seq_no": 11,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 5600
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-29T00:00:00+07:00",
+          "seq_no": 12,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 6700
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-29T00:00:00+07:00",
+          "seq_no": 13,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 6700
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-30T00:00:00+07:00",
+          "seq_no": 14,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 7700
+        }
+      }
+    ],
+    "expected": {
+      "inventory": [
+        {
+          "material": "CAP",
+          "qty_on_hand": 2000.0,
+          "consumed_last_min": null,
+          "demand_next_8h": 0.0,
+          "hours_left": null,
+          "reorder_point": 2000.0,
+          "lead_time_days": 2,
+          "last_event_ts": "2026-10-29T17:00:00Z"
+        }
+      ],
+      "alerts": [
+        {
+          "target": "CAP",
+          "day": "2026-10-30",
+          "ts": "2026-10-29T17:00:00Z",
+          "kind": "MATERIAL_SHORTAGE",
+          "br": "BR7",
+          "severity": "INFO",
+          "message": "CAP: shortage 0; stock 2000; planned 8h demand 0",
+          "value": 0.0,
+          "threshold": 0.0
+        }
+      ],
+      "forecast": [
+        {
+          "material": "CAP",
+          "forecast_date": "2026-10-31",
+          "forecast_qty": 1100.0,
+          "ma7_daily": 1100.0,
+          "qty_on_hand": 2000.0,
+          "reorder_date": "2026-10-30",
+          "lead_time_days": 2,
+          "generated_ts": "2026-10-29T17:00:00Z"
+        },
+        {
+          "material": "CAP",
+          "forecast_date": "2026-11-01",
+          "forecast_qty": 1100.0,
+          "ma7_daily": 1100.0,
+          "qty_on_hand": 2000.0,
+          "reorder_date": "2026-10-30",
+          "lead_time_days": 2,
+          "generated_ts": "2026-10-29T17:00:00Z"
+        },
+        {
+          "material": "CAP",
+          "forecast_date": "2026-11-02",
+          "forecast_qty": 1100.0,
+          "ma7_daily": 1100.0,
+          "qty_on_hand": 2000.0,
+          "reorder_date": "2026-10-30",
+          "lead_time_days": 2,
+          "generated_ts": "2026-10-29T17:00:00Z"
+        }
+      ]
+    }
+  },
+  {
+    "name": "reorder stock 5300",
+    "asOf": "2026-10-30T00:00:00+07:00",
+    "bom": {
+      "WATER": {
+        "CAP": {
+          "qty_per_bottle": 1.0,
+          "unit": "piece"
+        }
+      }
+    },
+    "events": [
+      {
+        "topic": "erp-inventory",
+        "key": "CAP",
+        "value": {
+          "ts": "2026-10-30T00:00:00+07:00",
+          "seq_no": 1,
+          "material": "CAP",
+          "qty_on_hand": 5300,
+          "qty_received": 0,
+          "reorder_point": 2000,
+          "lead_time_days": 2
+        }
+      },
+      {
+        "topic": "production-plan",
+        "key": "L1",
+        "value": {
+          "ts": "2026-10-23T00:00:00+07:00",
+          "seq_no": 1,
+          "shift_date": "2026-10-23",
+          "shift": "A",
+          "line": "L1",
+          "product": "WATER",
+          "target_bottles": 1000
+        }
+      },
+      {
+        "topic": "production-plan",
+        "key": "L1",
+        "value": {
+          "ts": "2026-10-24T00:00:00+07:00",
+          "seq_no": 2,
+          "shift_date": "2026-10-24",
+          "shift": "A",
+          "line": "L1",
+          "product": "WATER",
+          "target_bottles": 1100
+        }
+      },
+      {
+        "topic": "production-plan",
+        "key": "L1",
+        "value": {
+          "ts": "2026-10-25T00:00:00+07:00",
+          "seq_no": 3,
+          "shift_date": "2026-10-25",
+          "shift": "A",
+          "line": "L1",
+          "product": "WATER",
+          "target_bottles": 1200
+        }
+      },
+      {
+        "topic": "production-plan",
+        "key": "L1",
+        "value": {
+          "ts": "2026-10-26T00:00:00+07:00",
+          "seq_no": 4,
+          "shift_date": "2026-10-26",
+          "shift": "A",
+          "line": "L1",
+          "product": "WATER",
+          "target_bottles": 1000
+        }
+      },
+      {
+        "topic": "production-plan",
+        "key": "L1",
+        "value": {
+          "ts": "2026-10-27T00:00:00+07:00",
+          "seq_no": 5,
+          "shift_date": "2026-10-27",
+          "shift": "A",
+          "line": "L1",
+          "product": "WATER",
+          "target_bottles": 1300
+        }
+      },
+      {
+        "topic": "production-plan",
+        "key": "L1",
+        "value": {
+          "ts": "2026-10-28T00:00:00+07:00",
+          "seq_no": 6,
+          "shift_date": "2026-10-28",
+          "shift": "A",
+          "line": "L1",
+          "product": "WATER",
+          "target_bottles": 1100
+        }
+      },
+      {
+        "topic": "production-plan",
+        "key": "L1",
+        "value": {
+          "ts": "2026-10-29T00:00:00+07:00",
+          "seq_no": 7,
+          "shift_date": "2026-10-29",
+          "shift": "A",
+          "line": "L1",
+          "product": "WATER",
+          "target_bottles": 1000
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-23T00:00:00+07:00",
+          "seq_no": 1,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 0
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-24T00:00:00+07:00",
+          "seq_no": 2,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 1000
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-24T00:00:00+07:00",
+          "seq_no": 3,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 1000
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-25T00:00:00+07:00",
+          "seq_no": 4,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 2100
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-25T00:00:00+07:00",
+          "seq_no": 5,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 2100
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-26T00:00:00+07:00",
+          "seq_no": 6,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 3300
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-26T00:00:00+07:00",
+          "seq_no": 7,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 3300
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-27T00:00:00+07:00",
+          "seq_no": 8,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 4300
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-27T00:00:00+07:00",
+          "seq_no": 9,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 4300
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-28T00:00:00+07:00",
+          "seq_no": 10,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 5600
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-28T00:00:00+07:00",
+          "seq_no": 11,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 5600
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-29T00:00:00+07:00",
+          "seq_no": 12,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 6700
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-29T00:00:00+07:00",
+          "seq_no": 13,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 6700
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-30T00:00:00+07:00",
+          "seq_no": 14,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 7700
+        }
+      }
+    ],
+    "expected": {
+      "inventory": [
+        {
+          "material": "CAP",
+          "qty_on_hand": 5300.0,
+          "consumed_last_min": null,
+          "demand_next_8h": 0.0,
+          "hours_left": null,
+          "reorder_point": 2000.0,
+          "lead_time_days": 2,
+          "last_event_ts": "2026-10-29T17:00:00Z"
+        }
+      ],
+      "alerts": [
+        {
+          "target": "CAP",
+          "day": "2026-10-30",
+          "ts": "2026-10-29T17:00:00Z",
+          "kind": "MATERIAL_SHORTAGE",
+          "br": "BR7",
+          "severity": "INFO",
+          "message": "CAP: shortage 0; stock 5300; planned 8h demand 0",
+          "value": 0.0,
+          "threshold": 0.0
+        }
+      ],
+      "forecast": [
+        {
+          "material": "CAP",
+          "forecast_date": "2026-10-31",
+          "forecast_qty": 1100.0,
+          "ma7_daily": 1100.0,
+          "qty_on_hand": 5300.0,
+          "reorder_date": "2026-10-31",
+          "lead_time_days": 2,
+          "generated_ts": "2026-10-29T17:00:00Z"
+        },
+        {
+          "material": "CAP",
+          "forecast_date": "2026-11-01",
+          "forecast_qty": 1100.0,
+          "ma7_daily": 1100.0,
+          "qty_on_hand": 5300.0,
+          "reorder_date": "2026-10-31",
+          "lead_time_days": 2,
+          "generated_ts": "2026-10-29T17:00:00Z"
+        },
+        {
+          "material": "CAP",
+          "forecast_date": "2026-11-02",
+          "forecast_qty": 1100.0,
+          "ma7_daily": 1100.0,
+          "qty_on_hand": 5300.0,
+          "reorder_date": "2026-10-31",
+          "lead_time_days": 2,
+          "generated_ts": "2026-10-29T17:00:00Z"
+        }
+      ]
+    }
+  },
+  {
+    "name": "reorder stock 10000",
+    "asOf": "2026-10-30T00:00:00+07:00",
+    "bom": {
+      "WATER": {
+        "CAP": {
+          "qty_per_bottle": 1.0,
+          "unit": "piece"
+        }
+      }
+    },
+    "events": [
+      {
+        "topic": "erp-inventory",
+        "key": "CAP",
+        "value": {
+          "ts": "2026-10-30T00:00:00+07:00",
+          "seq_no": 1,
+          "material": "CAP",
+          "qty_on_hand": 10000,
+          "qty_received": 0,
+          "reorder_point": 2000,
+          "lead_time_days": 2
+        }
+      },
+      {
+        "topic": "production-plan",
+        "key": "L1",
+        "value": {
+          "ts": "2026-10-23T00:00:00+07:00",
+          "seq_no": 1,
+          "shift_date": "2026-10-23",
+          "shift": "A",
+          "line": "L1",
+          "product": "WATER",
+          "target_bottles": 1000
+        }
+      },
+      {
+        "topic": "production-plan",
+        "key": "L1",
+        "value": {
+          "ts": "2026-10-24T00:00:00+07:00",
+          "seq_no": 2,
+          "shift_date": "2026-10-24",
+          "shift": "A",
+          "line": "L1",
+          "product": "WATER",
+          "target_bottles": 1100
+        }
+      },
+      {
+        "topic": "production-plan",
+        "key": "L1",
+        "value": {
+          "ts": "2026-10-25T00:00:00+07:00",
+          "seq_no": 3,
+          "shift_date": "2026-10-25",
+          "shift": "A",
+          "line": "L1",
+          "product": "WATER",
+          "target_bottles": 1200
+        }
+      },
+      {
+        "topic": "production-plan",
+        "key": "L1",
+        "value": {
+          "ts": "2026-10-26T00:00:00+07:00",
+          "seq_no": 4,
+          "shift_date": "2026-10-26",
+          "shift": "A",
+          "line": "L1",
+          "product": "WATER",
+          "target_bottles": 1000
+        }
+      },
+      {
+        "topic": "production-plan",
+        "key": "L1",
+        "value": {
+          "ts": "2026-10-27T00:00:00+07:00",
+          "seq_no": 5,
+          "shift_date": "2026-10-27",
+          "shift": "A",
+          "line": "L1",
+          "product": "WATER",
+          "target_bottles": 1300
+        }
+      },
+      {
+        "topic": "production-plan",
+        "key": "L1",
+        "value": {
+          "ts": "2026-10-28T00:00:00+07:00",
+          "seq_no": 6,
+          "shift_date": "2026-10-28",
+          "shift": "A",
+          "line": "L1",
+          "product": "WATER",
+          "target_bottles": 1100
+        }
+      },
+      {
+        "topic": "production-plan",
+        "key": "L1",
+        "value": {
+          "ts": "2026-10-29T00:00:00+07:00",
+          "seq_no": 7,
+          "shift_date": "2026-10-29",
+          "shift": "A",
+          "line": "L1",
+          "product": "WATER",
+          "target_bottles": 1000
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-23T00:00:00+07:00",
+          "seq_no": 1,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 0
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-24T00:00:00+07:00",
+          "seq_no": 2,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 1000
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-24T00:00:00+07:00",
+          "seq_no": 3,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 1000
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-25T00:00:00+07:00",
+          "seq_no": 4,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 2100
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-25T00:00:00+07:00",
+          "seq_no": 5,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 2100
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-26T00:00:00+07:00",
+          "seq_no": 6,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 3300
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-26T00:00:00+07:00",
+          "seq_no": 7,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 3300
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-27T00:00:00+07:00",
+          "seq_no": 8,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 4300
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-27T00:00:00+07:00",
+          "seq_no": 9,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 4300
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-28T00:00:00+07:00",
+          "seq_no": 10,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 5600
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-28T00:00:00+07:00",
+          "seq_no": 11,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 5600
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-29T00:00:00+07:00",
+          "seq_no": 12,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 6700
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-29T00:00:00+07:00",
+          "seq_no": 13,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 6700
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-30T00:00:00+07:00",
+          "seq_no": 14,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 7700
+        }
+      }
+    ],
+    "expected": {
+      "inventory": [
+        {
+          "material": "CAP",
+          "qty_on_hand": 10000.0,
+          "consumed_last_min": null,
+          "demand_next_8h": 0.0,
+          "hours_left": null,
+          "reorder_point": 2000.0,
+          "lead_time_days": 2,
+          "last_event_ts": "2026-10-29T17:00:00Z"
+        }
+      ],
+      "alerts": [
+        {
+          "target": "CAP",
+          "day": "2026-10-30",
+          "ts": "2026-10-29T17:00:00Z",
+          "kind": "MATERIAL_SHORTAGE",
+          "br": "BR7",
+          "severity": "INFO",
+          "message": "CAP: shortage 0; stock 10000; planned 8h demand 0",
+          "value": 0.0,
+          "threshold": 0.0
+        }
+      ],
+      "forecast": [
+        {
+          "material": "CAP",
+          "forecast_date": "2026-10-31",
+          "forecast_qty": 1100.0,
+          "ma7_daily": 1100.0,
+          "qty_on_hand": 10000.0,
+          "reorder_date": "2026-11-04",
+          "lead_time_days": 2,
+          "generated_ts": "2026-10-29T17:00:00Z"
+        },
+        {
+          "material": "CAP",
+          "forecast_date": "2026-11-01",
+          "forecast_qty": 1100.0,
+          "ma7_daily": 1100.0,
+          "qty_on_hand": 10000.0,
+          "reorder_date": "2026-11-04",
+          "lead_time_days": 2,
+          "generated_ts": "2026-10-29T17:00:00Z"
+        },
+        {
+          "material": "CAP",
+          "forecast_date": "2026-11-02",
+          "forecast_qty": 1100.0,
+          "ma7_daily": 1100.0,
+          "qty_on_hand": 10000.0,
+          "reorder_date": "2026-11-04",
+          "lead_time_days": 2,
+          "generated_ts": "2026-10-29T17:00:00Z"
+        }
+      ]
+    }
+  },
+  {
+    "name": "reset at midnight 0",
+    "asOf": "2026-10-30T00:00:00.250000+07:00",
+    "bom": {
+      "WATER": {
+        "CAP": {
+          "qty_per_bottle": 1.0,
+          "unit": "piece"
+        }
+      }
+    },
+    "events": [
+      {
+        "topic": "erp-inventory",
+        "key": "CAP",
+        "value": {
+          "ts": "2026-10-30T00:00:00+07:00",
+          "seq_no": 1,
+          "material": "CAP",
+          "qty_on_hand": 10000,
+          "qty_received": 0,
+          "reorder_point": 2000,
+          "lead_time_days": 2
+        }
+      },
+      {
+        "topic": "production-plan",
+        "key": "L1",
+        "value": {
+          "ts": "2026-10-30T00:00:00+07:00",
+          "seq_no": 2,
+          "shift_date": "2026-10-30",
+          "shift": "A",
+          "line": "L1",
+          "product": "WATER",
+          "target_bottles": 12000
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-29T23:59:59.250000+07:00",
+          "seq_no": 1,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 100
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-30T00:00:00.250000+07:00",
+          "seq_no": 2,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 0
+        }
+      }
+    ],
+    "expected": {
+      "inventory": [
+        {
+          "material": "CAP",
+          "qty_on_hand": null,
+          "consumed_last_min": null,
+          "demand_next_8h": 11999.895833333334,
+          "hours_left": null,
+          "reorder_point": 2000.0,
+          "lead_time_days": 2,
+          "last_event_ts": "2026-10-29T17:00:00.250000Z"
+        }
+      ],
+      "alerts": [],
+      "forecast": [
+        {
+          "material": "CAP",
+          "forecast_date": "2026-10-31",
+          "forecast_qty": null,
+          "ma7_daily": null,
+          "qty_on_hand": null,
+          "reorder_date": null,
+          "lead_time_days": 2,
+          "generated_ts": "2026-10-29T17:00:00.250000Z"
+        },
+        {
+          "material": "CAP",
+          "forecast_date": "2026-11-01",
+          "forecast_qty": null,
+          "ma7_daily": null,
+          "qty_on_hand": null,
+          "reorder_date": null,
+          "lead_time_days": 2,
+          "generated_ts": "2026-10-29T17:00:00.250000Z"
+        },
+        {
+          "material": "CAP",
+          "forecast_date": "2026-11-02",
+          "forecast_qty": null,
+          "ma7_daily": null,
+          "qty_on_hand": null,
+          "reorder_date": null,
+          "lead_time_days": 2,
+          "generated_ts": "2026-10-29T17:00:00.250000Z"
+        }
+      ]
+    }
+  },
+  {
+    "name": "reset at midnight 1",
+    "asOf": "2026-10-30T00:00:00.250000+07:00",
+    "bom": {
+      "WATER": {
+        "CAP": {
+          "qty_per_bottle": 1.0,
+          "unit": "piece"
+        }
+      }
+    },
+    "events": [
+      {
+        "topic": "erp-inventory",
+        "key": "CAP",
+        "value": {
+          "ts": "2026-10-30T00:00:00+07:00",
+          "seq_no": 1,
+          "material": "CAP",
+          "qty_on_hand": 10000,
+          "qty_received": 0,
+          "reorder_point": 2000,
+          "lead_time_days": 2
+        }
+      },
+      {
+        "topic": "production-plan",
+        "key": "L1",
+        "value": {
+          "ts": "2026-10-30T00:00:00+07:00",
+          "seq_no": 2,
+          "shift_date": "2026-10-30",
+          "shift": "A",
+          "line": "L1",
+          "product": "WATER",
+          "target_bottles": 12000
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-29T23:59:59.250000+07:00",
+          "seq_no": 1,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 100
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-30T00:00:00.250000+07:00",
+          "seq_no": 2,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 1
+        }
+      }
+    ],
+    "expected": {
+      "inventory": [
+        {
+          "material": "CAP",
+          "qty_on_hand": null,
+          "consumed_last_min": null,
+          "demand_next_8h": 11999.895833333334,
+          "hours_left": null,
+          "reorder_point": 2000.0,
+          "lead_time_days": 2,
+          "last_event_ts": "2026-10-29T17:00:00.250000Z"
+        }
+      ],
+      "alerts": [],
+      "forecast": [
+        {
+          "material": "CAP",
+          "forecast_date": "2026-10-31",
+          "forecast_qty": null,
+          "ma7_daily": null,
+          "qty_on_hand": null,
+          "reorder_date": null,
+          "lead_time_days": 2,
+          "generated_ts": "2026-10-29T17:00:00.250000Z"
+        },
+        {
+          "material": "CAP",
+          "forecast_date": "2026-11-01",
+          "forecast_qty": null,
+          "ma7_daily": null,
+          "qty_on_hand": null,
+          "reorder_date": null,
+          "lead_time_days": 2,
+          "generated_ts": "2026-10-29T17:00:00.250000Z"
+        },
+        {
+          "material": "CAP",
+          "forecast_date": "2026-11-02",
+          "forecast_qty": null,
+          "ma7_daily": null,
+          "qty_on_hand": null,
+          "reorder_date": null,
+          "lead_time_days": 2,
+          "generated_ts": "2026-10-29T17:00:00.250000Z"
+        }
+      ]
+    }
+  },
+  {
+    "name": "shift endpoint belongs to preceding product",
+    "asOf": "2026-10-30T08:00:00+07:00",
+    "bom": {
+      "WATER": {
+        "CAP": {
+          "qty_per_bottle": 1.0,
+          "unit": "piece"
+        }
+      },
+      "OTHER": {
+        "CAP": {
+          "qty_per_bottle": 2,
+          "unit": "piece"
+        }
+      }
+    },
+    "events": [
+      {
+        "topic": "erp-inventory",
+        "key": "CAP",
+        "value": {
+          "ts": "2026-10-30T07:59:59+07:00",
+          "seq_no": 1,
+          "material": "CAP",
+          "qty_on_hand": 10000,
+          "qty_received": 0,
+          "reorder_point": 2000,
+          "lead_time_days": 2
+        }
+      },
+      {
+        "topic": "production-plan",
+        "key": "L1",
+        "value": {
+          "ts": "2026-10-30T00:00:00+07:00",
+          "seq_no": 2,
+          "shift_date": "2026-10-30",
+          "shift": "A",
+          "line": "L1",
+          "product": "WATER",
+          "target_bottles": 12000
+        }
+      },
+      {
+        "topic": "production-plan",
+        "key": "L1",
+        "value": {
+          "ts": "2026-10-30T00:00:00+07:00",
+          "seq_no": 3,
+          "shift_date": "2026-10-30",
+          "shift": "B",
+          "line": "L1",
+          "product": "OTHER",
+          "target_bottles": 12000
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-30T07:59:59+07:00",
+          "seq_no": 1,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 100
+        }
+      },
+      {
+        "topic": "sensor-readings",
+        "key": "L1-LABELER",
+        "value": {
+          "ts": "2026-10-30T08:00:00+07:00",
+          "seq_no": 2,
+          "line": "L1",
+          "machine_id": "L1-LABELER",
+          "bottle_count": 101
+        }
+      }
+    ],
+    "expected": {
+      "inventory": [
+        {
+          "material": "CAP",
+          "qty_on_hand": 9999.0,
+          "consumed_last_min": null,
+          "demand_next_8h": 24000.0,
+          "hours_left": 3.333,
+          "reorder_point": 2000.0,
+          "lead_time_days": 2,
+          "last_event_ts": "2026-10-30T01:00:00Z"
+        }
+      ],
+      "alerts": [
+        {
+          "target": "CAP",
+          "day": "2026-10-30",
+          "ts": "2026-10-30T01:00:00Z",
+          "kind": "MATERIAL_SHORTAGE",
+          "br": "BR7",
+          "severity": "CRITICAL",
+          "message": "CAP: shortage 14001; stock 9999; planned 8h demand 24000",
+          "value": 14001.0,
+          "threshold": 0.0
+        }
+      ],
+      "forecast": [
+        {
+          "material": "CAP",
+          "forecast_date": "2026-10-31",
+          "forecast_qty": null,
+          "ma7_daily": null,
+          "qty_on_hand": 9999.0,
+          "reorder_date": null,
+          "lead_time_days": 2,
+          "generated_ts": "2026-10-30T01:00:00Z"
+        },
+        {
+          "material": "CAP",
+          "forecast_date": "2026-11-01",
+          "forecast_qty": null,
+          "ma7_daily": null,
+          "qty_on_hand": 9999.0,
+          "reorder_date": null,
+          "lead_time_days": 2,
+          "generated_ts": "2026-10-30T01:00:00Z"
+        },
+        {
+          "material": "CAP",
+          "forecast_date": "2026-11-02",
+          "forecast_qty": null,
+          "ma7_daily": null,
+          "qty_on_hand": 9999.0,
+          "reorder_date": null,
+          "lead_time_days": 2,
+          "generated_ts": "2026-10-30T01:00:00Z"
+        }
+      ]
+    }
+  }
+]

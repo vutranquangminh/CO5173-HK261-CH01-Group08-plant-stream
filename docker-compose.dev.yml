@@ -8,7 +8,6 @@
 services:
   kafka:
     image: apache/kafka:3.8.1
-    container_name: ps-kafka
     ports:
       - "9092:9092"
     environment:
@@ -49,7 +48,6 @@ services:
 
   cassandra:
     image: cassandra:4.1
-    container_name: ps-cassandra
     ports:
       - "9042:9042"
     environment:
@@ -140,6 +138,9 @@ services:
       GOLD_FROM:
       GOLD_TO:
       RATED_SPEED:
+      SUPPLY_BOM:
+      SUPPLY_MAX_BATCH:
+      SUPPLY_MAX_EVENTS:
     volumes:
       - .:/opt/app
       - ivy-cache:/root/.ivy2
