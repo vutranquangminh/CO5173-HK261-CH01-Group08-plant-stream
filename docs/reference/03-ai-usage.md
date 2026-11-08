@@ -2,7 +2,7 @@
 
 **Document version:** 1.8
 
-**Last updated:** 2026-10-29
+**Last updated:** 2026-11-08
 
 **Audience:** Every member; the report's references section
 
@@ -35,6 +35,7 @@ Add a row whenever an AI tool produces something that ends up in the repo, the r
 | 2026-11-02 | Trịnh Hoàng Anh  | Claude Code (Anthropic, Claude Opus 5.5) | Notes for report sections 1-2 and the member 1 slides and demo (#8): outlines, tables, measured numbers; no report text | Report and slide text written by the owner from these notes; numbers from `make seed`, the contract samples and the #7 runs |
 
 | 2026-10-29 | Ngô Nhật Thiên | OpenAI Codex | Spring Boot read-only BR1–BR8 API, explicit mock source, Cassandra repository, tests and run documentation in app/backend (APP-02–APP-06) | 40 unit/API/service tests and 7 real Cassandra integration tests passed; 24 live HTTP checks passed; code reviewed against repo CQL; human learning review is asynchronous |
+| 2026-11-08 | @thien-nhat | OpenAI Codex | Sync upstream Java 17 framework into personal integration; port BR7/BR8 and supply producer; add real HTTP fixture/load scripts; fix raw material-ID validation and configurable backend port | Automated checks recorded in local evidence; owner/team review pending. No merge into main. |
 
 ## 2. Citing It in the Report
 

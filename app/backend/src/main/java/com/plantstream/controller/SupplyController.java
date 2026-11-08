@@ -3,6 +3,7 @@ import com.plantstream.common.*;
 import com.plantstream.dto.DashboardDtos.*;
 import com.plantstream.repository.DashboardRepository;
 import com.plantstream.service.*;
+import jakarta.servlet.http.HttpServletRequest;
 import java.time.*;
 import java.util.*;
 import org.springframework.http.ResponseEntity;
@@ -26,7 +27,12 @@ public class SupplyController extends BaseController {
         return ok(service.alerts(validator.id("target",target),query),query.solution());
     }
     @GetMapping("/inventory")
-    public ResponseEntity<ApiResponse<Inventories>> inventory(@RequestParam List<String> materials,@RequestParam(defaultValue="A") String solution) {
+    public ResponseEntity<ApiResponse<Inventories>> inventory(@RequestParam List<String> materials,@RequestParam(defaultValue="A") String solution,
+            HttpServletRequest request) {
+        // Spring trims tokens when converting one comma-separated query value to a List.
+        // Validate original decoded tokens as well, keeping the documented no-padding rule.
+        for (String raw : request.getParameterValues("materials"))
+            for (String token : raw.split(",", -1)) validator.id("materials", token);
         var selected=Solution.parse(solution);
         return ok(service.inventory(selected,validator.materials(materials)),selected);
     }

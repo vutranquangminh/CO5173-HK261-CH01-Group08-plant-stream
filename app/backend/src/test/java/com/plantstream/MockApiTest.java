@@ -18,6 +18,27 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class MockApiTest {
     @Autowired private MockMvc mvc;
 
+    @ParameterizedTest
+    @ValueSource(strings = {" CAP", "CAP ", "CAP, LABEL", "CAP,"})
+    void givenPaddedOrEmptyMaterialToken_whenBindingQueryList_thenRejectsOriginalInput(String materials) throws Exception {
+        mvc.perform(get("/api/v1/supply/inventory").param("materials", materials))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("INVALID_REQUEST"));
+    }
+
+    @Test
+    void givenPaddedRepeatedMaterial_whenReadingInventory_thenRejectsInput() throws Exception {
+        mvc.perform(get("/api/v1/supply/inventory").param("materials", "CAP", " LABEL"))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void givenUnpaddedCommaSeparatedMaterials_whenReadingInventory_thenKeepsSupportedQueryFormat() throws Exception {
+        mvc.perform(get("/api/v1/supply/inventory").param("materials", "CAP,BOTTLE"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.code").value("SUCCESS"));
+    }
+
     @ParameterizedTest(name = "{displayName} [route={0}]")
     @ValueSource(strings = {
         "/production/lines/L1/oee?day=2026-10-29",
