@@ -147,6 +147,84 @@ services:
       - "4040:4040"
     entrypoint: ["bash", "/opt/app/spark/submit.sh"]
 
+  # Demo stack (#1): `make demo` starts these three next to Kafka and Cassandra, in the background, and the web app
+  # when docker-compose.app.yml is present. `make down` stops everything, `make logs` follows it.
+
+  # The plant, in real time: DEMO_SCENARIO of simulator/scenarios/ (demo: the four stories, 15 minutes).
+  demo-sim:
+    image: eclipse-temurin:17-jre
+    profiles: ["demo"]
+    working_dir: /opt/app
+    depends_on:
+      kafka:
+        condition: service_healthy
+    environment:
+      PLANT_TZ: ${PLANT_TZ:-Asia/Ho_Chi_Minh}
+    volumes:
+      - .:/opt/app
+    entrypoint: ["java", "-jar", "/opt/app/simulator/target/plant-stream-simulator.jar", "--bootstrap", "kafka:29092",
+      "--scenario", "/opt/app/simulator/scenarios/${DEMO_SCENARIO:-demo}.yaml"]
+    restart: "no"
+
+  # Every streaming job of solution A in one Spark application (job group); a job is added to DEMO_STREAM_JOBS when
+  # it is merged. Names not in the jar are skipped.
+  demo-streams:
+    image: spark:3.5.3-java17
+    profiles: ["demo"]
+    user: root
+    working_dir: /opt/app
+    depends_on:
+      kafka:
+        condition: service_healthy
+      cassandra:
+        condition: service_healthy
+    environment:
+      KAFKA_BOOTSTRAP: kafka:29092
+      CASSANDRA_HOST: cassandra
+      KEYSPACE: plant
+      RUN_MODE: stream
+      TRIGGER_SECONDS: ${DEMO_TRIGGER_SECONDS:-2}
+      CHECKPOINT_ROOT: /opt/app/checkpoints
+      PARQUET_ROOT: /opt/app/data/raw
+      DRIVER_MEMORY: ${DEMO_STREAMS_MEMORY:-1200m}
+      GROUP_JOBS: ${DEMO_STREAM_JOBS:-raw_to_parquet,br1_oee,br2_stop_alerts}
+    volumes:
+      - .:/opt/app
+      - ivy-cache:/root/.ivy2
+    ports:
+      - "4041:4040"
+    entrypoint: ["bash", "/opt/app/spark/submit.sh", "group"]
+    restart: unless-stopped
+
+  # Batch jobs on a schedule (spark/schedule.sh): once at the start, hourly and daily.
+  demo-batch:
+    image: spark:3.5.3-java17
+    profiles: ["demo"]
+    user: root
+    working_dir: /opt/app
+    depends_on:
+      kafka:
+        condition: service_healthy
+      cassandra:
+        condition: service_healthy
+    environment:
+      KAFKA_BOOTSTRAP: kafka:29092
+      CASSANDRA_HOST: cassandra
+      KEYSPACE: plant
+      CHECKPOINT_ROOT: /opt/app/checkpoints
+      PARQUET_ROOT: /opt/app/data/raw
+      DRIVER_MEMORY: ${DEMO_BATCH_MEMORY:-768m}
+      SEED_PATH: ${SEED_PATH:-}
+      MAINT_PATH: ${MAINT_PATH:-}
+      ONCE_JOBS: ${DEMO_ONCE_JOBS:-br3_baseline,br4_maintenance_log}
+      HOURLY_JOBS: ${DEMO_HOURLY_JOBS:-br4_repair_plan}
+      DAILY_JOBS: ${DEMO_DAILY_JOBS:-gold_daily}
+    volumes:
+      - .:/opt/app
+      - ivy-cache:/root/.ivy2
+    entrypoint: ["bash", "/opt/app/spark/schedule.sh"]
+    restart: unless-stopped
+
 volumes:
   kafka-data:
   cassandra-data:

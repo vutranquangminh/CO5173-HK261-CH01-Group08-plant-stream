@@ -23,6 +23,7 @@ Package `vn.edu.hcmut.plantstream.spark` under `spark/src/main/java/`:
 | `Job`, `Main`             | Job interface and the registry that maps a job name to its class                              |
 | `jobs.TemplateJob`        | Template to copy: sensor-readings, 1-minute window per machine, table `sensor_minute`         |
 | `jobs.RawToParquet`       | Raw data of the five topics to hourly Parquet                                                 |
+| `jobs.JobGroup`           | `group`: the jobs of `GROUP_JOBS` in one Spark application (the demo stack, `make demo`)      |
 
 `spark/submit.sh` runs `spark-submit --class ...Main spark/target/spark-jobs.jar <job>` with the Kafka and Cassandra
 connector packages. Spark itself is a `provided` dependency, so the jar only holds our classes.
@@ -54,6 +55,8 @@ For IDE work, install JDK 17 and Maven 3.9 and run `mvn -B verify` at the root.
 | `CASSANDRA_HOST`   | `localhost`        | `cassandra` inside compose                                                      |
 | `KEYSPACE`         | `plant`            | `plant` for solution A, `plant_b` for solution B                                |
 | `RUN_MODE`         | `stream`           | `stream`: trigger every `TRIGGER_SECONDS`; `batch`: `availableNow`, then exit   |
+| `GROUP_JOBS`       | (none)             | Job `group`: comma-separated jobs; stream mode runs them together, batch mode in order |
+| `DRIVER_MEMORY`    | `1g`               | Heap of the job's JVM (`spark/submit.sh`); in local mode it also runs the tasks |
 | `TRIGGER_SECONDS`  | `5`                | Micro-batch interval of solution A                                              |
 | `WATERMARK`        | `30 seconds`       | Maximum accepted lateness                                                       |
 | `STARTING_OFFSETS` | `earliest`         | Only used on the first run; later runs resume from the checkpoint               |
