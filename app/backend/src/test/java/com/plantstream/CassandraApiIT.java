@@ -58,7 +58,11 @@ class CassandraApiIT {
     }
 
     private static void executeScript(CqlSession session, String script) {
-        for (String statement : script.split(";")) if (!statement.isBlank()) session.execute(statement);
+        for (String statement : script.split(";")) if (!statement.isBlank()) {
+            // Schema agreement at cold container startup can exceed the driver's 2 s query default.
+            session.execute(com.datastax.oss.driver.api.core.cql.SimpleStatement.newInstance(statement)
+                    .setTimeout(Duration.ofSeconds(30)));
+        }
     }
 
     @BeforeAll

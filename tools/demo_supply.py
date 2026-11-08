@@ -25,14 +25,14 @@ def main():
     def run(*arguments):
         subprocess.run([*compose, *arguments], cwd=root, check=True)
 
+    run("run", "--rm", "--no-deps", "maven", "-DskipTests", "package")
     run("up", "-d", "--wait", "kafka", "cassandra")
     run("run", "--rm", "kafka-init")
     run("run", "--rm", "cassandra-init")
-    # Fixed shell text; the anchor is a separate positional argument, not code.
-    run("run", "--rm", "--entrypoint", "sh", "producer", "-c",
-        'pip install -q --disable-pip-version-check kafka-python==2.3.3 && '
-        'exec python -m simulator.supply_fixture --bootstrap kafka:29092 --anchor "$1" --seq-start "$2"',
-        "fixture", args.anchor, str(sequence_start))
+    run("run", "--rm", "--no-deps", "--entrypoint", "java", "simulator", "-cp",
+        "/opt/app/simulator/target/plant-stream-simulator.jar",
+        "vn.edu.hcmut.plantstream.simulator.SupplyFixture", "--bootstrap", "kafka:29092",
+        "--anchor", args.anchor, "--seq-start", str(sequence_start))
     for keyspace in ["plant", "plant_b"]:
         for job in ["material_shortage", "material_forecast"]:
             run("run", "--rm", "-e", "RUN_MODE=batch", "-e", f"KEYSPACE={keyspace}",
