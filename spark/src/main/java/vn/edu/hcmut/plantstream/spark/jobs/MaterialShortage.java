@@ -5,6 +5,7 @@ import java.sql.Date;
 import java.sql.Timestamp;
 import java.time.*;
 import java.util.*;
+import java.util.concurrent.atomic.AtomicLong;
 import org.apache.spark.api.java.JavaSparkContext;
 import org.apache.spark.api.java.function.VoidFunction2;
 import org.apache.spark.sql.*;
@@ -84,12 +85,21 @@ public final class MaterialShortage implements Job {
           .selectExpr("topic","CAST(key AS STRING) AS key","CAST(value AS STRING) AS value");
       DataStreamWriter<Row> writer=input.writeStream().queryName(name).option("checkpointLocation",root.resolve("offsets").toString())
           .foreachBatch((VoidFunction2<Dataset<Row>,Long>)(batch,id) -> {
+            long started=System.nanoTime();
+            AtomicLong inputRows=new AtomicLong();
             Iterator<Row> rows=batch.toLocalIterator();
             journal.ingest(new Iterator<SupplyJournal.Event>() {
               public boolean hasNext() { return rows.hasNext(); }
-              public SupplyJournal.Event next() { Row r=rows.next(); return new SupplyJournal.Event(r.getAs("topic"),r.getAs("key"),r.getAs("value")); }
+              public SupplyJournal.Event next() { Row r=rows.next(); inputRows.incrementAndGet(); return new SupplyJournal.Event(r.getAs("topic"),r.getAs("key"),r.getAs("value")); }
             },id);
-            write(spark,compute(spark,journal,root,bom,forecast),forecast);
+            SupplyMath.Output output=compute(spark,journal,root,bom,forecast);
+            write(spark,output,forecast);
+            // This marker confirms sink writes returned; it does not claim cross-table atomicity or offset commit.
+            System.out.println("SUPPLY_BATCH_WRITTEN "+new com.fasterxml.jackson.databind.ObjectMapper().writeValueAsString(
+                Map.of("job",name,"keyspace",Config.KEYSPACE,"batch_id",id,"input_rows",inputRows.get(),
+                    "as_of",String.valueOf(journal.asOf()),"inventory_rows",output.inventory().size(),
+                    "alert_rows",output.alerts().size(),"forecast_rows",output.forecast().size(),
+                    "duration_ms",(System.nanoTime()-started)/1000000,"written_at",Instant.now().toString())));
           });
       StreamingQuery query=(Config.isBatch() ? writer.trigger(Trigger.AvailableNow())
           : writer.trigger(Trigger.ProcessingTime(Config.TRIGGER_SECONDS+" seconds"))).start();
