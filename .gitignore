@@ -20,3 +20,4 @@ derby.log
 *.log
 __pycache__/
 *.py[cod]
+.venv-demo/

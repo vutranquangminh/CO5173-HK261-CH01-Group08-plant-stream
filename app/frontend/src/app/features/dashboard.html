@@ -143,12 +143,6 @@
       <i class="pi pi-info-circle"></i> Missing results: {{ data().missing.join(', ') }}
     </div>
   }
-  @if (data().truncated) {
-    <div class="notice">
-      Showing a bounded set of recent records. More records exist; this view is not the complete
-      history.
-    </div>
-  }
 
   <div class="metric-grid">
     @if (section() === 'production') {
@@ -594,9 +588,6 @@
   </div>
   @if (alertState().error) {
     <div class="inline-alert" role="alert">{{ alertState().error }}</div>
-  }
-  @if (alertState().data.hasMore) {
-    <p class="table-note">More target records exist. This is a bounded alert feed.</p>
   }
   <div class="table-scroll">
     <table>
