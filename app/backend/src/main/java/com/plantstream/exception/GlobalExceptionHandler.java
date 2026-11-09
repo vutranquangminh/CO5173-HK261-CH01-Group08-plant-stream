@@ -12,6 +12,10 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 @RestControllerAdvice(basePackages = "com.plantstream.controller")
 public class GlobalExceptionHandler {
     private static final Logger LOG = LoggerFactory.getLogger(GlobalExceptionHandler.class);
+    @ExceptionHandler(org.springframework.web.server.ResponseStatusException.class)
+    ResponseEntity<ApiError> status(org.springframework.web.server.ResponseStatusException ex) {
+        return ResponseEntity.status(ex.getStatusCode()).body(ApiError.of("REQUEST_REJECTED", ex.getReason(), List.of()));
+    }
     @ExceptionHandler(BadRequestException.class)
     ResponseEntity<ApiError> invalid(BadRequestException ex) { return invalid(ex.field(), ex.getMessage()); }
     @ExceptionHandler(MissingServletRequestParameterException.class)

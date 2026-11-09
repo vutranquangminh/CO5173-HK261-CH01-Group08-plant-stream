@@ -151,7 +151,7 @@ export class DashboardApi {
     const group = section === 'maintenance' ? 'production' : section;
     const targets =
       section === 'production'
-        ? ['MIXER', 'FILLER', 'CAPPER', 'LABELER'].map((type) => `${f.line}-${type}`)
+        ? [...['MIXER', 'FILLER', 'CAPPER', 'LABELER'].map((type) => `${f.line}-${type}`), f.line]
         : [section === 'supply' ? f.material : section === 'quality' ? f.line : f.machine];
     return forkJoin(
       targets.map((target) =>

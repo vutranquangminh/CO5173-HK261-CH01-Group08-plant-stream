@@ -160,4 +160,4 @@ export const MACHINES = LINES.flatMap((line) =>
   ['MIXER', 'FILLER', 'CAPPER', 'LABELER'].map((type) => `${line}-${type}`),
 );
 // Demo catalogue until GEN-02 supplies the shared material catalogue. These are query IDs, not a BOM.
-export const MATERIALS = ['CAP', 'BOTTLE', 'SYRUP'];
+export const MATERIALS = ['CAP', 'BOTTLE', 'LABEL'];

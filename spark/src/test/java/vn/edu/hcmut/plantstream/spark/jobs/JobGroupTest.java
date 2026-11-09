@@ -17,6 +17,15 @@ import vn.edu.hcmut.plantstream.spark.Main;
 
 class JobGroupTest {
   @Test
+  @org.junit.jupiter.api.Timeout(5)
+  void reportsAStarterFailureEvenWhileAnotherJobWaitsIndefinitely() {
+    CountDownLatch waiting=new CountDownLatch(1);
+    Map<String,Job> jobs=new LinkedHashMap<>();
+    jobs.put("waiting",spark->{waiting.countDown(); new CountDownLatch(1).await();});
+    jobs.put("broken",spark->{waiting.await();throw new IllegalStateException("starter failed");});
+    assertThrows(IllegalStateException.class,()->JobGroup.runAll(null,jobs,false));
+  }
+  @Test
   void namesAreTrimmedDeduplicatedAndNeverTheGroupItself() {
     assertEquals(List.of("raw_to_parquet", "br1_oee"),
         JobGroup.names(" raw_to_parquet, br1_oee ,,group,br1_oee "));
