@@ -187,3 +187,14 @@ CREATE TABLE IF NOT EXISTS material_forecast (
   write_ts       timestamp,
   PRIMARY KEY ((material), forecast_date)
 ) WITH CLUSTERING ORDER BY (forecast_date ASC);
+-- Bounded audit of changed dashboard snapshots. Business event time remains inside the JSON DTOs.
+-- Each partition is one solution (keyspace), section, selected business day and exact filter selection.
+CREATE TABLE IF NOT EXISTS dashboard_history (
+    section text,
+    selected_day date,
+    selection text,
+    recorded_at timestamp,
+    payload text,
+    PRIMARY KEY ((section, selected_day, selection), recorded_at)
+) WITH CLUSTERING ORDER BY (recorded_at DESC)
+  AND default_time_to_live = 604800;

@@ -7,17 +7,15 @@ import {
   catchError,
   combineLatest,
   distinctUntilChanged,
-  exhaustMap,
   fromEvent,
   map,
   of,
   startWith,
   switchMap,
-  timer,
 } from 'rxjs';
 import { ButtonModule } from 'primeng/button';
 import { FilterStore, plantDay } from '../core/filters';
-import { DashboardApi } from '../core/dashboard-api';
+import { DashboardEvents, LiveState, emptyLive } from '../core/dashboard-events';
 import { demoAlerts, demoSnapshot } from '../core/demo';
 import {
   AlertSnapshot,
@@ -29,7 +27,6 @@ import {
   MATERIALS,
   Section,
   Snapshot,
-  emptySnapshot,
 } from '../core/models';
 import { Chart } from '../shared/chart';
 import { trend, bars } from '../shared/chart-options';
@@ -51,7 +48,7 @@ interface AlertsState {
 })
 export class Dashboard {
   readonly filters = inject(FilterStore);
-  private readonly api = inject(DashboardApi);
+  private readonly events = inject(DashboardEvents);
   private readonly route = inject(ActivatedRoute);
   private readonly routeData = toSignal(this.route.data, {
     initialValue: { section: 'production' },
@@ -67,61 +64,30 @@ export class Dashboard {
     filters: this.filters.values(),
     refresh: this.refresh(),
   }));
-  readonly state = toSignal(
-    toObservable(this.context).pipe(
-      switchMap(({ section, filters }) =>
-        (filters.source === 'demo'
-          ? of(demoSnapshot(section, filters))
-          : this.api.load(section, filters)
-        ).pipe(
-          map((data) => ({ loading: false, data, error: '' })),
-          catchError((error) =>
-            of({
-              loading: false,
-              data: emptySnapshot(filters.day),
-              error: error.message || 'Unable to load dashboard.',
-            }),
-          ),
-          startWith({ loading: true, data: emptySnapshot(filters.day), error: '' }),
-        ),
-      ),
-    ),
-    { initialValue: { loading: true, data: emptySnapshot(), error: '' } as DataState },
-  );
   private readonly visible = fromEvent(document, 'visibilitychange').pipe(
     startWith(null),
     map(() => !document.hidden),
     distinctUntilChanged(),
   );
-  readonly alertState = toSignal(
+  readonly live = toSignal(
     combineLatest([toObservable(this.context), this.visible]).pipe(
       switchMap(([{ section, filters }, visible]) => {
-        const cleared: AlertsState = {
-          data: { items: [], hasMore: false, provenance: '' },
-          error: '',
-        };
-        if (!visible) return of(cleared);
-        if (filters.source === 'demo') return of({ data: demoAlerts(section, filters), error: '' });
-        return timer(0, 2000).pipe(
-          exhaustMap(() =>
-            this.api.alerts(section, filters).pipe(
-              map((data) => ({ data, error: '' })),
-              catchError((error) =>
-                of({ ...cleared, error: error.message || 'Alerts unavailable.' }),
-              ),
-            ),
-          ),
-          startWith(cleared),
+        const cleared = emptyLive(filters.day);
+        if (!visible) return of({...cleared, loading: false, connection: 'paused' as const});
+        if (filters.source === 'demo') return of({loading: false, data: demoSnapshot(section, filters),
+          alerts: demoAlerts(section, filters), error: '', connection: 'demo' as const});
+        return this.events.watch(section, filters).pipe(
+          catchError((error) => of({...cleared, loading: false, error: error.message || 'Live data unavailable.',
+            connection: 'reconnecting' as const})),
         );
       }),
     ),
     {
-      initialValue: {
-        data: { items: [], hasMore: false, provenance: '' },
-        error: '',
-      } as AlertsState,
+      initialValue: emptyLive('') as LiveState,
     },
   );
+  readonly state = computed<DataState>(() => ({loading: this.live().loading, data: this.live().data, error: this.live().error}));
+  readonly alertState = computed<AlertsState>(() => ({data: this.live().alerts, error: ''}));
   readonly info = computed(
     () =>
       ({

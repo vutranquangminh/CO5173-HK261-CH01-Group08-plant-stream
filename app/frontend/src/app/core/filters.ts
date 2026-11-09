@@ -9,11 +9,15 @@ export class FilterStore {
     line: 'L1',
     machine: 'L1-CAPPER',
     material: 'CAP',
-    batch: 'BATCH-001',
+    batch: batchFromSearch(globalThis.location?.search ?? ''),
   });
   update(patch: Partial<Filters>) {
     this.values.update((value) => ({ ...value, ...patch }));
   }
+}
+export function batchFromSearch(search: string): string {
+  const batch = new URLSearchParams(search).get('batch');
+  return batch && batch === batch.trim() && batch.length <= 128 ? batch : 'BATCH-001';
 }
 export function plantDay(date = new Date()): string {
   return new Intl.DateTimeFormat('en-CA', {

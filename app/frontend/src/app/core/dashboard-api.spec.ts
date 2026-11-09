@@ -56,7 +56,7 @@ describe('Dashboard data contracts', () => {
     let result: Snapshot | undefined;
     api.load('supply', filters).subscribe((value) => (result = value));
     const inventory = http.expectOne((r) => r.url.endsWith('/supply/inventory'));
-    expect(inventory.request.params.getAll('materials')).toEqual(['CAP', 'BOTTLE', 'SYRUP']);
+    expect(inventory.request.params.getAll('materials')).toEqual(['CAP', 'BOTTLE', 'LABEL']);
     inventory.flush(envelope({ items: [], missingMaterials: ['CAP'] }));
     const forecast = http.expectOne((r) => r.url.endsWith('/supply/forecast'));
     expect(forecast.request.params.get('fromDate')).toBe('2026-10-30');
@@ -96,19 +96,20 @@ describe('Dashboard data contracts', () => {
     expect(failure?.status).toBe(503);
     expect(failure?.message).toContain('No demo data');
   });
-  it('requests known machine partitions for production alerts and keeps their kinds', () => {
+  it('requests machine and line partitions so production includes line stalls', () => {
     let count = 0;
     api.alerts('production', filters).subscribe((value) => {
       count = value.items.length;
       expect(value.hasMore).toBe(true);
     });
     const requests = http.match(() => true);
-    expect(requests).toHaveLength(4);
+    expect(requests).toHaveLength(5);
     expect(requests.map((r) => r.request.params.get('target'))).toEqual([
       'L1-MIXER',
       'L1-FILLER',
       'L1-CAPPER',
       'L1-LABELER',
+      'L1',
     ]);
     requests.forEach((r) =>
       r.flush(
@@ -124,7 +125,7 @@ describe('Dashboard data contracts', () => {
         }),
       ),
     );
-    expect(count).toBe(4);
+    expect(count).toBe(5);
   });
   it('treats trace 404 as missing while preserving the quality results', () => {
     let result: Snapshot | undefined;

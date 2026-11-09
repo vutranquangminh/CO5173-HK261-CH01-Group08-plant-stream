@@ -80,7 +80,8 @@ public final class MaterialShortage implements Job {
     Files.createDirectories(root);
     try (SupplyJournal journal=new SupplyJournal(root.resolve("journal.sqlite"),Integer.parseInt(Config.env("SUPPLY_MAX_EVENTS","2500000")))) {
       Dataset<Row> input=spark.readStream().format("kafka").option("kafka.bootstrap.servers",Config.KAFKA_BOOTSTRAP)
-          .option("subscribe","erp-inventory,production-plan,sensor-readings").option("startingOffsets",Config.STARTING_OFFSETS)
+          .option("subscribe","erp-inventory,production-plan,sensor-readings")
+          .option("startingOffsets",vn.edu.hcmut.plantstream.spark.Streams.startingOffsets(Config.STARTING_OFFSETS,"erp-inventory","production-plan","sensor-readings"))
           .option("maxOffsetsPerTrigger",Config.env("SUPPLY_MAX_BATCH","100000")).load()
           .selectExpr("topic","CAST(key AS STRING) AS key","CAST(value AS STRING) AS value");
       DataStreamWriter<Row> writer=input.writeStream().queryName(name).option("checkpointLocation",root.resolve("offsets").toString())

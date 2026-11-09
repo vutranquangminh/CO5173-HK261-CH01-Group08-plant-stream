@@ -108,20 +108,38 @@ docs/        onboarding, technical references, AI usage log, course documents (i
 
 ## Running the demo
 
-Only Docker Desktop is needed.
+Only Docker Desktop is needed, with at least 5 GB of memory for Docker (6 GB with the web app). On Windows,
+`C:\Users\<you>\.wslconfig` with `[wsl2]` and `memory=5GB`, then `wsl --shutdown`; run `make` in Git Bash.
 
 ```bash
-make demo        # build the Java modules, start Kafka + Cassandra, 90 s of sample data, template job, row counts
-make down        # stop containers, keep data
-make clean       # stop containers, delete data, checkpoints, Parquet and build output (keeps the Kaggle files)
+make demo        # the whole system in the background (first run: 5 minutes, then about 1)
+make logs        # follow it (Ctrl+C stops following, not the system)
+make check TABLE=oee_by_line
+make down        # stop everything, keep data
+make clean       # stop everything, delete data, checkpoints, Parquet and build output (keeps the Kaggle files)
 make help        # every target
 ```
 
+`make demo` builds the Java modules, starts Kafka and Cassandra, prepares the seed (`make seed`) when the Kaggle
+files are in `data/seed/azure-pdm/` and no profile exists yet, then starts in the background:
+
+| Service        | What runs                                                                                     |
+| -------------- | --------------------------------------------------------------------------------------------- |
+| `demo-sim`     | The simulator in real time, scenario `DEMO_SCENARIO` (`demo`: the four stories, 15 minutes)   |
+| `demo-streams` | Every streaming job of solution A in one Spark application: `DEMO_STREAM_JOBS`                |
+| `demo-batch`   | Batch jobs on a schedule (`spark/schedule.sh`): `DEMO_ONCE_JOBS` at the start, `DEMO_HOURLY_JOBS`, `DEMO_DAILY_JOBS` |
+| `backend`, `frontend` | The web app, once `docker-compose.app.yml` is in the repository (#22)                 |
+
+A listed job that is not in the jar is skipped with a log line, so a job joins the demo as soon as its PR is merged
+and listed. Add a new streaming job to the default
+of `DEMO_STREAM_JOBS` in `docker-compose.dev.yml` in your BR's PR. Measured on Windows 11, Docker Desktop with 5 GB:
+the first OEE rows less than 30 s after `make demo` returns; Spark 1.1 GB, Cassandra 1.5 GB, Kafka 0.4 GB,
+simulator 0.2 GB.
+
 Other targets: `make up`, `make sim SCENARIO=production` (plant simulator, see `simulator/README.md`),
 `make seed` (Azure PdM seed, once, after unzipping the Kaggle files into `data/seed/azure-pdm/`),
-`make sample DURATION=300`, `make job JOB=template_job RUN_MODE=stream`,
-`make check`, `make cqlsh`. `make demo` grows with the project: each BR job and the web app are
-added to it as they land (issue #1).
+`make smoke` (quick check: 90 s of sample data, template job, row counts), `make sample DURATION=300`,
+`make job JOB=template_job RUN_MODE=stream`, `make check`, `make cqlsh`.
 
 `make build` and `make test` compile and test the Java modules in a Maven container. For IDE work install JDK 17
 and Maven 3.9, then run `mvn -B verify` at the root.

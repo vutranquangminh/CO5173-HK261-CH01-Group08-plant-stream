@@ -7,7 +7,7 @@ one clock drives the plant and every topic generator, one tick per simulated sec
 |---|---|---|
 | Core simulator, `sensor-readings`, YAML demo scenarios, plugin interface | Trịnh Hoàng Anh | #3 |
 | Seed processing (Azure PdM to `seed.parquet`) | Trịnh Hoàng Anh | #2 |
-| `qc-results` and `mes-batches` generators | @banhca02 | #15 |
+| `qc-results` and `mes-batches` generators | @banhca02 | #15 (Java `QualityGenerator`) |
 | `erp-inventory` and `production-plan` generators | @thien-nhat | #24 |
 
 ## 1. Run
@@ -42,7 +42,7 @@ Real-time runs wait for each second, so `ts` is the send time and `write_ts - ts
 - Random stops: exponential time between failures (`mtbf_seconds`) and to repair (`mttr_seconds`, at least 5 s).
 - Signals (RUN mean / STOP mean, standard deviation): vibration 0.45 / 0.05 (0.03), temp 55 / 35 (1.5),
   pressure 3.2 / 0 (0.1), current 12 / 0.5 (0.6), the same as `SampleProducer`.
-- With the seed (`make seed`, section 6) a running machine replays its Azure PdM profile instead: the value of
+- With the seed (`make seed`, section 7) a running machine replays its Azure PdM profile instead: the value of
   that second of the plant day, noise included, then the scenario drift and shifts on top. Stopped machines and
   the samples (`make samples`) keep the constant means.
 - Counters and `seq_no` are saved after every second, so a restart continues them instead of starting from 0.
@@ -70,7 +70,24 @@ events:
   - {at: 420, duration: 180, type: param, key: qc.defect_multiplier, value: 5}   # read by a generator
 ```
 
-## 4. Write a Generator (plugin)
+## 4. Quality and MES generator (#15)
+
+`generators/QualityGenerator.java` is registered alongside `sensor` in `Generators.java`.
+Each simulated second it inspects exactly the bottles that left each line (`bottlesThisTick`),
+so a stopped line emits no QC inspections. The same one-minute batch ID appears in the
+MES open/close records and every QC inspection. On minute boundaries the simulator flushes
+previous sensor/QC records before the MES close. The `demo` scenario multiplies the L2
+defect probability using `qc.defect_multiplier`; a separate `rising-defects` scenario name
+forces a visible L1 spike. To inspect records without Kafka:
+
+```bash
+docker compose -f docker-compose.dev.yml run --rm simulator --scenario simulator/scenarios/demo.yaml --seconds 125 --fast --state none --profile none --out-dir data/qc-demo
+```
+
+The older `simulator/quality.py` and `quality_fixture.py` remain as historical
+PySpark-era reference code; `make sim` runs the Java generator, not those files.
+
+## 5. Write a Generator (plugin)
 
 1. Add a class in `simulator/src/main/java/vn/edu/hcmut/plantstream/simulator/generators/` that implements
    `Generator`, with a constructor taking its own seeded `java.util.Random`:
@@ -115,7 +132,57 @@ Porting from the Python branches (#15, #24): drop the generator's own clock and 
 volume from `line.bottlesThisTick()` (so QC counts match the sensor counters) and the consumption from the line
 counters, and read the demo knobs from `tick.param(...)` instead of a scenario name.
 
-## 5. Conventions
+## 5. Quality streams (issue #15)
+
+The `qc-results` and `mes-batches` streams represent synthetic per-bottle inspections
+and minute-long production batches. QC records are keyed by line, and each QC
+record references its MES `batch_id`; MES records are keyed by `batch_id`. A
+batch gets an opening event at the start of its minute and a closing update at
+the next minute boundary. Timestamps carry a UTC offset.
+
+### Standalone Python fixture (issue #15)
+
+The Python implementation exposes `quality.QualityGenerator.tick(now, scenario)`:
+it accepts a timezone-aware event clock and returns `(topic, key, value)`
+events without owning a Kafka client. Its default fixture simulates nominally
+10 bottles/s per line, with approximately 1% faulty bottles during normal
+operation. The `rising-defects` fixture raises the fault rate for L1 to 30%
+starting in the second simulated minute. These synthetic QC/MES values are
+not derived from Azure PdM data.
+
+The fixture can print JSONL envelopes (with `topic`, `key`, and `value`), save
+them to a file, or publish acknowledged records to Kafka:
+
+```bash
+python -m unittest simulator.test_quality -v
+python -m simulator.quality_fixture --scenario rising-defects --output quality.jsonl
+python -m simulator.quality_fixture --scenario rising-defects --bootstrap 127.0.0.1:9092
+python -m simulator.quality_fixture --scenario rising-defects --bootstrap 127.0.0.1:9092 --realtime
+```
+
+Start Kafka and create the topics with `make up` before publishing. The fixture
+defaults to 120 seconds of simulated time, emitting as fast as Kafka accepts
+records. Use `--realtime` to pace it at one tick per second. Reusing the same
+`--anchor` reproduces its IDs and sequence numbers; use a different anchor for
+a distinct run.
+
+### Integration with the Java simulator
+
+The shared simulator documented above is implemented in Java, so the Python
+fixture does **not** automatically become a Java `Generator`. To integrate
+QC/MES into `make sim`, port the logic to a Java implementation of `Generator`
+and register it in `generators/Generators.java` as described in section 4.
+Use `tick.lines()`, `line.bottlesThisTick()`, and `tick.param(...)` instead of
+a separate clock, fixed bottle throughput, or a hard-coded scenario name.
+Let the Java core set `ts` and `seq_no` (monotonically per topic **and key**,
+with persisted state). This ensures QC counts track production speed/stops
+and its batches share the core's event time. The `demo` scenario's
+`qc.defect_multiplier` is a separate knob from the Python fixture's
+`rising-defects` scenario; do not assume they yield the same defect rate.
+
+BR5 processing belongs to issue #16, not to the stream generator in issue #15.
+
+## 6. Conventions
 
 - Kafka keys: `sensor-readings` by `machine_id`, `qc-results` by `line`, `mes-batches` by `batch_id`,
   `erp-inventory` by `material`, `production-plan` by `line` (`contracts/README.md`).
@@ -123,7 +190,7 @@ counters, and read the demo knobs from `tick.param(...)` instead of a scenario n
 - Every run writes a manifest: record count and first/last `seq_no` per topic and key, git SHA, parameters and the
   SHA-256 of the files. The correctness check (#7) compares it with what reached Parquet and Cassandra.
 
-## 6. Seed (Azure Predictive Maintenance)
+## 7. Seed (Azure Predictive Maintenance)
 
 Source: [Microsoft Azure Predictive Maintenance](https://www.kaggle.com/datasets/arnabbiswas1/microsoft-azure-predictive-maintenance)
 on Kaggle (sign-in needed; the original Azure blob links no longer resolve). Unzip the five `PdM_*.csv` files into

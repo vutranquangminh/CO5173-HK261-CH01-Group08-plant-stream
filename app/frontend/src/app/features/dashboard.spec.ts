@@ -3,13 +3,13 @@ import { TestBed } from '@angular/core/testing';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ActivatedRoute } from '@angular/router';
-import { BehaviorSubject, of } from 'rxjs';
+import { BehaviorSubject, Observable, of } from 'rxjs';
 import { Dashboard } from './dashboard';
 import { Chart } from '../shared/chart';
 import { FilterStore } from '../core/filters';
 import { apiErrorInterceptor } from '../core/error.interceptor';
 import { Section, emptySnapshot } from '../core/models';
-import { DashboardApi } from '../core/dashboard-api';
+import { DashboardEvents, emptyLive } from '../core/dashboard-events';
 
 @Component({
   selector: 'app-chart',
@@ -125,11 +125,9 @@ describe('Dashboard user states', () => {
             quality: 0.99,
           },
         ];
-      const api = TestBed.inject(DashboardApi);
-      vi.spyOn(api, 'load').mockReturnValue(of(snapshot));
-      vi.spyOn(api, 'alerts').mockReturnValue(
-        of({ items: [], hasMore: false, provenance: 'test' }),
-      );
+      vi.spyOn(TestBed.inject(DashboardEvents), 'watch').mockReturnValue(of({
+        ...emptyLive('2026-10-29'), loading:false, data:snapshot, connection:'live',
+      }));
       route.next({ section });
       TestBed.inject(FilterStore).update({ source: 'api' });
       const fixture = TestBed.createComponent(Dashboard);
@@ -142,38 +140,43 @@ describe('Dashboard user states', () => {
       fixture.destroy();
     },
   );
-  it('cancels old source requests on A/B changes and on destroy', async () => {
+  it('closes old SSE streams on A/B changes, visibility changes and destroy without HTTP polling', async () => {
+    const streams: {solution:string;closed:boolean}[]=[];
+    vi.spyOn(TestBed.inject(DashboardEvents),'watch').mockImplementation((_section,filters)=>new Observable(sub=>{
+      const stream={solution:filters.solution,closed:false}; streams.push(stream);
+      sub.next(emptyLive(filters.day)); return ()=>{stream.closed=true;};
+    }));
     TestBed.inject(FilterStore).update({ source: 'api' });
     const fixture = TestBed.createComponent(Dashboard);
     fixture.detectChanges();
     await new Promise((resolve) => setTimeout(resolve, 15));
     const http = TestBed.inject(HttpTestingController);
-    const old = http.match(() => true);
-    expect(old.length).toBeGreaterThanOrEqual(4);
+    expect(streams).toHaveLength(1);
     TestBed.inject(FilterStore).update({ solution: 'B' });
     fixture.detectChanges();
     await new Promise((resolve) => setTimeout(resolve, 15));
-    expect(old.every((request) => request.cancelled)).toBe(true);
-    const current = http.match(() => true);
-    expect(current.length).toBeGreaterThanOrEqual(4);
-    expect(current.every((request) => request.request.params.get('solution') === 'B')).toBe(true);
+    expect(streams[0].closed).toBe(true);
+    expect(streams[1].solution).toBe('B');
+    Object.defineProperty(document,'hidden',{value:true,configurable:true});
+    document.dispatchEvent(new Event('visibilitychange')); await fixture.whenStable();
+    expect(streams[1].closed).toBe(true);
+    Object.defineProperty(document,'hidden',{value:false,configurable:true});
+    document.dispatchEvent(new Event('visibilitychange')); await fixture.whenStable();
+    expect(streams).toHaveLength(3);
     fixture.destroy();
-    expect(current.every((request) => request.cancelled)).toBe(true);
+    expect(streams[2].closed).toBe(true);
+    expect(http.match(()=>true)).toHaveLength(0);
     http.verify();
   });
   it('renders an API outage as an error instead of showing demo metrics', async () => {
+    vi.spyOn(TestBed.inject(DashboardEvents),'watch').mockReturnValue(of({
+      ...emptyLive('2026-10-29'), loading:false, error:'Unavailable', connection:'reconnecting',
+    }));
     TestBed.inject(FilterStore).update({ source: 'api' });
     const fixture = TestBed.createComponent(Dashboard);
     fixture.detectChanges();
     await new Promise((resolve) => setTimeout(resolve, 15));
     const http = TestBed.inject(HttpTestingController);
-    const requests = http.match(() => true);
-    requests
-      .filter((request) => !request.cancelled)
-      .forEach((request) => {
-        if (!request.cancelled)
-          request.flush({ message: 'Unavailable' }, { status: 503, statusText: 'Unavailable' });
-      });
     await fixture.whenStable();
     fixture.detectChanges();
     expect(fixture.nativeElement.textContent).toContain('Dashboard data unavailable');
