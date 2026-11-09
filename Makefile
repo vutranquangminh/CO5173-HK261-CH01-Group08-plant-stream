@@ -1,5 +1,5 @@
 # One-command entry points. Only Docker is required.
-#   make demo                                   end-to-end check of the pipeline
+#   make demo                                   the whole system in the background (make logs, make down)
 #   make sim SCENARIO=production                plant simulator, simulator/scenarios/production.yaml
 #   make job JOB=br3_machine_health RUN_MODE=stream KEYSPACE=plant
 
@@ -13,7 +13,12 @@ SAMPLE_ARGS ?=
 SCENARIO ?= normal
 SIM_ARGS ?=
 
-.PHONY: help up down clean build test sample sim seed samples job demo demo-maintenance check cqlsh
+# The web app joins the demo stack once docker-compose.app.yml is in the repository (#22).
+APP_COMPOSE   := $(wildcard docker-compose.app.yml)
+DEMO_COMPOSE  := $(COMPOSE)$(if $(APP_COMPOSE), -f docker-compose.app.yml) --profile demo$(if $(APP_COMPOSE), --profile app)
+DEMO_SERVICES := demo-sim demo-streams demo-batch$(if $(APP_COMPOSE), backend frontend)
+
+.PHONY: help up down clean build test sample sim seed samples job demo demo-maintenance logs smoke check cqlsh
 
 help: ## List targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*## "} {printf "  %-17s %s\n", $$1, $$2}'
@@ -51,7 +56,17 @@ check: ## Row count and first rows of KEYSPACE.TABLE
 cqlsh: ## Interactive cqlsh
 	$(COMPOSE) exec cassandra cqlsh
 
-demo: up ## Stack + sample data + template job + check
+demo: build up ## The whole system in the background: simulator, streaming BR jobs, scheduled batch jobs, web app
+	@if [ -d data/seed/azure-pdm ] && [ ! -d data/seed/profile ]; then $(MAKE) seed; fi
+	SEED_PATH=$$([ -d data/seed/seed.parquet ] && echo data/seed/seed.parquet) \
+	MAINT_PATH=$$([ -f data/seed/maintenance.csv ] && echo data/seed/maintenance.csv) \
+	  $(DEMO_COMPOSE) up -d --build $(DEMO_SERVICES)
+	@echo "demo started: OEE rows within about 2 minutes (make check TABLE=oee_by_line); make logs; make down"
+
+logs: ## Follow the logs of the demo stack (Ctrl+C stops following, not the stack)
+	$(DEMO_COMPOSE) logs -f --tail 20 $(DEMO_SERVICES)
+
+smoke: up ## Quick pipeline check: sample data, template job, row counts
 	$(MAKE) sample
 	$(MAKE) job JOB=template_job RUN_MODE=batch
 	$(MAKE) check TABLE=sensor_minute
@@ -67,10 +82,11 @@ demo-maintenance: up ## BR3 + BR4 scenario for recording: L3-MIXER degrades, hea
 	$(MAKE) check TABLE=repair_plan
 
 down: ## Stop containers, keep data
-	$(COMPOSE) --profile jobs down
+	$(DEMO_COMPOSE) --profile jobs down
 
 clean: ## Stop containers, delete volumes, checkpoints, generated data and build output (keeps data/seed/azure-pdm)
+	$(DEMO_COMPOSE) --profile jobs down
 	$(COMPOSE) run --rm --no-deps --entrypoint rm spark -rf checkpoints data/raw data/simulator data/eval \
 	  data/seed/seed.parquet data/seed/profile data/seed/maintenance.csv data/seed/summary.json \
 	  spark/target tools/target simulator/target
-	$(COMPOSE) --profile jobs down -v
+	$(DEMO_COMPOSE) --profile jobs down -v

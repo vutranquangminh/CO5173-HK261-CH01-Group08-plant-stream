@@ -87,6 +87,11 @@ public final class Simulator {
     long started = System.currentTimeMillis();
     for (ticks = 0; !stop.get() && (scenario.seconds == 0 || ticks < scenario.seconds); ticks++) {
       OffsetDateTime ts = start.plusSeconds(ticks);
+      // A MES close at a minute boundary must not overtake QC/sensor events from the preceding minute,
+      // even in fast mode where the normal flush interval is 1000 ticks.
+      if (fast && ticks > 0 && ticks % 60 == 0) {
+        sink.flush();
+      }
       if (!fast) {
         long wait = ts.toInstant().toEpochMilli() - System.currentTimeMillis();
         if (wait > 0) {

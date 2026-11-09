@@ -23,6 +23,7 @@ Package `vn.edu.hcmut.plantstream.spark` under `spark/src/main/java/`:
 | `Job`, `Main`             | Job interface and the registry that maps a job name to its class                              |
 | `jobs.TemplateJob`        | Template to copy: sensor-readings, 1-minute window per machine, table `sensor_minute`         |
 | `jobs.RawToParquet`       | Raw data of the five topics to hourly Parquet                                                 |
+| `jobs.JobGroup`           | `group`: the jobs of `GROUP_JOBS` in one Spark application (the demo stack, `make demo`)      |
 
 `spark/submit.sh` runs `spark-submit --class ...Main spark/target/spark-jobs.jar <job>` with the Kafka and Cassandra
 connector packages. Spark itself is a `provided` dependency, so the jar only holds our classes.
@@ -54,6 +55,8 @@ For IDE work, install JDK 17 and Maven 3.9 and run `mvn -B verify` at the root.
 | `CASSANDRA_HOST`   | `localhost`        | `cassandra` inside compose                                                      |
 | `KEYSPACE`         | `plant`            | `plant` for solution A, `plant_b` for solution B                                |
 | `RUN_MODE`         | `stream`           | `stream`: trigger every `TRIGGER_SECONDS`; `batch`: `availableNow`, then exit   |
+| `GROUP_JOBS`       | (none)             | Job `group`: comma-separated jobs; stream mode runs them together, batch mode in order |
+| `DRIVER_MEMORY`    | `1g`               | Heap of the job's JVM (`spark/submit.sh`); in local mode it also runs the tasks |
 | `TRIGGER_SECONDS`  | `5`                | Micro-batch interval of solution A                                              |
 | `WATERMARK`        | `30 seconds`       | Maximum accepted lateness                                                       |
 | `STARTING_OFFSETS` | `earliest`         | Only used on the first run; later runs resume from the checkpoint               |
@@ -179,6 +182,8 @@ make check TABLE=alerts
 | `br3_machine_health`  | `Br3MachineHealth`   | stream or batch | `sensor-readings`, `machine_baseline`     | `machine_health`   |
 | `br4_maintenance_log` | `Br4MaintenanceLog`  | batch only      | `MAINT_PATH` (CSV or Parquet)             | `maintenance_log`  |
 | `br4_repair_plan`     | `Br4RepairPlan`      | batch, hourly   | `machine_health` (24 h), `maintenance_log` | `repair_plan`     |
+| `br5_defects`         | `Br5Defects`        | stream or batch | `qc-results` | `defect_rate`, `defective_bottles`, `alerts` |
+| `br6_batch_trace`     | `Br6BatchTrace`     | stream or batch | `mes-batches`, `qc-results`, `sensor-readings` | `batch_trace` |
 | `gold_daily`          | `GoldDaily`          | batch, daily    | `data/raw/<topic>` (Bronze)               | `data/gold/<table>` |
 
 BR3 from scratch, with a degrading machine to see the health fall:
@@ -212,7 +217,49 @@ hour, `MAINT_FULL_DAYS=90`, `RISK_STOP=0.4`.
 The slope is meant for 24 hours of history. With only minutes of data, sampling noise gives slopes of 10-20 points
 per hour and pushes normal machines over the threshold; for short demos run with `SLOPE_FULL=50`.
 
-## 9. Gold Layer
+## 11. BR5 Defective Bottles
+
+The Java job `Br5Defects` reads `qc-results` and writes one-minute per-line counts, rates and counts by defect
+type to `defect_rate`, individual failed inspections to `defective_bottles`, and `DEFECT_RATE_HIGH` rows to `alerts`
+when the current rate is **greater than** `DEFECT_RATE_THRESHOLD` (default 0.05). All three tables already exist
+in `cassandra/tables.cql`. A rate exactly equal to the threshold does not produce an alert.
+
+```bash
+make up
+make sim SCENARIO=demo # run in another terminal; the Java quality generator publishes qc-results
+make job JOB=br5_defects RUN_MODE=stream
+# In another terminal, after QC records have arrived:
+make check TABLE=defect_rate
+make check TABLE=defective_bottles
+make check TABLE=alerts
+```
+
+For a run that drains available events and exits, use `make job JOB=br5_defects RUN_MODE=batch` instead.
+`make sample` only publishes `sensor-readings` and cannot exercise BR5. Run Java unit tests with
+`docker compose -f docker-compose.dev.yml run --rm maven -pl spark -am test`.
+The QA page and its screenshot depend on the app skeleton (issue #22) and are not supplied by this Spark job.
+
+## 12. BR6 Completed Batch Trace (`br6_batch_trace`)
+
+The Java job `Br6BatchTrace` listens to completed `mes-batches` events. For each completed
+MES micro-batch it reads bounded `qc-results` and `sensor-readings` snapshots, joins by
+batch ID, line and the half-open `[start_ts, end_ts)` interval, then upserts `batch_trace`.
+Lots, total/defective inspected bottles, signal averages and the machine with highest
+mean vibration are stored per batch. The simulator flushes preceding QC and sensor
+events before publishing the MES close. Late arrivals after that close do not by
+themselves trigger a recomputation. Bounded snapshots still scan Kafka retention on
+each completion; use a persisted indexed source for high-volume benchmarks.
+
+```bash
+make up
+make sim SCENARIO=demo # in another terminal; run beyond the first batch boundary
+make job JOB=br6_batch_trace RUN_MODE=batch
+make check TABLE=batch_trace
+```
+
+`make demo` only runs `template_job`; it does not launch BR6.
+
+## 13. Gold Layer
 
 `gold_daily` turns the raw Parquet (Bronze) into a daily star schema under `data/gold/` (Parquet). Dimensions are
 rewritten on every run; facts are partitioned by `date`, and a run replaces only the dates in its range, so
