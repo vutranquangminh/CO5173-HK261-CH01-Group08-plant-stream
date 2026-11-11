@@ -16,6 +16,21 @@ inventory and production plans to Kafka; Spark Structured Streaming computes 8 b
 (BRs) and writes them to Cassandra; a Spring Boot web app shows one page per user group. Everything is Java 17,
 built with Maven.
 
+## Linux guided demo (BR1–BR8)
+
+With Docker Engine + Compose v2, Python 3.10+ and `python3-venv` installed:
+
+```bash
+chmod +x start.sh stop.sh
+./start.sh
+# Later, stop while retaining data:
+./stop.sh
+```
+
+Open http://localhost:4310/?view=walkthrough for the eight guided features, http://localhost:8088 for Angular,
+http://localhost:8089 for Kafka Console and http://localhost:4041 for Spark UI. The first launch builds images/JARs;
+the monitor reports initialization until data is ready. Details and optional flags: [`tools/live_demo/README.md`](tools/live_demo/README.md).
+
 ## Technology
 
 | Technology | Role |

@@ -1,0 +1,53 @@
+# Disposable HTTP contract fixture. No volumes or connections from the real demo stack.
+services:
+  cassandra:
+    image: cassandra:4.1
+    environment:
+      MAX_HEAP_SIZE: 512M
+      HEAP_NEWSIZE: 128M
+    healthcheck:
+      test: [CMD-SHELL, "cqlsh -e 'describe keyspaces' >/dev/null 2>&1"]
+      interval: 5s
+      timeout: 10s
+      retries: 40
+  init:
+    image: cassandra:4.1
+    depends_on:
+      cassandra:
+        condition: service_healthy
+    volumes:
+      - ../../cassandra:/cql:ro
+      - .:/checks:ro
+    entrypoint: [bash, -c, "bash /cql/init.sh cassandra && cqlsh --request-timeout=30 cassandra -f /checks/fixtures.cql"]
+  backend:
+    image: ${API_CHECK_BACKEND_IMAGE:-plant-stream-api-check-backend:local}
+    build:
+      context: ../../app/backend
+    environment:
+      APP_DATA_SOURCE: cassandra
+      CASSANDRA_HOST: cassandra
+      CASSANDRA_PORT: 9042
+    ports:
+      - "127.0.0.1:${API_CHECK_BACKEND_PORT:-18081}:8080"
+    depends_on:
+      cassandra:
+        condition: service_healthy
+  frontend:
+    image: ${API_CHECK_FRONTEND_IMAGE:-plant-stream-api-check-frontend:local}
+    build:
+      context: ../../app/frontend
+    ports:
+      - "127.0.0.1:${API_CHECK_PORT:-18088}:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+  outage:
+    image: ${API_CHECK_BACKEND_IMAGE:-plant-stream-api-check-backend:local}
+    build:
+      context: ../../app/backend
+    environment:
+      APP_DATA_SOURCE: cassandra
+      CASSANDRA_HOST: 127.0.0.1
+      CASSANDRA_PORT: 1
+    ports:
+      - "127.0.0.1:${API_CHECK_OUTAGE_PORT:-18082}:8080"

@@ -44,6 +44,7 @@ class SimulatorTest {
   @Test
   void productionScenarioPublishesOneRecordPerMachinePerSecond(@TempDir Path dir) throws Exception {
     Scenario scenario = Scenario.load(Path.of("scenarios/production.yaml"));
+    scenario.generators = List.of("sensor");
     scenario.seconds = 120;
     scenario.generators = List.of("sensor");
     Manifest manifest = runFast(scenario, dir, SimState.load("none"), START);
@@ -123,6 +124,7 @@ class SimulatorTest {
   @Test
   void jsonlLimitKeepsTheFirstRecordsOfEachTopic(@TempDir Path dir) throws Exception {
     Scenario scenario = new Scenario();
+    scenario.generators = List.of("sensor");
     scenario.seconds = 100;
     scenario.generators = List.of("sensor");
     Simulator simulator = new Simulator(scenario, ZONE);

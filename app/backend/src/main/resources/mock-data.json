@@ -1,0 +1,134 @@
+{
+  "oee_by_line": [
+    {
+      "line": "L1",
+      "day": "2026-10-29",
+      "minute_ts": "2026-10-29T03:00:00Z",
+      "availability": 0.9,
+      "performance": 0.95,
+      "quality": 0.99,
+      "oee": 0.84645,
+      "last_event_ts": "2026-10-29T03:00:59Z",
+      "write_ts": "2026-10-29T03:01:02Z"
+    }
+  ],
+  "alerts": [
+    {
+      "target": "L1-CAPPER",
+      "day": "2026-10-29",
+      "ts": "2026-10-29T03:00:00Z",
+      "kind": "MACHINE_STOP",
+      "br": "BR2",
+      "severity": "WARN",
+      "message": "Machine stopped",
+      "value": null,
+      "threshold": null,
+      "write_ts": "2026-10-29T03:00:05Z"
+    }
+  ],
+  "machine_health": [
+    {
+      "machine_id": "L1-CAPPER",
+      "line": "L1",
+      "day": "2026-10-29",
+      "ts": "2026-10-29T03:00:00Z",
+      "health": 72.0,
+      "z_vibration": 1.2,
+      "z_temp": 0.3,
+      "z_current": 0.5,
+      "z_max": 1.2,
+      "last_event_ts": "2026-10-29T03:00:59Z",
+      "write_ts": "2026-10-29T03:01:02Z"
+    }
+  ],
+  "repair_plan": [
+    {
+      "rank": 1,
+      "machine_id": "L1-CAPPER",
+      "line": "L1",
+      "risk": 0.7,
+      "health_now": 72.0,
+      "health_slope_24h": -0.5,
+      "days_since_maint": 12.0,
+      "next_stop_ts": "2026-10-29T05:00:00Z",
+      "reason": "Example reason supplied by Spark",
+      "write_ts": "2026-10-29T03:00:05Z",
+      "day": "2026-10-29",
+      "plan_ts": "2026-10-29T03:00:00Z"
+    }
+  ],
+  "defect_rate": [
+    {
+      "line": "L1",
+      "day": "2026-10-29",
+      "minute_ts": "2026-10-29T03:00:00Z",
+      "total": 100,
+      "defects": 2,
+      "defect_rate": 0.02,
+      "defects_by_type": {
+        "MISSING_CAP": 2
+      },
+      "last_event_ts": "2026-10-29T03:00:59Z",
+      "write_ts": "2026-10-29T03:01:02Z"
+    }
+  ],
+  "defective_bottles": [
+    {
+      "line": "L1",
+      "day": "2026-10-29",
+      "ts": "2026-10-29T03:00:30Z",
+      "bottle_id": "BOTTLE-001",
+      "batch_id": "BATCH-001",
+      "result": "MISSING_CAP",
+      "score": 0.97,
+      "write_ts": "2026-10-29T03:00:35Z"
+    }
+  ],
+  "batch_trace": [
+    {
+      "batch_id": "BATCH-001",
+      "line": "L1",
+      "product": "DEMO_PRODUCT",
+      "start_ts": "2026-10-29T02:00:00Z",
+      "end_ts": null,
+      "lots": {
+        "CAP": "LOT-001"
+      },
+      "bottles_total": 100,
+      "defects": 2,
+      "defect_rate": 0.02,
+      "vibration_avg": 0.45,
+      "temp_avg": 55.0,
+      "pressure_avg": 3.2,
+      "current_avg": 12.0,
+      "worst_machine": "L1-CAPPER",
+      "write_ts": "2026-10-29T03:01:02Z"
+    }
+  ],
+  "inventory_now": [
+    {
+      "material": "CAP",
+      "qty_on_hand": 10000.0,
+      "consumed_last_min": 20.0,
+      "demand_next_8h": 12000.0,
+      "hours_left": 6.6666666667,
+      "reorder_point": 2000.0,
+      "lead_time_days": 2,
+      "last_event_ts": "2026-10-29T03:00:00Z",
+      "write_ts": "2026-10-29T03:00:05Z"
+    }
+  ],
+  "material_forecast": [
+    {
+      "material": "CAP",
+      "forecast_date": "2026-10-30",
+      "forecast_qty": 1100.0,
+      "ma7_daily": 1100.0,
+      "qty_on_hand": 10000.0,
+      "reorder_date": null,
+      "lead_time_days": 2,
+      "generated_ts": "2026-10-29T03:00:00Z",
+      "write_ts": "2026-10-29T03:00:05Z"
+    }
+  ]
+}

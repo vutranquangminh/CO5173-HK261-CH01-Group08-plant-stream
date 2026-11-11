@@ -1,0 +1,331 @@
+:host {
+  display: block;
+}
+.app-shell {
+  display: flex;
+  min-height: 100vh;
+}
+.sidebar {
+  width: 244px;
+  flex-shrink: 0;
+  background: #112c2b;
+  color: #d1dedd;
+  position: fixed;
+  inset: 0 auto 0 0;
+  display: flex;
+  flex-direction: column;
+  padding: 31px 19px 20px;
+  z-index: 20;
+}
+.brand {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  color: white;
+  text-decoration: none;
+  font-size: 23px;
+  letter-spacing: -0.9px;
+  font-weight: 750;
+  padding: 0 10px;
+}
+.brand-light {
+  font-weight: 350;
+  color: #bdcecb;
+}
+.brand small {
+  display: block;
+  font-size: 8px;
+  font-weight: 500;
+  letter-spacing: 2.1px;
+  margin-top: 7px;
+  color: #8ea9a4;
+}
+.brand-symbol {
+  width: 35px;
+  height: 39px;
+  background: #35b59b;
+  color: #102f2b;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  font-size: 24px;
+}
+.workspace {
+  margin: 37px 0 31px;
+  border: 1px solid #35504d;
+  border-radius: 9px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 10px;
+  font-size: 11px;
+  font-weight: 600;
+}
+.workspace small {
+  display: block;
+  color: #91aaa5;
+  font-size: 9px;
+  margin-top: 5px;
+  font-weight: 400;
+}
+.workspace-icon {
+  font-size: 18px;
+  color: #a1bcb5;
+}
+.dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #5dceaa;
+  margin-left: auto;
+}
+.nav-label {
+  font-size: 9px;
+  letter-spacing: 1.8px;
+  color: #7f9c96;
+  margin: 0 12px 14px;
+}
+nav {
+  display: grid;
+  gap: 8px;
+}
+nav a {
+  padding: 15px 13px;
+  border-radius: 7px;
+  color: #a3bbb5;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  text-decoration: none;
+  font-size: 12px;
+  font-weight: 550;
+  border: 1px solid transparent;
+}
+nav a > i {
+  font-size: 18px;
+}
+nav small {
+  display: block;
+  font-size: 9px;
+  font-weight: 400;
+  color: #7f9c96;
+  margin-top: 5px;
+}
+nav a.active {
+  color: #e4fbf4;
+  background: #234943;
+  border-color: #355c52;
+}
+nav a.active > i {
+  color: #7cddbb;
+}
+nav a.active small {
+  color: #9fc0b4;
+}
+.nav-arrow {
+  margin-left: auto;
+  opacity: 0;
+}
+nav a.active .nav-arrow {
+  opacity: 1;
+  color: #6caa94;
+}
+.sidebar-bottom {
+  margin-top: auto;
+  padding: 28px 12px 0;
+}
+.pipeline-icons {
+  display: flex;
+  align-items: center;
+  color: #73998d;
+  font-size: 13px;
+  margin-bottom: 15px;
+}
+.pipeline-icons span {
+  width: 23px;
+  height: 1px;
+  background: #3a5b50;
+  margin: 0 8px;
+}
+.sidebar-bottom strong {
+  font-size: 11px;
+  color: #bad0c7;
+  font-weight: 500;
+}
+.sidebar-bottom p {
+  font-size: 10px;
+  line-height: 1.8;
+  color: #78998d;
+  margin: 7px 0 30px;
+}
+.course {
+  border-top: 1px solid #2b4940;
+  padding-top: 19px;
+  font-family: monospace;
+  font-size: 10px;
+  color: #c0cfc6;
+}
+.course span {
+  float: right;
+  color: #658e7e;
+  font-size: 9px;
+}
+.workspace-main {
+  margin-left: 244px;
+  flex: 1;
+  min-width: 0;
+}
+.topbar {
+  height: 76px;
+  background: #fff;
+  border-bottom: 1px solid #e7ebe7;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 38px;
+}
+.breadcrumb {
+  font-size: 11px;
+  color: #87938b;
+}
+.breadcrumb span {
+  padding: 0 14px;
+  color: #b7c1b9;
+}
+.breadcrumb strong {
+  font-weight: 500;
+  color: #495d53;
+}
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 23px;
+}
+.plant-time {
+  font-size: 10px;
+  color: #798b7f;
+}
+.plant-time i {
+  font-size: 11px;
+  margin-right: 6px;
+}
+.avatar {
+  background: #edf1e8;
+  border: 1px solid #dce5d5;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 10px;
+  font-weight: 650;
+  color: #53644b;
+}
+main {
+  padding: 32px 38px 28px;
+  max-width: 1700px;
+  margin: auto;
+}
+.app-footer {
+  display: flex;
+  justify-content: space-between;
+  padding: 20px 38px;
+  border-top: 1px solid #e4e9e3;
+  font-size: 9px;
+  letter-spacing: 0.3px;
+  color: #8d9a90;
+}
+.footer-dot {
+  margin: 0 9px;
+  color: #bbcabd;
+}
+.skip-link {
+  position: fixed;
+  top: -50px;
+  left: 260px;
+  z-index: 100;
+  padding: 10px;
+  background: #fff;
+  color: #123;
+}
+.skip-link:focus {
+  top: 8px;
+}
+@media (min-height: 1000px) {
+  .sidebar-bottom {
+    padding-bottom: 15px;
+  }
+}
+@media (max-width: 1100px) {
+  .sidebar {
+    width: 200px;
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+  .workspace-main {
+    margin-left: 200px;
+  }
+  main {
+    padding: 25px;
+  }
+  .topbar {
+    padding: 0 25px;
+  }
+}
+@media (max-width: 760px) {
+  .sidebar {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    padding: 16px;
+    display: block;
+  }
+  .app-shell {
+    display: block;
+  }
+  .brand {
+    font-size: 20px;
+  }
+  .brand small,
+  .workspace,
+  .nav-label,
+  .sidebar-bottom,
+  nav small,
+  .nav-arrow {
+    display: none;
+  }
+  nav {
+    display: flex;
+    margin-top: 18px;
+    gap: 6px;
+    overflow: auto;
+  }
+  nav a {
+    padding: 10px;
+    font-size: 11px;
+    white-space: nowrap;
+    gap: 7px;
+  }
+  nav a > i {
+    font-size: 14px;
+  }
+  .workspace-main {
+    margin-left: 0;
+  }
+  .topbar {
+    height: 55px;
+    padding: 0 18px;
+  }
+  .plant-time {
+    display: none;
+  }
+  main {
+    padding: 22px 16px;
+  }
+  .app-footer {
+    padding: 18px 16px;
+  }
+  .app-footer > span:last-child {
+    display: none;
+  }
+}

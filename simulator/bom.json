@@ -1,0 +1,7 @@
+{
+  "WATER_500ML": {
+    "CAP": {"qty_per_bottle": 1.0, "unit": "piece"},
+    "BOTTLE": {"qty_per_bottle": 1.0, "unit": "piece"},
+    "LABEL": {"qty_per_bottle": 1.0, "unit": "piece"}
+  }
+}

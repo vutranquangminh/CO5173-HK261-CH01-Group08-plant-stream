@@ -289,3 +289,11 @@ Bottles per machine are the sum of counter increases; quality columns of `fact_l
 `qc-results` arrives (#15). Material consumption balances the `erp-inventory` snapshots:
 `consumed = on_hand_start + received - on_hand_end`, where `on_hand_start` is the first snapshot's stock before its
 receipt. BR8 (#26) reads `fact_material_daily`.
+
+## Java supply jobs (BR7/BR8)
+
+`material_shortage` and `material_forecast` are registered in the shared Java
+entry point. Both read inventory, plan and LABELER counter events; independent
+per-keyspace Java offsets and a bounded durable journal support replay. The
+BR7/BR8 scope, assumptions and run/check commands are in `app/README.md` and
+`spark/jobs/material_shortage.README.md`, `material_forecast.README.md`.

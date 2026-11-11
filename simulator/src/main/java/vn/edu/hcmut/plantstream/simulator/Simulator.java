@@ -83,6 +83,7 @@ public final class Simulator {
     Manifest manifest = new Manifest();
     Emitter emitter = new Emitter(sink, state, manifest, zone);
     state.restoreCounters(plant);
+    state.restorePlugins(generators);
     long started = System.currentTimeMillis();
     for (ticks = 0; !stop.get() && (scenario.seconds == 0 || ticks < scenario.seconds); ticks++) {
       OffsetDateTime ts = start.plusSeconds(ticks);
@@ -106,6 +107,7 @@ public final class Simulator {
       }
       if (!fast || (ticks + 1) % 1000 == 0) {
         sink.flush();
+        state.checkpointPlugins(generators);
         state.save(plant, ts.toEpochSecond() + 1);
       }
       long done = ticks + 1;
@@ -116,6 +118,7 @@ public final class Simulator {
       }
     }
     sink.flush();
+    state.checkpointPlugins(generators);
     state.save(plant, start.plusSeconds(ticks).toEpochSecond());
     return manifest;
   }

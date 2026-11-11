@@ -1,0 +1,649 @@
+<div class="page-heading">
+  <div>
+    <div class="eyebrow">
+      {{ info().eyebrow }} <span>{{ info().br }}</span>
+    </div>
+    <h1>{{ info().title }}</h1>
+    <p>{{ info().description }}</p>
+  </div>
+  <div class="heading-tools">
+    <span class="source-pill" [class.api]="filters.values().source === 'api'"
+      ><span></span>{{ provenance() }}</span
+    ><button class="icon-button" aria-label="Refresh dashboard" (click)="reload()">
+      <i class="pi pi-refresh"></i>
+    </button>
+  </div>
+</div>
+
+<section class="filter-bar" aria-label="Dashboard filters">
+  <label
+    ><span><i class="pi pi-calendar"></i> Plant date</span
+    ><input
+      type="date"
+      aria-label="Plant date"
+      [ngModel]="filters.values().day"
+      (ngModelChange)="filters.update({ day: $event })"
+      required
+  /></label>
+  @if (section() === 'production' || section() === 'quality') {
+    <label
+      ><span>Production line</span
+      ><select
+        aria-label="Production line"
+        [ngModel]="filters.values().line"
+        (ngModelChange)="filters.update({ line: $event })"
+      >
+        @for (line of lines; track line) {
+          <option [value]="line">{{ line }} · Bottling line</option>
+        }
+      </select></label
+    >
+  }
+  @if (section() === 'maintenance') {
+    <label
+      ><span>Machine</span
+      ><select
+        aria-label="Machine"
+        [ngModel]="filters.values().machine"
+        (ngModelChange)="filters.update({ machine: $event })"
+      >
+        @for (machine of machines; track machine) {
+          <option [value]="machine">{{ machine }}</option>
+        }
+      </select></label
+    >
+  }
+  @if (section() === 'supply') {
+    <label
+      ><span>Material</span
+      ><select
+        aria-label="Material"
+        [ngModel]="filters.values().material"
+        (ngModelChange)="filters.update({ material: $event })"
+      >
+        @for (material of materials; track material) {
+          <option [value]="material">{{ material }}</option>
+        }
+      </select></label
+    >
+  }
+  <label
+    ><span>Data source</span
+    ><select
+      aria-label="Data source"
+      [ngModel]="filters.values().source"
+      (ngModelChange)="filters.update({ source: $event })"
+    >
+      <option value="demo">Demo fixtures</option>
+      <option value="api">Spring API</option>
+    </select></label
+  >
+  <div class="solution-filter">
+    <span>Solution</span>
+    <div role="group" aria-label="Solution">
+      <button
+        [class.selected]="filters.values().solution === 'A'"
+        [attr.aria-pressed]="filters.values().solution === 'A'"
+        (click)="filters.update({ solution: 'A' })"
+      >
+        A <small>Streaming</small></button
+      ><button
+        [class.selected]="filters.values().solution === 'B'"
+        [attr.aria-pressed]="filters.values().solution === 'B'"
+        (click)="filters.update({ solution: 'B' })"
+      >
+        B <small>Batch</small>
+      </button>
+    </div>
+  </div>
+  <button class="text-button today" (click)="today()">
+    Today <i class="pi pi-arrow-up-right"></i>
+  </button>
+</section>
+
+@if (filters.values().source === 'demo') {
+  <div class="demo-note">
+    <i class="pi pi-info-circle"></i
+    ><span
+      >Illustrative demo dataset · 29 Oct 2026 · Solution A. Select <strong>Spring API</strong> to
+      read backend data.</span
+    >
+  </div>
+}
+@if (state().error) {
+  <div class="error-state" role="alert">
+    <i class="pi pi-exclamation-triangle"></i>
+    <div>
+      <strong>Dashboard data unavailable</strong>
+      <p>{{ state().error }}</p>
+    </div>
+    <p-button label="Retry" severity="secondary" [outlined]="true" (onClick)="reload()" />
+  </div>
+}
+@if (state().loading) {
+  <div class="loading-state" role="status" aria-live="polite">
+    <i class="pi pi-spin pi-spinner"></i> Loading {{ filters.values().solution }} data…
+  </div>
+  <div class="metric-grid skeletons">
+    <div></div>
+    <div></div>
+    <div></div>
+    <div></div>
+  </div>
+}
+@if (!state().loading && !state().error) {
+  @if (allEmpty()) {
+    <div class="empty-state" role="status">
+      <i class="pi pi-inbox"></i><strong>No results for this selection</strong>
+      <p>Choose another date, entity or solution. Missing data is not treated as zero.</p>
+    </div>
+  }
+  @if (data().missing.length) {
+    <div class="notice">
+      <i class="pi pi-info-circle"></i> Missing results: {{ data().missing.join(', ') }}
+    </div>
+  }
+
+  <div class="metric-grid">
+    @if (section() === 'production') {
+      <article class="metric metric-highlight">
+        <div class="metric-label">Overall equipment effectiveness <span>BR1</span></div>
+        <div class="metric-value">
+          {{ percent(current()?.oee)
+          }}<span class="metric-icon"><i class="pi pi-chart-line"></i></span>
+        </div>
+        <div class="metric-foot">
+          <span class="metric-dot"></span>{{ filters.values().line }} · Latest stored OEE
+        </div>
+      </article>
+      <article class="metric">
+        <div class="metric-label">Availability <i class="pi pi-clock"></i></div>
+        <div class="metric-value">{{ percent(current()?.availability) }}</div>
+        <div class="metric-foot">Running time / planned time</div>
+      </article>
+      <article class="metric">
+        <div class="metric-label">Performance <i class="pi pi-bolt"></i></div>
+        <div class="metric-value">{{ percent(current()?.performance) }}</div>
+        <div class="metric-foot">Actual / ideal production</div>
+      </article>
+      <article class="metric">
+        <div class="metric-label">Quality <i class="pi pi-check-circle"></i></div>
+        <div class="metric-value">{{ percent(current()?.quality) }}</div>
+        <div class="metric-foot">Good bottles / total bottles</div>
+      </article>
+    }
+    @if (section() === 'maintenance') {
+      <article class="metric metric-highlight">
+        <div class="metric-label">Selected machine health <span>BR3</span></div>
+        <div class="metric-value">{{ number(latestHealth()?.health, 1) }}<small>/100</small></div>
+        <div class="metric-foot">{{ filters.values().machine }}</div>
+      </article>
+      <article class="metric">
+        <div class="metric-label">Vibration z-score <i class="pi pi-wave-pulse"></i></div>
+        <div class="metric-value">{{ number(latestHealth()?.zVibration, 2) }}</div>
+        <div class="metric-foot">Stored baseline deviation</div>
+      </article>
+      <article class="metric">
+        <div class="metric-label">Machines with data <i class="pi pi-cog"></i></div>
+        <div class="metric-value">{{ data().machines.length }}<small>/12</small></div>
+        <div class="metric-foot">Unknown readings stay unknown</div>
+      </article>
+      <article class="metric">
+        <div class="metric-label">Repair priorities <span>BR4</span></div>
+        <div class="metric-value">{{ data().repair.items.length }}</div>
+        <div class="metric-foot">One plan version, ordered by rank</div>
+      </article>
+    }
+    @if (section() === 'quality') {
+      <article class="metric metric-highlight">
+        <div class="metric-label">Latest defect rate <span>BR5</span></div>
+        <div class="metric-value">{{ percent(latestDefect()?.defectRate) }}</div>
+        <div class="metric-foot">{{ filters.values().line }} · Latest minute</div>
+      </article>
+      <article class="metric">
+        <div class="metric-label">Inspected bottles <i class="pi pi-search"></i></div>
+        <div class="metric-value">{{ number(latestDefect()?.total) }}</div>
+        <div class="metric-foot">Latest stored window</div>
+      </article>
+      <article class="metric">
+        <div class="metric-label">Defective bottles <i class="pi pi-exclamation-circle"></i></div>
+        <div class="metric-value">{{ number(latestDefect()?.defects) }}</div>
+        <div class="metric-foot">Latest stored window</div>
+      </article>
+      <article class="metric">
+        <div class="metric-label">Trace a batch <span>BR6</span></div>
+        <div class="metric-value text-value">{{ data().trace?.batchId || '—' }}</div>
+        <div class="metric-foot">{{ data().trace?.product || 'No matching batch record' }}</div>
+      </article>
+    }
+    @if (section() === 'supply') {
+      <article class="metric metric-highlight">
+        <div class="metric-label">Stock on hand <span>BR7</span></div>
+        <div class="metric-value">{{ number(selectedInventory()?.qtyOnHand) }}</div>
+        <div class="metric-foot">{{ filters.values().material }} · Reported units</div>
+      </article>
+      <article class="metric">
+        <div class="metric-label">Demand · next 8 hours <i class="pi pi-chart-bar"></i></div>
+        <div class="metric-value">{{ number(selectedInventory()?.demandNext8h) }}</div>
+        <div class="metric-foot">Demand prepared by Spark</div>
+      </article>
+      <article class="metric">
+        <div class="metric-label">Estimated coverage <i class="pi pi-clock"></i></div>
+        <div class="metric-value">
+          {{ number(selectedInventory()?.hoursLeft, 1) }}<small>hours</small>
+        </div>
+        <div class="metric-foot">Stored estimate, not recalculated</div>
+      </article>
+      <article class="metric">
+        <div class="metric-label">Next-day forecast <span>BR8</span></div>
+        <div class="metric-value">{{ number(data().forecast[0]?.forecastQty) }}</div>
+        <div class="metric-foot">
+          {{ data().forecast[0]?.forecastDate || 'No forecast available' }}
+        </div>
+      </article>
+    }
+  </div>
+
+  <div class="analysis-grid">
+    <article class="panel trend-panel">
+      <div class="panel-heading">
+        <div>
+          <h2>{{ chartTitle() }}</h2>
+          <p>
+            {{
+              section() === 'maintenance'
+                ? '24-hour plant-day view'
+                : section() === 'supply'
+                  ? 'Stored forecast · reported material units'
+                  : 'Latest 60 minute windows · plant time'
+            }}
+          </p>
+        </div>
+        <span class="chart-legend"
+          ><span></span
+          >{{
+            section() === 'production'
+              ? 'OEE'
+              : section() === 'maintenance'
+                ? 'Health'
+                : section() === 'quality'
+                  ? 'Defect rate'
+                  : 'Forecast'
+          }}</span
+        >
+      </div>
+      @if (chartHasData()) {
+        <app-chart [options]="chart()" [label]="chartTitle()" />
+      } @else {
+        <div class="chart-empty">
+          <i class="pi pi-chart-line"></i>No chart data for this selection
+        </div>
+      }
+      <div class="chart-caption">
+        <span><i class="pi pi-database"></i> {{ provenance() }}</span
+        ><span>Updated {{ data().fetchedAt | date: 'HH:mm:ss' : '+0700' }}</span>
+      </div>
+    </article>
+
+    <article class="panel side-panel">
+      @if (section() === 'production') {
+        <div class="panel-heading">
+          <div>
+            <h2>Across the floor</h2>
+            <p>Latest OEE by production line</p>
+          </div>
+          <i class="pi pi-th-large"></i>
+        </div>
+        <div class="line-list">
+          @for (line of lines; track line) {
+            <div class="line-row">
+              <div class="line-name">
+                <span class="line-icon"><i class="pi pi-sitemap"></i></span>
+                <div>{{ line }}<small>Bottling line</small></div>
+              </div>
+              <strong>{{ percent(lineOee(line)) }}</strong>
+            </div>
+          }
+        </div>
+        <div class="side-note">
+          <i class="pi pi-info-circle"></i> OEE = Availability × Performance × Quality. Metrics are
+          prepared upstream.
+        </div>
+      }
+      @if (section() === 'maintenance') {
+        <div class="panel-heading">
+          <div>
+            <h2>Machine health map</h2>
+            <p>Latest score · 0 to 100</p>
+          </div>
+          <i class="pi pi-th-large"></i>
+        </div>
+        <div class="health-map">
+          @for (machine of machines; track machine) {
+            <button
+              [class]="'health-tile ' + healthClass(machineHealth(machine))"
+              [class.chosen]="filters.values().machine === machine"
+              (click)="filters.update({ machine: machine })"
+              [attr.aria-label]="machine + ' health ' + number(machineHealth(machine))"
+            >
+              <small>{{ machine }}</small
+              ><strong>{{ number(machineHealth(machine)) }}</strong>
+            </button>
+          }
+        </div>
+        <div class="health-key">
+          <span>● 90–100</span><span>● 75–89</span><span>● &lt;75</span><span>○ Unknown</span>
+        </div>
+      }
+      @if (section() === 'quality') {
+        <div class="panel-heading">
+          <div>
+            <h2>Defects by type</h2>
+            <p>Latest minute window</p>
+          </div>
+          <i class="pi pi-filter"></i>
+        </div>
+        @if (latestDefect()?.defectsByType) {
+          <app-chart [options]="defectChart()" label="Defects by type" />
+        } @else {
+          <div class="chart-empty">No defect type breakdown</div>
+        }
+      }
+      @if (section() === 'supply') {
+        <div class="panel-heading">
+          <div>
+            <h2>Reorder outlook</h2>
+            <p>{{ filters.values().material }} · BR8</p>
+          </div>
+          <i class="pi pi-calendar"></i>
+        </div>
+        <div class="reorder-date">{{ data().forecast[0]?.reorderDate || 'Not supplied' }}</div>
+        <p class="side-copy">
+          Reorder dates and forecasts come from the processed data. A missing date does not mean no
+          order is needed.
+        </p>
+        <div class="detail-row">
+          <span>Lead time</span
+          ><strong>{{ number(selectedInventory()?.leadTimeDays) }} days</strong>
+        </div>
+        <div class="detail-row">
+          <span>Daily MA7</span><strong>{{ number(data().forecast[0]?.ma7Daily) }}</strong>
+        </div>
+        <div class="side-note">
+          <i class="pi pi-info-circle"></i> Material catalogue is provisional until the shared ERP
+          contract is finalized.
+        </div>
+      }
+    </article>
+  </div>
+
+  @if (section() === 'maintenance') {
+    <article class="panel table-panel">
+      <div class="panel-heading">
+        <div>
+          <h2>Repair priorities</h2>
+          <p>
+            Latest plan ·
+            {{
+              data().repair.planTs
+                ? (data().repair.planTs | date: 'dd MMM HH:mm' : '+0700')
+                : 'No plan version'
+            }}
+          </p>
+        </div>
+        <span class="count-label">{{ data().repair.items.length }} records</span>
+      </div>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Rank</th>
+              <th>Machine</th>
+              <th>Health</th>
+              <th>Risk score</th>
+              <th>Recommendation</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of data().repair.items; track row.rank) {
+              <tr>
+                <td>
+                  <span class="rank">{{ row.rank }}</span>
+                </td>
+                <td class="mono">{{ row.machineId }}</td>
+                <td>{{ number(row.healthNow) }}</td>
+                <td>{{ number(row.risk, 2) }}</td>
+                <td>{{ row.reason || 'Not supplied' }}</td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="5" class="table-empty">No repair plan for this plant day.</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class="table-note">Risk is a stored score; it is not labelled as a failure probability.</p>
+    </article>
+  }
+
+  @if (section() === 'quality') {
+    <article class="panel trace-panel">
+      <div class="panel-heading">
+        <div>
+          <h2>Batch traceability</h2>
+          <p>Find the material lots and machine conditions behind a batch.</p>
+        </div>
+        <span class="count-label">BR6</span>
+      </div>
+      <form class="trace-form" (ngSubmit)="trace()">
+        <label class="sr-only" for="batch-id">Batch ID</label
+        ><input
+          id="batch-id"
+          name="batch"
+          [(ngModel)]="traceDraft"
+          placeholder="Enter batch ID"
+          required
+          maxlength="128"
+        /><p-button type="submit" label="Trace batch" icon="pi pi-search" />
+      </form>
+      @if (data().trace; as batch) {
+        <div class="trace-detail">
+          <div>
+            <span>Product / line</span
+            ><strong>{{ batch.product || 'Not supplied' }} / {{ batch.line }}</strong>
+          </div>
+          <div>
+            <span>Total bottles</span><strong>{{ number(batch.bottlesTotal) }}</strong>
+          </div>
+          <div>
+            <span>Defect rate</span><strong>{{ percent(batch.defectRate) }}</strong>
+          </div>
+          <div>
+            <span>Machine to inspect</span
+            ><strong>{{ batch.worstMachine || 'Not supplied' }}</strong>
+          </div>
+        </div>
+        <div class="lots">
+          @for (lot of lotEntries(); track lot[0]) {
+            <span
+              ><i class="pi pi-box"></i>{{ lot[0] }} <strong>{{ lot[1] }}</strong></span
+            >
+          }
+        </div>
+      } @else {
+        <div class="inline-empty">No batch record found for {{ filters.values().batch }}.</div>
+      }
+    </article>
+    <article class="panel table-panel">
+      <div class="panel-heading">
+        <div>
+          <h2>Recent defective bottles</h2>
+          <p>{{ filters.values().line }} · Inspection records</p>
+        </div>
+        <span class="count-label">{{ data().bottles.length }} records</span>
+      </div>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Bottle ID</th>
+              <th>Batch</th>
+              <th>Inspection result</th>
+              <th>Score</th>
+              <th>Plant time</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of data().bottles; track row.ts + row.bottleId) {
+              <tr>
+                <td class="mono">{{ row.bottleId }}</td>
+                <td class="mono">{{ row.batchId }}</td>
+                <td>
+                  <span class="badge warn">{{ row.result.replaceAll('_', ' ') }}</span>
+                </td>
+                <td>{{ number(row.score, 2) }}</td>
+                <td class="mono">{{ row.ts | date: 'HH:mm:ss' : '+0700' }}</td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="5" class="table-empty">
+                  No defective bottle records in this selection.
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </article>
+  }
+
+  @if (section() === 'supply') {
+    <article class="panel table-panel">
+      <div class="panel-heading">
+        <div>
+          <h2>Material inventory</h2>
+          <p>Current stored positions · units are defined by each material contract</p>
+        </div>
+        <span class="count-label">{{ data().inventory.length }} materials</span>
+      </div>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Material</th>
+              <th>On hand</th>
+              <th>Demand · 8h</th>
+              <th>Coverage</th>
+              <th>Reorder point</th>
+              <th>Lead time</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of data().inventory; track row.material) {
+              <tr>
+                <td class="mono">{{ row.material }}</td>
+                <td>{{ number(row.qtyOnHand) }}</td>
+                <td>{{ number(row.demandNext8h) }}</td>
+                <td>{{ number(row.hoursLeft, 1) }} h</td>
+                <td>{{ number(row.reorderPoint) }}</td>
+                <td>{{ number(row.leadTimeDays) }} d</td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="6" class="table-empty">No material positions available.</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </article>
+  }
+}
+
+<article class="panel alerts-panel">
+  <div class="panel-heading">
+    <div>
+      <h2>
+        {{
+          section() === 'supply'
+            ? 'Material alerts'
+            : section() === 'quality'
+              ? 'Quality alerts'
+              : 'Machine stop alerts'
+        }}
+        <span class="count-bubble">{{ alertState().data.items.length }}</span>
+      </h2>
+      <p>
+        {{
+          filters.values().source === 'api'
+            ? 'Refreshes every 2s while this page is visible'
+            : 'Fixed illustrative events · no live monitoring claimed'
+        }}
+      </p>
+    </div>
+    <span class="live-indicator"
+      ><span></span>{{ filters.values().source === 'api' ? 'Auto refresh' : 'Demo events' }}</span
+    >
+  </div>
+  @if (alertState().error) {
+    <div class="inline-alert" role="alert">{{ alertState().error }}</div>
+  }
+  <div class="table-scroll">
+    <table>
+      <thead>
+        <tr>
+          <th>Event</th>
+          <th>Target</th>
+          <th>Details</th>
+          <th>Plant time</th>
+          <th>Severity</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (alert of alertState().data.items; track alert.target + alert.ts + alert.kind) {
+          <tr>
+            <td>
+              <span class="event-icon"><i class="pi pi-exclamation-circle"></i></span
+              >{{ alert.kind.replaceAll('_', ' ') }}
+            </td>
+            <td class="mono">{{ alert.target }}</td>
+            <td class="alert-message">{{ alert.message || 'Details not supplied' }}</td>
+            <td class="mono">{{ alert.ts | date: 'HH:mm:ss' : '+0700' }}</td>
+            <td>
+              <span
+                class="badge"
+                [class.warn]="alert.severity === 'WARN'"
+                [class.critical]="alert.severity === 'CRITICAL'"
+                >{{ alert.severity }}</span
+              >
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="5" class="table-empty">
+              {{
+                alertState().error
+                  ? 'Alerts cannot be loaded.'
+                  : 'No alert records for the selected targets and date.'
+              }}
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  <div class="table-footer">
+    <span>Historical alerts do not imply current machine state or resolution.</span
+    ><span>{{ alertState().data.provenance || provenance() }}</span>
+  </div>
+</article>
+<div class="data-footnote">
+  <i class="pi pi-info-circle"></i
+  ><span
+    >Metrics are read from prepared results. A dash means unknown, not zero.
+    @if (latestWrite()) {
+      Latest stored write: {{ latestWrite() | date: 'dd MMM, HH:mm:ss' : '+0700' }}.
+    }
+  </span>
+</div>

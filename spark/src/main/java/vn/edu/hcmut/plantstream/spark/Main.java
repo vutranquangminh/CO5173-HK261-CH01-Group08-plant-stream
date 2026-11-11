@@ -17,6 +17,9 @@ import vn.edu.hcmut.plantstream.spark.jobs.JobGroup;
 import vn.edu.hcmut.plantstream.spark.jobs.RawToParquet;
 import vn.edu.hcmut.plantstream.spark.jobs.SeedPrepare;
 import vn.edu.hcmut.plantstream.spark.jobs.TemplateJob;
+import vn.edu.hcmut.plantstream.spark.jobs.MaterialShortage;
+import vn.edu.hcmut.plantstream.spark.jobs.MaterialForecast;
+import vn.edu.hcmut.plantstream.spark.jobs.SupplyRegression;
 
 /** Entry point of the spark-jobs jar: {@code spark-submit ... spark-jobs.jar <job>}. */
 public final class Main {
@@ -34,8 +37,11 @@ public final class Main {
       Map.entry(Br4RepairPlan.NAME, Br4RepairPlan::new),
       Map.entry(Br5Defects.NAME, Br5Defects::new),
       Map.entry(Br6BatchTrace.NAME, Br6BatchTrace::new),
+      Map.entry(JobGroup.NAME, JobGroup::new),
       Map.entry(GoldDaily.NAME, GoldDaily::new),
-      Map.entry(JobGroup.NAME, JobGroup::new));
+      Map.entry(MaterialShortage.NAME, MaterialShortage::new),
+      Map.entry(MaterialForecast.NAME, MaterialForecast::new),
+      Map.entry(SupplyRegression.NAME, SupplyRegression::new));
 
   private Main() {}
 

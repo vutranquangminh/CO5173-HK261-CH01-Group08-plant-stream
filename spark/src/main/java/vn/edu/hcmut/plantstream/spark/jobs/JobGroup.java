@@ -7,6 +7,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
 import org.apache.spark.sql.SparkSession;
 import vn.edu.hcmut.plantstream.spark.Config;
 import vn.edu.hcmut.plantstream.spark.Job;
@@ -63,6 +65,7 @@ public final class JobGroup implements Job {
       return;
     }
     AtomicReference<Throwable> failure = new AtomicReference<>();
+    CountDownLatch finished = new CountDownLatch(jobs.size());
     List<Thread> threads = new ArrayList<>();
     for (Map.Entry<String, Job> job : jobs.entrySet()) {
       Thread thread = new Thread(() -> {
@@ -70,15 +73,18 @@ public final class JobGroup implements Job {
           job.getValue().run(spark);
         } catch (Throwable e) {
           failure.compareAndSet(null, e);
+        } finally {
+          finished.countDown();
         }
       }, NAME + ":" + job.getKey());
+      thread.setDaemon(true);
       thread.start();
       threads.add(thread);
     }
-    for (Thread thread : threads) {
-      thread.join();
-    }
+    // A failed starter must not be hidden forever by another job awaiting an active streaming query.
+    while (!finished.await(100, TimeUnit.MILLISECONDS) && failure.get()==null) { }
     if (failure.get() != null) {
+      for (Thread thread:threads) thread.interrupt();
       throw new IllegalStateException(NAME + ": a job stopped with an error", failure.get());
     }
   }

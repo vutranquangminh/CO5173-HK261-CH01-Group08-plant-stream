@@ -21,6 +21,24 @@ import org.apache.spark.sql.streaming.Trigger;
 public final class Streams {
   private Streams() {}
 
+  /** Narrow a shared run manifest to each source's actual subscription. */
+  public static String startingOffsets(String spec, String... topics) {
+    if (spec.equals("earliest") || spec.equals("latest")) return spec;
+    try {
+      var json=new com.fasterxml.jackson.databind.ObjectMapper();
+      var all=json.readTree(spec);
+      if (!all.isObject()) throw new IllegalArgumentException("Starting offsets must be an object");
+      var selected=json.createObjectNode();
+      for(String topic:topics) {
+        if(!all.has(topic)) throw new IllegalArgumentException("Starting offsets missing topic "+topic);
+        selected.set(topic,all.get(topic));
+      }
+      return json.writeValueAsString(selected);
+    } catch(com.fasterxml.jackson.core.JsonProcessingException ex) {
+      throw new IllegalArgumentException("Invalid starting offset manifest",ex);
+    }
+  }
+
   /**
    * Streams one topic parsed with its contract schema, plus Kafka metadata.
    *
@@ -32,7 +50,7 @@ public final class Streams {
         .format("kafka")
         .option("kafka.bootstrap.servers", Config.KAFKA_BOOTSTRAP)
         .option("subscribe", topic)
-        .option("startingOffsets", Config.STARTING_OFFSETS)
+        .option("startingOffsets", startingOffsets(Config.STARTING_OFFSETS, topic))
         .load();
     return raw.select(
             from_json(col("value").cast("string"), Schemas.of(topic)).alias("v"),

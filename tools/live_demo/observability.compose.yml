@@ -1,0 +1,13 @@
+services:
+  kafka-console:
+    image: docker.redpanda.com/redpandadata/console:v3.14.0
+    ports:
+      - "127.0.0.1:8089:8080"
+    environment:
+      KAFKA_BROKERS: kafka:29092
+    mem_limit: 384m
+    restart: unless-stopped
+networks:
+  default:
+    external: true
+    name: ${PLANT_STREAM_PROJECT:-plant-stream}_default
