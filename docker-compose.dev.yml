@@ -167,8 +167,7 @@ services:
       "--scenario", "/opt/app/simulator/scenarios/${DEMO_SCENARIO:-demo}.yaml"]
     restart: "no"
 
-  # Every streaming job of solution A in one Spark application (job group); a job is added to DEMO_STREAM_JOBS when
-  # it is merged. Names not in the jar are skipped.
+  # Solution A. start.sh prepares BR3 baselines before starting these queries.
   demo-streams:
     image: spark:3.5.3-java17
     profiles: ["demo"]
@@ -187,8 +186,9 @@ services:
       TRIGGER_SECONDS: ${DEMO_TRIGGER_SECONDS:-2}
       CHECKPOINT_ROOT: /opt/app/checkpoints
       PARQUET_ROOT: /opt/app/data/raw
-      DRIVER_MEMORY: ${DEMO_STREAMS_MEMORY:-1200m}
-      GROUP_JOBS: ${DEMO_STREAM_JOBS:-raw_to_parquet,br1_oee,br2_stop_alerts}
+      DRIVER_MEMORY: ${DEMO_STREAMS_MEMORY:-2g}
+      SPARK_MASTER: local[4]
+      GROUP_JOBS: ${DEMO_STREAM_JOBS:-raw_to_parquet,br1_oee,br2_stop_alerts,br3_machine_health,br5_defects,br6_batch_trace,material_shortage,material_forecast}
     volumes:
       - .:/opt/app
       - ivy-cache:/root/.ivy2
@@ -198,7 +198,7 @@ services:
     restart: unless-stopped
 
   # Batch jobs on a schedule (spark/schedule.sh): once at the start, hourly and daily.
-  demo-batch:
+  demo-batch: &batch-runtime
     image: spark:3.5.3-java17
     profiles: ["demo"]
     user: root
@@ -208,16 +208,20 @@ services:
         condition: service_healthy
       cassandra:
         condition: service_healthy
-    environment:
+    environment: &batch-environment
       KAFKA_BOOTSTRAP: kafka:29092
       CASSANDRA_HOST: cassandra
       KEYSPACE: plant
       CHECKPOINT_ROOT: /opt/app/checkpoints
       PARQUET_ROOT: /opt/app/data/raw
-      DRIVER_MEMORY: ${DEMO_BATCH_MEMORY:-768m}
+      DRIVER_MEMORY: ${DEMO_BATCH_MEMORY:-1g}
+      SPARK_MASTER: local[2]
       SEED_PATH: ${SEED_PATH:-}
       MAINT_PATH: ${MAINT_PATH:-}
-      ONCE_JOBS: ${DEMO_ONCE_JOBS:-br3_baseline,br4_maintenance_log}
+      # Baselines and optional maintenance CSV are loaded by start.sh.
+      ONCE_JOBS: ""
+      INITIAL_DELAY: ${DEMO_BATCH_INITIAL_DELAY:-120}
+      HOURLY_SECONDS: ${DEMO_REPAIR_SECONDS:-300}
       HOURLY_JOBS: ${DEMO_HOURLY_JOBS:-br4_repair_plan}
       DAILY_JOBS: ${DEMO_DAILY_JOBS:-gold_daily}
     volumes:
@@ -225,6 +229,16 @@ services:
       - ivy-cache:/root/.ivy2
     entrypoint: ["bash", "/opt/app/spark/schedule.sh"]
     restart: unless-stopped
+
+  # Same Java jobs with independent plant_b checkpoints; one batch group per cycle.
+  demo-batch-b:
+    <<: *batch-runtime
+    environment:
+      <<: *batch-environment
+      KEYSPACE: plant_b
+      HOURLY_SECONDS: ${DEMO_B_SECONDS:-300}
+      HOURLY_JOBS: br1_oee,br2_stop_alerts,br3_machine_health,br5_defects,br6_batch_trace,material_shortage,material_forecast,br4_repair_plan
+      DAILY_JOBS: ""
 
 volumes:
   kafka-data:

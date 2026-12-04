@@ -1,7 +1,0 @@
-services:
-  backend:
-    image: plant-stream-backend:local
-    environment:
-      JAVA_TOOL_OPTIONS: -Xmx512m
-  frontend:
-    image: plant-stream-frontend:local

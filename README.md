@@ -16,9 +16,9 @@ inventory and production plans to Kafka; Spark Structured Streaming computes 8 b
 (BRs) and writes them to Cassandra; a Spring Boot web app shows one page per user group. Everything is Java 17,
 built with Maven.
 
-## Linux guided demo (BR1–BR8)
+## Run the application (BR1–BR8)
 
-With Docker Engine + Compose v2, Python 3.10+ and `python3-venv` installed:
+On Linux or WSL2, install Docker Engine with Compose v2 and use Bash:
 
 ```bash
 chmod +x start.sh stop.sh
@@ -27,9 +27,11 @@ chmod +x start.sh stop.sh
 ./stop.sh
 ```
 
-Open http://localhost:4310/?view=walkthrough for the eight guided features, http://localhost:8088 for Angular,
-http://localhost:8089 for Kafka Console and http://localhost:4041 for Spark UI. The first launch builds images/JARs;
-the monitor reports initialization until data is ready. Details and optional flags: [`tools/live_demo/README.md`](tools/live_demo/README.md).
+Open http://localhost:8088 for Angular and http://localhost:4041 for Spark UI. The launcher builds the Java
+simulator, Spark jobs and web application from this checkout, initializes Kafka/Cassandra and BR3 baselines,
+then starts solution A and scheduled solution B. There is no separate walkthrough server or Python producer.
+BR8 needs seven complete days of input history; a fresh startup does not supply that history automatically.
+See [run and submission instructions](docs/reference/08-running-submission.md) for inputs, logs and source packaging.
 
 ## Technology
 

@@ -1,69 +1,61 @@
 #!/usr/bin/env bash
-# Linux: build and start Python -> Kafka -> Java Spark -> Cassandra -> Spring SSE -> Angular.
+# Build and run the project's Java simulator, Spark jobs and web application.
 set -Eeuo pipefail
-PROJECT_ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
-cd "$PROJECT_ROOT"
-export PLANT_STREAM_PROJECT="${PLANT_STREAM_PROJECT:-plant-stream}"
-export BACKEND_PORT="${BACKEND_PORT:-18081}"
+cd -- "$(dirname -- "${BASH_SOURCE[0]}")"
+source tools/stack.sh
 NO_BUILD=0
-WITH_TOOLS=1
 CHECK_ONLY=0
 while (($#)); do
   case "$1" in
     --no-build) NO_BUILD=1 ;;
-    --no-tools) WITH_TOOLS=0 ;;
     --check) CHECK_ONLY=1 ;;
     -h|--help)
-      echo 'Usage: ./start.sh [--no-build] [--no-tools] [--check]'
-      echo 'Requires Linux, Docker Engine with Compose v2, Python 3.10+ and python3-venv.'
-      echo 'Monitor: http://localhost:4310/?view=walkthrough ; app: http://localhost:8088'
+      echo 'Usage: ./start.sh [--no-build] [--check]'
+      echo 'Requires Bash and Docker Engine with Compose v2 (Linux or WSL2).'
+      echo 'App: http://localhost:8088 ; stop: ./stop.sh'
       exit 0 ;;
     *) echo "Unknown argument: $1" >&2; exit 2 ;;
   esac
   shift
 done
-command -v docker >/dev/null || { echo 'Install Docker Engine and its Compose plugin first.' >&2; exit 1; }
-command -v python3 >/dev/null || { echo 'Install Python 3 and python3-venv first.' >&2; exit 1; }
-python3 -c 'import sys; assert sys.version_info >= (3,10), "Python 3.10+ required"'
-docker compose version >/dev/null
-docker info >/dev/null
-COMPOSE=(docker compose -p "$PLANT_STREAM_PROJECT" -f docker-compose.dev.yml -f docker-compose.app.yml -f tools/live_demo/app.override.yml --profile app)
+check_docker
 "${COMPOSE[@]}" config -q
-if ((CHECK_ONLY)); then echo 'Docker, Compose, Python and compose configuration are available.'; exit 0; fi
+check_ownership
+if ((CHECK_ONLY)); then echo 'Docker and application Compose configuration are available.'; exit 0; fi
 
-# Return early only for this checkout's already-running demo.
-if python3 - "$PROJECT_ROOT" <<'PY'
-import json,sys,urllib.request
-from pathlib import Path
-try:
-    with urllib.request.urlopen('http://127.0.0.1:4310/api/state',timeout=2) as response: state=json.load(response)
-except OSError: sys.exit(1)
-if state.get('scope')=='BR1–BR8' and Path(state.get('source','')).resolve()==Path(sys.argv[1]).resolve():
-    print('Demo already active: http://localhost:4310/?view=walkthrough');sys.exit(0)
-sys.exit(1)
-PY
-then exit 0; fi
-python3 - <<'PY'
-import socket
-with socket.socket() as check:
-    check.bind(('127.0.0.1',4310))
-PY
-
-if [[ ! -x .venv-demo/bin/python ]]; then
-  python3 -m venv .venv-demo || { echo 'Virtual environment creation failed. Install python3-venv and retry.' >&2; exit 1; }
+# Never rebuild JARs underneath running Spark processes or start duplicate producers.
+running=$("${COMPOSE[@]}" ps --status running --services)
+if [[ -n "$running" ]]; then
+  echo 'This stack is already running (possibly a partial startup). Use ./stop.sh before starting again.' >&2
+  exit 1
 fi
-.venv-demo/bin/python -m pip install --disable-pip-version-check -r tools/live_demo/requirements.txt
+trap 'echo "Startup failed. Inspect Compose logs, then run ./stop.sh before retrying." >&2' ERR
 if ((!NO_BUILD)); then
-  "${COMPOSE[@]}" run --rm --no-deps maven -B -ntp -pl spark -DskipTests package
+  "${COMPOSE[@]}" run --rm --no-deps maven -pl simulator,spark -am -DskipTests package
   "${COMPOSE[@]}" build backend frontend
 else
-  [[ -f spark/target/spark-jobs.jar ]] || { echo 'Missing Spark JAR. Run ./start.sh without --no-build.' >&2; exit 1; }
-  docker image inspect plant-stream-backend:local plant-stream-frontend:local >/dev/null
+  for jar in simulator/target/plant-stream-simulator.jar spark/target/spark-jobs.jar; do
+    [[ -f "$jar" ]] || { echo "Missing $jar; run ./start.sh without --no-build." >&2; exit 1; }
+  done
 fi
-.venv-demo/bin/python tools/live_demo/demo.py start
-if ((WITH_TOOLS)); then
-  docker compose -p "${PLANT_STREAM_PROJECT}-tools" -f tools/live_demo/observability.compose.yml up -d
-fi
-echo 'Monitor and step-by-step: http://localhost:4310/?view=walkthrough'
-echo 'Angular: http://localhost:8088 ; Spark UI: http://localhost:4041 ; Kafka Console: http://localhost:8089'
-echo 'The monitor shows initialization progress; controls unlock when A has fresh results for BR1–BR8.'
+"${COMPOSE[@]}" up -d --wait kafka cassandra
+"${COMPOSE[@]}" run --rm kafka-init
+"${COMPOSE[@]}" run --rm cassandra-init
+
+# BR3 loads its baseline when its query starts. Collect normal Java simulator
+# input first, persist Bronze, then prepare both keyspaces before live processing.
+echo 'Collecting 90 seconds of normal input with the Java simulator for BR3 baseline.'
+"${COMPOSE[@]}" run --rm --no-deps simulator --scenario simulator/scenarios/normal.yaml --seconds 90
+"${COMPOSE[@]}" run --rm --no-deps -e RUN_MODE=batch spark raw_to_parquet
+bootstrap_jobs=br3_baseline
+if [[ -n "${MAINT_PATH:-}" ]]; then bootstrap_jobs+=,br4_maintenance_log; fi
+for keyspace in plant plant_b; do
+  "${COMPOSE[@]}" run --rm --no-deps -e RUN_MODE=batch -e "KEYSPACE=$keyspace" \
+    -e "GROUP_JOBS=$bootstrap_jobs" spark group
+done
+"${COMPOSE[@]}" up -d --no-build --wait backend frontend
+"${COMPOSE[@]}" up -d --no-build demo-sim demo-streams demo-batch demo-batch-b
+echo 'Application: http://localhost:8088 ; Spark: http://localhost:4041'
+echo 'Java simulator -> Kafka -> Spark A/B -> Cassandra -> Spring -> Angular.'
+echo 'Results arrive asynchronously. BR8 requires seven complete days of input history.'
+echo 'Inspect: docker compose logs ; stop and retain data: ./stop.sh'
