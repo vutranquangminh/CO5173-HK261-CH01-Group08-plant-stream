@@ -25,13 +25,15 @@ This guide takes a new machine from nothing to a passing `make demo`, then shows
 ```bash
 git clone https://github.com/vutranquangminh/CO5173-HK261-CH01-Group08-plant-stream.git plant-stream
 cd plant-stream
-make demo        # builds the Java modules, starts Kafka and Cassandra, publishes 90 s of data, runs template_job
-make clean       # removes containers, volumes, checkpoints, Parquet and build output
+bash start.sh    # Java simulator, all BR jobs, scheduled solution B and the web app
+bash stop.sh     # stop containers and retain data
 ```
 
-The first `make demo` downloads Docker images, Maven dependencies and the Spark connectors (about 10 minutes);
-later runs take 3 to 4 minutes. It ends with the row count of `plant.sensor_minute` (12 machines x the number of
-minutes the sample covered, e.g. 24 or 36).
+The first start downloads dependencies and builds from source. Startup includes 90 seconds of normal Java
+simulator input, Bronze persistence and BR3 baseline calculation for both keyspaces. The application opens at
+http://localhost:8088; metrics arrive asynchronously. `make demo` and `make down` call the same launchers.
+See [input requirements and submission packaging](../reference/08-running-submission.md), especially the
+seven complete days of history required by BR8. `make clean` is a destructive reset, not the normal stop command.
 
 Keep the clone under your home directory: Docker Desktop cannot mount folders outside its shared paths, and the
 containers then see empty directories.
@@ -69,7 +71,8 @@ details and `docs/reference/02-cassandra-data-model.md` the table conventions.
 | Kafka                | `127.0.0.1:9092` | `kafka:29092`     |
 | Cassandra            | `localhost:9042` | `cassandra:9042`  |
 | Spark UI             | `localhost:4040` | with `docker compose ... run --service-ports spark <job>` |
-| Web app (Spring Boot) | `localhost:8080` | `app:8080` (#22)  |
+| Web app (Angular)     | `localhost:8088` | `frontend:80` |
+| Spring Boot API      | `localhost:18081` | `backend:8080` |
 
 ## 6. Troubleshooting
 

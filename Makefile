@@ -3,7 +3,10 @@
 #   make sim SCENARIO=production                plant simulator, simulator/scenarios/production.yaml
 #   make job JOB=br3_machine_health RUN_MODE=stream KEYSPACE=plant
 
-COMPOSE  := docker compose -f docker-compose.dev.yml
+export PLANT_STREAM_PROJECT ?= plant-stream
+export COMPOSE_PROJECT_NAME := $(PLANT_STREAM_PROJECT)
+export BACKEND_PORT ?= 18081
+COMPOSE  := docker compose -p $(PLANT_STREAM_PROJECT) -f docker-compose.dev.yml
 JOB      ?= template_job
 RUN_MODE ?= batch
 KEYSPACE ?= plant
@@ -16,7 +19,7 @@ SIM_ARGS ?=
 # The web app joins the demo stack once docker-compose.app.yml is in the repository (#22).
 APP_COMPOSE   := $(wildcard docker-compose.app.yml)
 DEMO_COMPOSE  := $(COMPOSE)$(if $(APP_COMPOSE), -f docker-compose.app.yml) --profile demo$(if $(APP_COMPOSE), --profile app)
-DEMO_SERVICES := demo-sim demo-streams demo-batch$(if $(APP_COMPOSE), backend frontend)
+DEMO_SERVICES := demo-sim demo-streams demo-batch demo-batch-b$(if $(APP_COMPOSE), backend frontend)
 
 .PHONY: help up down clean build test sample sim seed samples job demo demo-maintenance logs smoke check cqlsh
 
@@ -56,12 +59,8 @@ check: ## Row count and first rows of KEYSPACE.TABLE
 cqlsh: ## Interactive cqlsh
 	$(COMPOSE) exec cassandra cqlsh
 
-demo: build up ## The whole system in the background: simulator, streaming BR jobs, scheduled batch jobs, web app
-	@if [ -d data/seed/azure-pdm ] && [ ! -d data/seed/profile ]; then $(MAKE) seed; fi
-	SEED_PATH=$$([ -d data/seed/seed.parquet ] && echo data/seed/seed.parquet) \
-	MAINT_PATH=$$([ -f data/seed/maintenance.csv ] && echo data/seed/maintenance.csv) \
-	  $(DEMO_COMPOSE) up -d --build $(DEMO_SERVICES)
-	@echo "demo started: OEE rows within about 2 minutes (make check TABLE=oee_by_line); make logs; make down"
+demo: ## Start the main Java system, including baseline initialization
+	bash start.sh
 
 logs: ## Follow the logs of the demo stack (Ctrl+C stops following, not the stack)
 	$(DEMO_COMPOSE) logs -f --tail 20 $(DEMO_SERVICES)
@@ -82,7 +81,7 @@ demo-maintenance: up ## BR3 + BR4 scenario for recording: L3-MIXER degrades, hea
 	$(MAKE) check TABLE=repair_plan
 
 down: ## Stop containers, keep data
-	$(DEMO_COMPOSE) --profile jobs down
+	bash stop.sh
 
 clean: ## Stop containers, delete volumes, checkpoints, generated data and build output (keeps data/seed/azure-pdm)
 	$(DEMO_COMPOSE) --profile jobs down

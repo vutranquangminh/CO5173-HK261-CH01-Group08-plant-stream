@@ -8,7 +8,7 @@ The delivery branch is `plant-stream/nhatthien/dev/27-integrate-eight-brs`. It i
 | --- | --- |
 | `dev/22-app-skeleton`, `0fe8a03` | The remaining tip is an empty CI merge-safety context commit, not missing application code. |
 | `dev/23-dashboard-ui`, `90d9a2e` | `Dashboard.allEmpty` accounts for overview-only, repair-only and trace-only data; the corresponding Angular tests are retained. |
-| `dev/24-erp-plan-generators`, `d3299c4` | Java `SupplyFixture` uses the next midnight for complete-day boundaries; the Python live-demo history seed uses the same boundary. |
+| `dev/24-erp-plan-generators`, `d3299c4` | Java `SupplyFixture` uses the next midnight for complete-day boundaries. The auxiliary Python live-demo producer was removed; the launcher runs the Java simulator. |
 | `dev/25-material-shortage`, `b7b01c7` | Java `SupplyMath` and `SupplyJournal` cover plan validity, counter correction/reset/boundary attribution, retry identity and compaction/future-plan retention. Journal rollback/retry tests and the Python parity golden cases are retained. |
 | `dev/26-material-forecast`, `f3393d9` | Java forecast calculation handles complete-day history and revised knowledge; `SupplyRegression` exercises correction, retry, known-to-null and null-to-known sink transitions. |
 
